@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>오늘의 영상</title>
+<style>
+:root{--bg:#fff8ee;--card:#fff;--ink:#2b2b2b;--sub:#8a7f72;--accent:#ff7a59;--ok:#3bb273;--line:#eadfce}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{min-height:100vh;padding:16px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto 12px}
+h1{font-size:22px;margin:0}
+.gear{border:0;background:none;font-size:24px;padding:8px;cursor:pointer;opacity:.5}
+.left{max-width:900px;margin:0 auto 18px;background:var(--card);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 0 var(--line)}
+.dots{display:flex;gap:8px;flex-wrap:wrap}
+.dot{width:26px;height:26px;border-radius:50%;background:var(--accent)}
+.dot.used{background:var(--line)}
+.lefttxt{font-size:17px;font-weight:700}
+.grid{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.v{background:var(--card);border-radius:16px;overflow:hidden;border:0;padding:0;text-align:left;cursor:pointer;box-shadow:0 2px 0 var(--line);font:inherit;color:inherit;position:relative}
+.v img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#ddd}
+.v .t{padding:8px 10px 10px;font-size:14px;line-height:1.35;min-height:2.7em}
+.v .badge{position:absolute;top:6px;left:6px;background:var(--ok);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px}
+.v:disabled{cursor:default}
+.v:disabled img{filter:grayscale(1) opacity(.5)}
+.empty,.done{max-width:900px;margin:30px auto;text-align:center;color:var(--sub);font-size:17px;line-height:1.6}
+.done b{display:block;font-size:40px;margin-bottom:6px}
+.player{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:10}
+.player.on{display:flex}
+.player .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff}
+.player .bar button{background:#333;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:16px}
+#yt{flex:1;width:100%}
+.end{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px;color:var(--ink)}
+.end.on{display:flex}
+.end b{font-size:26px}
+.big{background:var(--accent);color:#fff;border:0;border-radius:14px;padding:14px 26px;font-size:18px;font-weight:700;cursor:pointer}
+dialog{border:0;border-radius:18px;padding:20px;width:min(520px,94vw);max-height:90vh}
+dialog::backdrop{background:#0006}
+dialog h2{margin:0 0 12px;font-size:19px}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
+input{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1}
+.btn{border:0;border-radius:10px;padding:11px 14px;font-size:15px;cursor:pointer;background:#f0e8dc;color:var(--ink)}
+.btn.p{background:var(--accent);color:#fff;font-weight:700}
+.list{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.li{display:flex;align-items:center;gap:8px;font-size:14px}
+.li img{width:64px;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li button{border:0;background:#fde2dc;color:#c0392b;border-radius:8px;padding:6px 10px;cursor:pointer}
+.msg{color:#c0392b;font-size:13px;min-height:1em;margin-top:6px}
+.hint{font-size:12px;color:var(--sub);margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">📺 오늘의 영상</h1>
+  <button class="gear" id="gear" aria-label="부모 설정">⚙️</button>
+</header>
+<div class="left"><div class="dots" id="dots"></div><div class="lefttxt" id="lefttxt"></div></div>
+<div id="main"></div>
+
+<div class="player" id="player">
+  <div class="bar"><span id="nowt"></span><button id="close">닫기 ✕</button></div>
+  <div id="yt"></div>
+  <div class="end" id="end"><b>다 봤어요! 👏</b><div id="endtxt"></div><button class="big" id="endok">좋아요</button></div>
+</div>
+
+<dialog id="pin">
+  <h2 id="pinh">부모 비밀번호</h2>
+  <input id="pinin" type="password" inputmode="numeric" maxlength="8" placeholder="숫자 4자리 이상">
+  <div class="msg" id="pinmsg"></div>
+  <div class="row"><button class="btn" id="pincancel">취소</button><button class="btn p" id="pinok">확인</button></div>
+</dialog>
+
+<dialog id="admin">
+  <h2>부모 설정</h2>
+  <label>유튜브 링크 추가 (여러 개면 줄마다 하나씩)</label>
+  <textarea id="links" rows="3" style="width:100%;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px" placeholder="https://youtu.be/..."></textarea>
+  <div class="row"><button class="btn p" id="add">추가</button></div>
+  <div class="msg" id="addmsg"></div>
+  <label>하루에 볼 수 있는 영상 수</label>
+  <input id="limit" type="number" min="1" max="20">
+  <label>아이 이름 (제목에 표시)</label>
+  <input id="kid" placeholder="예: 로로">
+  <div class="list" id="list"></div>
+  <div class="row"><button class="btn" id="reset">오늘 횟수 초기화</button><button class="btn" id="chpin">비밀번호 변경</button></div>
+  <div class="row"><button class="btn p" id="adminclose">저장하고 닫기</button></div>
+  <div class="hint">· 영상을 열면 1개로 셉니다. 같은 영상을 같은 날 다시 보는 건 안 셉니다.<br>· 영상이 끝나면 추천영상 없이 바로 닫힙니다.<br>· 목록은 이 기기에만 저장됩니다.</div>
+</dialog>
+
+<script>
+const KEY='yt5:v1';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+let S=Object.assign({videos:[],limit:5,pin:null,kid:'',day:'',watched:[]},load());
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function rollDay(){if(S.day!==today()){S.day=today();S.watched=[];save()}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const thumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+function parseId(u){
+  u=u.trim();if(!u)return null;
+  if(/^[\w-]{11}$/.test(u))return u;
+  try{
+    const x=new URL(u);
+    if(x.hostname.includes('youtu.be'))return x.pathname.slice(1,12);
+    if(x.searchParams.get('v'))return x.searchParams.get('v').slice(0,11);
+    const m=x.pathname.match(/\/(shorts|embed|live)\/([\w-]{11})/);if(m)return m[2];
+  }catch(e){}
+  return null;
+}
+
+function render(){
+  rollDay();
+  const used=S.watched.length,left=Math.max(0,S.limit-used);
+  $('title').textContent=S.kid?`📺 ${S.kid}의 오늘 영상`:'📺 오늘의 영상';
+  $('dots').innerHTML=Array.from({length:S.limit},(_,i)=>`<div class="dot ${i<used?'used':''}"></div>`).join('');
+  $('lefttxt').textContent=left?`오늘 ${left}개 남았어요`:'오늘은 다 봤어요';
+  const m=$('main');
+  if(!S.videos.length){m.innerHTML=`<div class="empty">아직 영상이 없어요.<br>⚙️ 를 눌러 부모님이 영상을 넣어주세요.</div>`;return}
+  let h='';
+  if(!left)h+=`<div class="done"><b>🌙</b>오늘 볼 영상을 다 봤어요.<br>내일 또 만나요! 책 한 권 어때요?</div>`;
+  h+='<div class="grid">'+S.videos.map(v=>{
+    const seen=S.watched.includes(v.id);
+    const can=seen||left>0;
+    return `<button class="v" data-id="${v.id}" ${can?'':'disabled'}>${seen?'<span class="badge">오늘 봤어요</span>':''}<img src="${thumb(v.id)}" alt="" loading="lazy"><div class="t">${esc(v.title||'영상')}</div></button>`
+  }).join('')+'</div>';
+  m.innerHTML=h;
+}
+
+// ---- 플레이어
+let ytReady=false,player=null,pending=null;
+window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(pending){const p=pending;pending=null;openVideo(p)}};
+(function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)})();
+
+function openVideo(id){
+  rollDay();
+  if(!S.watched.includes(id)){
+    if(S.watched.length>=S.limit){render();return}
+    S.watched.push(id);save();
+  }
+  const v=S.videos.find(x=>x.id===id);
+  $('nowt').textContent=v&&v.title||'';
+  $('end').classList.remove('on');
+  $('player').classList.add('on');
+  if(!ytReady){pending=id;return}
+  if(player){player.loadVideoById(id);return}
+  player=new YT.Player('yt',{videoId:id,width:'100%',height:'100%',
+    playerVars:{rel:0,modestbranding:1,playsinline:1,autoplay:1,fs:1,iv_load_policy:3},
+    events:{onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)showEnd()},
+            onReady:e=>{e.target.playVideo()}}});
+}
+function showEnd(){
+  const left=Math.max(0,S.limit-S.watched.length);
+  $('endtxt').textContent=left?`오늘 ${left}개 더 볼 수 있어요.`:'오늘 영상은 여기까지! 내일 또 만나요 🌙';
+  $('end').classList.add('on');
+}
+function closePlayer(){try{player&&player.stopVideo()}catch(e){}$('player').classList.remove('on');render()}
+$('close').onclick=closePlayer;$('endok').onclick=closePlayer;
+$('main').onclick=e=>{const b=e.target.closest('.v');if(b&&!b.disabled)openVideo(b.dataset.id)};
+
+// ---- 부모 모드
+let pinMode='check';
+function askPin(mode){
+  pinMode=mode;$('pinin').value='';$('pinmsg').textContent='';
+  $('pinh').textContent=mode==='set'?'새 부모 비밀번호 정하기':'부모 비밀번호';
+  $('pin').showModal();$('pinin').focus();
+}
+$('gear').onclick=()=>askPin(S.pin?'check':'set');
+$('pincancel').onclick=()=>$('pin').close();
+$('pinin').onkeydown=e=>{if(e.key==='Enter')$('pinok').click()};
+$('pinok').onclick=()=>{
+  const v=$('pinin').value.trim();
+  if(pinMode==='set'){if(!/^\d{4,8}$/.test(v)){$('pinmsg').textContent='숫자 4~8자리로 정해주세요';return}S.pin=v;save();$('pin').close();openAdmin();return}
+  if(v===S.pin){$('pin').close();openAdmin()}else $('pinmsg').textContent='비밀번호가 달라요';
+};
+function openAdmin(){$('limit').value=S.limit;$('kid').value=S.kid;$('addmsg').textContent='';renderList();$('admin').showModal()}
+function renderList(){
+  $('list').innerHTML=S.videos.map((v,i)=>`<div class="li"><img src="${thumb(v.id)}" alt=""><span>${esc(v.title||v.id)}</span><button data-i="${i}">삭제</button></div>`).join('')||'<div class="hint">아직 넣은 영상이 없어요.</div>';
+}
+$('list').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;S.videos.splice(+b.dataset.i,1);save();renderList()};
+async function fetchTitle(id){
+  try{const r=await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${id}`);const j=await r.json();return j.title||''}catch(e){return''}
+}
+$('add').onclick=async()=>{
+  const lines=$('links').value.split(/\s+/).filter(Boolean);let ok=0,bad=0,dup=0;
+  for(const l of lines){const id=parseId(l);if(!id){bad++;continue}if(S.videos.some(v=>v.id===id)){dup++;continue}
+    S.videos.push({id,title:''});ok++;}
+  save();renderList();$('links').value='';
+  $('addmsg').textContent=`추가 ${ok}개`+(dup?` · 이미 있음 ${dup}`:'')+(bad?` · 링크 아님 ${bad}`:'');
+  for(const v of S.videos)if(!v.title){v.title=await fetchTitle(v.id);save();renderList()}
+};
+$('reset').onclick=()=>{S.watched=[];save();$('addmsg').textContent='오늘 횟수를 초기화했어요'};
+$('chpin').onclick=()=>{$('admin').close();askPin('set')};
+$('adminclose').onclick=()=>{
+  const n=parseInt($('limit').value,10);if(n>=1&&n<=20)S.limit=n;
+  S.kid=$('kid').value.trim().slice(0,12);save();$('admin').close();render();
+};
+setInterval(()=>{if(S.day!==today())render()},60000);
+render();
+</script>
+</body>
+</html>

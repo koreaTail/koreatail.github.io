@@ -1,0 +1,106 @@
+[
+  {
+    "id": "earth-orbit",
+    "title": "지구의 자전과 공전",
+    "desc": "3D 태양계에서 지구가 도는 걸 직접 돌려 봐요",
+    "date": "2026-12-06",
+    "icon": "🌍",
+    "group": "배움",
+    "url": "earth-orbit/",
+    "links": [
+      {
+        "label": "아빠판",
+        "url": "earth-orbit/"
+      },
+      {
+        "label": "로운이판",
+        "url": "earth-orbit/로운이/"
+      },
+      {
+        "label": "어진이판",
+        "url": "earth-orbit/어진이/"
+      }
+    ]
+  },
+  {
+    "id": "ggulkkeok-hole",
+    "title": "꿀꺽 구멍",
+    "desc": "구멍을 움직여 도시를 꿀꺽 삼키는 게임",
+    "date": "2026-11-28",
+    "icon": "🕳️",
+    "group": "놀이",
+    "url": "https://koreatail.github.io/ggulkkeok-hole/"
+  },
+  {
+    "id": "lens-lab",
+    "title": "렌즈 실험실",
+    "desc": "빛이 만드는 그림을 직접 옮겨 보는 실험",
+    "date": "2026-11-19",
+    "icon": "🔍",
+    "group": "배움",
+    "url": "lens-lab/"
+  },
+  {
+    "id": "coord-craft",
+    "title": "좌표 크래프트",
+    "desc": "블록 좌표로 위치를 찾는 마인크래프트풍 놀이",
+    "date": "2026-11-19",
+    "icon": "⛏️",
+    "group": "배움",
+    "url": "coord-craft/"
+  },
+  {
+    "id": "today-videos",
+    "title": "오늘의 영상",
+    "desc": "오늘 볼 유튜브 영상 다섯 개",
+    "date": "2026-11-16",
+    "icon": "📺",
+    "group": "놀이",
+    "url": "today-videos/"
+  },
+  {
+    "id": "lens-lab-3d",
+    "title": "3D 렌즈 실험실",
+    "desc": "렌즈 앞뒤를 입체로 돌려 보는 빛 실험",
+    "date": "2026-11-12",
+    "icon": "🔭",
+    "group": "배움",
+    "url": "lens-lab-3d/"
+  },
+  {
+    "id": "mini-solo-chess",
+    "title": "꼬마 솔로체스",
+    "desc": "말끼리 잡아서 하나만 남기는 체스 퍼즐",
+    "date": "2026-11-02",
+    "icon": "♞",
+    "group": "놀이",
+    "url": "mini-solo-chess/"
+  },
+  {
+    "id": "tori-map",
+    "title": "톨이의 지도",
+    "desc": "고슴도치 톨이의 지도 그림책",
+    "date": "2026-10-30",
+    "icon": "📖",
+    "group": "배움",
+    "url": "tori-map/"
+  },
+  {
+    "id": "work-timer",
+    "title": "작업 타이머",
+    "desc": "랩 타임을 기록하는 작업 타이머",
+    "date": "2026-10-20",
+    "icon": "⏱️",
+    "group": "아빠 도구",
+    "url": "work-timer/"
+  },
+  {
+    "id": "malrang-chess",
+    "title": "말랑체스",
+    "desc": "나이트부터 하나씩 배우는 어린이 체스",
+    "date": "2026-10-05",
+    "icon": "♟️",
+    "group": "놀이",
+    "url": "https://koreatail.github.io/malrang-chess-play/"
+  }
+]

@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>폴드 작업 타이머</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#15171a;--mute:#6b7280;--line:#e3e6ea;--acc:#2563eb;--ok:#16a34a;--warn:#dc2626}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0e1013;--card:#171a1f;--fg:#eef0f3;--mute:#9aa3ae;--line:#272b32;--acc:#60a5fa;--ok:#4ade80;--warn:#f87171}}
+:root[data-theme="dark"]{--bg:#0e1013;--card:#171a1f;--fg:#eef0f3;--mute:#9aa3ae;--line:#272b32;--acc:#60a5fa;--ok:#4ade80;--warn:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;padding:16px;font-variant-numeric:tabular-nums}
+.wrap{display:grid;gap:12px;grid-template-columns:1fr;max-width:1400px;margin:auto}
+@media (min-width:700px){.wrap{grid-template-columns:1.2fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.big{font-size:clamp(44px,11vw,96px);font-weight:700;line-height:1;letter-spacing:-1px}
+.lab{font-size:12px;color:var(--mute);margin-bottom:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.stat .v{font-size:22px;font-weight:600}
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+button{font:inherit;font-size:18px;font-weight:600;padding:18px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:var(--mute);font-weight:500;font-size:12px}
+.fast{color:var(--ok)}.slow{color:var(--warn)}
+.list{max-height:70vh;overflow:auto}
+#miniInfo,#exit,#fs{display:none}
+#toMini{position:fixed;top:8px;right:8px;padding:6px 10px;font-size:13px}
+body.mini{padding:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body.mini .list,body.mini .stats,body.mini input,body.mini .btns,body.mini #toMini{display:none}
+body.mini .wrap{grid-template-columns:1fr;height:calc(100vh - 16px)}
+body.mini .card:first-child{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer}
+body.mini .big{font-size:clamp(32px,22vw,120px)}
+body.mini #miniInfo{display:block;font-size:clamp(12px,4.5vw,20px);color:var(--mute);margin-top:6px}
+body.mini #exit,body.mini #fs{display:block;position:fixed;top:6px;right:6px;padding:4px 8px;font-size:12px}
+body.mini #fs{right:auto;left:6px}
+.flash{animation:fl .25s}@keyframes fl{from{background:var(--acc)}}
+</style>
+</head>
+<body>
+<button id="toMini">미니 모드</button><button id="exit">⤢</button><button id="fs">⛶</button>
+<div class="wrap">
+  <div class="card">
+    <div class="lab">현재 작업 (#<span id="curN">1</span>)</div>
+    <div class="big" id="cur">00:00</div>
+    <div id="miniInfo"></div>
+    <div class="stats">
+      <div class="stat"><div class="lab">시작 시각</div><div class="v" id="start">-</div></div>
+      <div class="stat"><div class="lab">총 경과</div><div class="v" id="total">00:00</div></div>
+      <div class="stat"><div class="lab">완료 개수</div><div class="v" id="cnt">0</div></div>
+      <div class="stat"><div class="lab">평균 소요</div><div class="v" id="avg">-</div></div>
+      <div class="stat"><div class="lab">최근 3개 평균</div><div class="v" id="avg3">-</div></div>
+      <div class="stat"><div class="lab">최단 / 최장</div><div class="v" id="mm">-</div></div>
+      <div class="stat"><div class="lab">직전 작업</div><div class="v" id="last">-</div></div>
+      <div class="stat"><div class="lab">현재 시각</div><div class="v" id="now">-</div></div>
+    </div>
+    <input id="name" placeholder="다음 작업 이름 (선택)">
+    <div class="btns">
+      <button class="p" id="go">시작</button>
+      <button id="lap" disabled>완료 / 다음</button>
+      <button id="reset">초기화</button>
+    </div>
+  </div>
+  <div class="card list">
+    <table><thead><tr><th>#</th><th>작업</th><th>시작</th><th>소요</th><th>누적</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+</div>
+<script>
+const K='foldTimer.v1';let s={start:null,lapStart:null,paused:null,pausedTotal:0,laps:[]};
+try{s=JSON.parse(localStorage.getItem(K))||s}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
+const $=id=>document.getElementById(id);
+const f=ms=>{if(ms==null)return'-';ms=Math.max(0,Math.round(ms/1000));const h=ms/3600|0,m=(ms%3600)/60|0,x=ms%60,p=n=>String(n).padStart(2,'0');return(h?h+':'+p(m):p(m))+':'+p(x)};
+const t=d=>new Date(d).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+const nowT=()=>s.paused||Date.now();
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function renderRows(){const a=avg(s.laps.map(l=>l.d));let cum=0;
+  $('rows').innerHTML=s.laps.map((l,i)=>{cum+=l.d;const c=a&&s.laps.length>1?(l.d<a*0.9?'fast':l.d>a*1.1?'slow':''):'';
+  return`<tr><td>${i+1}</td><td>${(l.n||'').replace(/</g,'&lt;')}</td><td>${t(l.s)}</td><td class="${c}">${f(l.d)}</td><td>${f(cum)}</td></tr>`}).reverse().join('');}
+function tick(){const d=s.laps.map(l=>l.d);$('now').textContent=t(Date.now());
+  $('start').textContent=s.start?t(s.start):'-';
+  $('total').textContent=s.start?f(nowT()-s.start-s.pausedTotal):'00:00';
+  $('cur').textContent=s.lapStart?f(nowT()-s.lapStart):'00:00';
+  $('curN').textContent=d.length+1;$('cnt').textContent=d.length;
+  $('avg').textContent=f(avg(d));$('avg3').textContent=f(avg(d.slice(-3)));
+  $('mm').textContent=d.length?f(Math.min(...d))+' / '+f(Math.max(...d)):'-';
+  $('last').textContent=f(d.length?d[d.length-1]:null);
+  $('miniInfo').textContent=!s.start?'탭해서 시작':s.paused?'일시정지됨':`#${d.length+1} · 평균 ${f(avg(d))} · 직전 ${f(d.length?d[d.length-1]:null)}`;
+  $('go').textContent=!s.start?'시작':s.paused?'재개':'일시정지';$('lap').disabled=!s.start||!!s.paused;}
+$('go').onclick=()=>{const n=Date.now();
+  if(!s.start){s.start=s.lapStart=n}
+  else if(s.paused){const p=n-s.paused;s.pausedTotal+=p;s.lapStart+=p;s.paused=null}
+  else s.paused=n;save();tick()};
+$('lap').onclick=()=>{const n=Date.now();s.laps.push({n:$('name').value,s:s.lapStart,d:n-s.lapStart});s.lapStart=n;$('name').value='';save();renderRows();tick()};
+$('reset').onclick=()=>{if(confirm('기록을 모두 지울까요?')){s={start:null,lapStart:null,paused:null,pausedTotal:0,laps:[]};save();renderRows();tick()}};
+let manual=null;try{manual=JSON.parse(localStorage.getItem(K+'.mini'))}catch(e){}
+const applyMini=()=>document.body.classList.toggle('mini',manual??(innerWidth<420||innerHeight<380));
+const setMini=v=>{manual=v;try{localStorage.setItem(K+'.mini',JSON.stringify(v))}catch(e){}applyMini()};
+$('toMini').onclick=()=>setMini(true);
+$('exit').onclick=e=>{e.stopPropagation();setMini(false)};
+$('fs').onclick=e=>{e.stopPropagation();const d=document;try{d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen().catch(()=>alert('여기서는 전체화면이 막혀 있어요'))}catch(x){alert('여기서는 전체화면이 막혀 있어요')}};
+['exit','fs'].forEach(id=>$(id).addEventListener('pointerdown',e=>e.stopPropagation()));
+addEventListener('resize',applyMini);applyMini();
+document.querySelector('.card').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('mini'))return;e.preventDefault();
+  if(!s.start||s.paused)$('go').onclick();else $('lap').onclick();
+  navigator.vibrate&&navigator.vibrate(30);const c=e.currentTarget;c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')});
+renderRows();tick();setInterval(tick,250);
+</script>
+</body>
+</html>
+
+</body></html>

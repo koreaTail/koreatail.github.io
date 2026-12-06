@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로운이가 타고 있는 지구</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for a parent and child, calm night sky
+   IDEA a planetarium orrery wound to the true numbers of the sky, then zoomed out to the whole universe
+   PICTURE live 3D solar system with moon, Daejeon kid, Voyagers and a light pulse; then a Big Bang expansion field
+   COLOUR deep space #04060c, sun orange #ffa53a, earth blue #4a9bff, light pale gold #ffe9a8, kid red #ff4d5e
+   TYPE Noto Sans KR 900 display + Noto Sans KR text
+   LAYOUT title, full-width stage, controls, cards in two columns; race and universe as full-width bands; phone stacks */
+:root{color-scheme:dark;--bg:#04060c;--panel:#0a1020;--panel2:#0d1528;--line:#1b2640;--ink:#e9eef7;--dim:#97a4bc;--sun:#ffa53a;--earth:#4a9bff;--light:#ffe9a8;--kid:#ff4d5e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:900;font-size:clamp(30px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-weight:900;font-size:clamp(22px,2.6vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+.big{font-size:clamp(26px,3.4vw,38px)}
+.lead{color:var(--dim);margin:0;max-width:68ch}
+.top{padding-bottom:16px}
+.stage{position:relative;height:clamp(420px,70vh,800px);background:radial-gradient(120% 90% at 50% 50%,#0a1226,#04060c 70%);border-block:1px solid var(--line);overflow:hidden;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.hud{position:absolute;left:max(4vw,16px);top:14px;pointer-events:none;text-shadow:0 1px 6px #000}
+.hud b{display:block;font-size:clamp(18px,2.2vw,24px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud span{display:block;color:var(--dim);font-size:14px}
+.hud .hl{color:var(--light)}
+.hud .hk{color:#ffb3ba}
+.tag{position:absolute;transform:translate(-50%,0);font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #000,0 0 10px #000}
+.cmp{position:absolute;transform:translate(-50%,-50%);font-size:18px;font-weight:900;color:#fff;pointer-events:none;text-shadow:0 0 8px #000}
+.mk{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid;border-radius:50%;pointer-events:none}
+.note{position:absolute;right:max(4vw,16px);bottom:12px;left:max(4vw,16px);text-align:right;color:var(--dim);font-size:13px;pointer-events:none;text-shadow:0 1px 4px #000}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp>span{font-size:13px;color:var(--dim)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+button{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:0;border-radius:9px;min-height:40px;padding:0 12px;cursor:pointer;white-space:nowrap}
+button:hover{background:#16203a}
+button:focus-visible,input:focus-visible{outline:2px solid var(--earth);outline-offset:2px}
+button[aria-pressed=true]{background:var(--earth);color:#04101f;font-weight:700}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+#play{min-width:92px}
+.row2{margin-top:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.card p{margin:0 0 10px}
+.card p:last-child{margin:0}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:12px 0 0;font-size:15px}
+.facts dt{color:var(--dim)}
+.facts dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}
+.stat{background:var(--panel2);padding:12px 14px}
+.stat span{display:block;font-size:13px;color:var(--dim)}
+.stat b{display:block;font-size:clamp(18px,2vw,22px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.3}
+.fire{background:var(--light);color:#201600;font-weight:700;padding:0 18px}
+.fire:hover{background:#fff4cc}
+.lhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.lnow{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+.lnow b{color:var(--light)}
+.lrow{display:grid;grid-template-columns:6.2em minmax(0,1fr) 9.5em;gap:10px;align-items:center;padding:4px 0;font-size:15px}
+.ln{white-space:nowrap}
+.lt{height:12px;background:var(--panel2);border-radius:6px;position:relative}
+.lb{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#1d2a48;overflow:hidden;min-width:3px}
+.lf{height:100%;width:0;background:var(--light);border-radius:6px}
+.lv{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lv.ok{color:var(--light);font-weight:700}
+.live{margin:14px 0 0;color:var(--dim);font-size:15px}
+.live b{color:var(--ink);font-variant-numeric:tabular-nums}
+.race{background:#0b1426;border-block:1px solid var(--line)}
+.rhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.rhead p{margin:0;color:var(--dim);max-width:62ch}
+.rrow{display:grid;grid-template-columns:12em minmax(0,1fr) 8.5em;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.rrow.hi .rn{color:#ffb3ba;font-weight:700}
+.rn{font-size:15px;line-height:1.3}
+.rn small{display:block;color:var(--dim);font-size:13px}
+.rt{position:relative;height:34px;border-left:2px solid #3a4a6a;border-right:2px dashed #3a4a6a;background:linear-gradient(90deg,transparent,rgba(74,155,255,.06))}
+.tok{position:absolute;top:2px;width:30px;height:30px;transform:translateX(-50%)}
+.tok svg{width:30px;height:30px;display:block}
+.rv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+.rv.ok{color:var(--light);font-weight:700}
+.rends{display:grid;grid-template-columns:12em minmax(0,1fr) 8.5em;gap:14px;font-size:13px;color:var(--dim);margin-bottom:4px}
+.rends span:nth-child(2){display:flex;justify-content:space-between}
+.rsum{margin:16px 0 0;font-size:17px;max-width:72ch}
+.rsum b{color:#ffb3ba}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.fig{position:relative;height:250px;margin-top:12px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px "Noto Sans KR",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.uni{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.ucv{position:relative;aspect-ratio:1/1;max-height:640px;width:100%;background:#020308;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ucv canvas{position:absolute;inset:0;width:100%;height:100%}
+.uctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+input[type=range]{flex:1 1 220px;accent-color:var(--light);height:40px}
+.ustat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 14px}
+.ustat div{background:var(--panel2);padding:10px 14px}
+.ustat span{display:block;font-size:13px;color:var(--dim)}
+.ustat b{font-size:clamp(17px,1.9vw,21px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.umsg{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--light);border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+.legend{display:grid;gap:6px;font-size:14px;margin:0 0 14px}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:5px;margin-right:8px}
+.legend i.dash{border-top-style:dashed}
+.legend i.dot{width:10px;height:10px;border:0;border-radius:50%;vertical-align:0;margin-right:14px}
+.ep{display:flex;flex-wrap:wrap;gap:4px}
+.ep button{font-size:14px;min-height:36px;background:var(--panel);border:1px solid var(--line)}
+.afig{position:relative;height:200px;margin-top:6px}
+.afig svg{position:absolute;inset:0;width:100%;height:100%}
+.afig svg text{stroke:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--dim);font-weight:500;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.foot{color:var(--dim);font-size:13px;padding-top:0}
+.foot a{color:var(--dim)}
+@media(max-width:900px){.two,.uni{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(360px,60vh,560px)}.note{text-align:left}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--dim)}
+.lrow{grid-template-columns:5.6em minmax(0,1fr) 8.4em;font-size:14px}
+.rrow,.rends{grid-template-columns:minmax(0,1fr) 6.6em;gap:6px 10px}.rt{grid-column:1/-1;grid-row:2}.rends span:nth-child(1),.rends span:nth-child(3){display:none}.rends span:nth-child(2){grid-column:1/-1}}
+
+body{font-size:17px}
+h2{font-size:clamp(23px,2.8vw,30px)}
+button{font-size:16px;min-height:46px;padding:0 15px}
+.facts{font-size:16px}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>로운이가 타고 있는 지구</h1>
+<p class="lead">로운이는 지금 서울에 가만히 서 있어요. 그런데 사실은 전투기처럼 빠르게 움직이고 있어요! 해, 행성, 달의 진짜 크기와 진짜 거리, 진짜 빠르기로 만든 우주예요. 끌어서 돌려 보고, 두 손가락으로 크게 해 보세요.</p>
+</div></header>
+
+<section class="stage" id="stage" aria-label="태양계 3D 모형">
+<canvas id="cv"></canvas>
+<div class="hud"><b id="clock">—</b><span id="season">불러오는 중…</span><span class="hk" id="hudKid"></span><span class="hl" id="hudLight"></span></div>
+<div id="tags"></div>
+<div class="note" id="note"></div>
+</section>
+
+<section class="band"><div class="wrap">
+<div class="ctl">
+<div class="grp"><span>어디서 볼까?</span><div class="seg" id="gView"></div></div>
+</div>
+<div class="ctl row2">
+<div class="grp"><span>시간 빠르기</span><div class="seg" id="gSpeed"></div></div>
+<div class="grp"><span>크기</span><div class="seg" id="gSize">
+<button data-v="easy" aria-pressed="true">크게 보기</button><button data-v="real" aria-pressed="false">진짜 크기</button></div></div>
+<div class="grp"><span>재생</span><div class="seg"><button id="play">일시정지</button><button id="now">지금 시각으로</button></div></div>
+</div>
+<div class="ctl row2">
+<div class="grp"><span>행성 고르기 (누르면 날아가요)</span><div class="seg" id="gPlanet"></div></div>
+</div>
+
+<div class="two">
+<article class="card">
+<h2 id="pName">지구</h2>
+<dl class="facts" id="pFacts"></dl>
+<div class="stats">
+<div class="stat"><span>모형 속 흐른 시간</span><b id="sEl">0초</b></div>
+<div class="stat"><span>제자리에서 돈 횟수</span><b id="sRot">0바퀴</b></div>
+<div class="stat"><span>해 둘레를 돈 만큼</span><b id="sOrb">0°</b></div>
+<div class="stat"><span>그동안 날아간 거리</span><b id="sDist">0 km</b></div>
+</div>
+</article>
+<article class="card">
+<div class="lhead"><h2 style="margin:0">빛의 경주</h2><button class="fire" id="fire">해에서 빛 쏘기</button></div>
+<p class="lnow" id="lnow">빛은 1초에 지구를 7바퀴 반이나 돌 만큼 빨라요. 그런데도 행성까지 가려면 이만큼 걸려요. 막대 길이는 진짜 거리 비율이에요.</p>
+<div id="lrows"></div>
+</article>
+</div>
+<p class="live" id="live"></p>
+</div></section>
+
+<section class="band race"><div class="wrap">
+<div class="rhead"><div><h2 class="big">서울에서 부산까지 325 km, 누가 먼저 갈까?</h2>
+<p>진짜 시간 그대로 달려요. 로운이가 본 전투기랑, 가만히 서 있는 로운이를 싣고 도는 서울 땅, 그리고 지구를 나란히 놓았어요.</p></div>
+<button class="fire" id="rgo">다시 출발</button></div>
+<div class="rends"><span></span><span><span>서울</span><span>부산</span></span><span></span></div>
+<div id="rrows"></div>
+<p class="rsum" id="rsum"></p>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+<article class="card">
+<h2>로운이는 왜 아무것도 못 느낄까?</h2>
+<p>지구는 팽이처럼 하루에 한 바퀴 돌아요. 그래서 서울 땅은 시속 약 <b>1,350 km</b>로 동쪽을 향해 달려요. 소리보다 빠르고, 전투기 최고 속도의 절반이 넘어요. 그리고 지구 전체는 전투기보다 <b>49배</b> 빠르게 해 둘레를 돌아요.</p>
+<p>그런데 왜 못 느낄까요? 땅도, 공기도, 집도, 로운이도 다 같이 똑같은 빠르기로 움직이기 때문이에요. 조용히 달리는 KTX 안에서 가만히 앉아 있으면 움직이는 걸 잘 못 느끼는 것과 같아요. 대신 해와 달과 별이 움직이는 것처럼 보여요. "로운이 눈으로"를 눌러 보세요!</p>
+</article>
+<article class="card">
+<h2>제일 멀리 간 우주선, 보이저 1호</h2>
+<p>보이저 1호는 아빠가 태어나기도 전인 1977년에 떠났어요. 49년 동안 쉬지 않고 날아서, 2026년 11월에 빛으로 꼬박 하루가 걸리는 곳까지 갔어요. 사람이 만든 것 중 처음이에요!</p>
+<dl class="facts"><dt>지금 지구에서</dt><dd id="v1E">—</dd><dt>말 걸고 대답 듣기</dt><dd id="v1L">—</dd><dt>쌍둥이 보이저 2호</dt><dd id="v2E">—</dd></dl>
+<p style="margin-top:10px">49년을 날았는데 빛으로는 겨우 하루예요. 제일 가까운 별까지 가려면 이 빠르기로 7만 5천 년이 걸려요. 우주는 정말 넓어요.</p>
+</article>
+</div></section>
+
+<section class="band" id="universe" style="background:#03050a;border-top:1px solid var(--line)"><div class="wrap">
+<h2 class="big">빅뱅부터 먼 미래까지, 우주는 계속 커지고 있어요</h2>
+<p class="lead" style="margin-bottom:18px">점 하나하나가 은하예요. 은하 하나에는 별이 수천억 개 있어요. 가운데가 우리 은하예요. 재생을 누르면 빅뱅부터 우주가 커지는 걸 볼 수 있고, 지금(138억 년)이 되면 우리 은하에서 빛을 쏴요.</p>
+<div class="uni">
+<div>
+<div class="ucv"><canvas id="ucv" aria-label="우주 팽창과 빛이 가는 곳"></canvas></div>
+<div class="uctl"><button class="fire" id="uplay">재생</button><input type="range" id="uslider" min="0" max="1000" step="any" value="371" aria-label="빅뱅 후 시간"></div>
+<div class="uctl"><div class="seg" id="umode"><button data-v="proper" aria-pressed="true">우주가 커지는 대로 보기</button><button data-v="comoving" aria-pressed="false">커지는 걸 빼고 보기</button></div></div>
+<div class="uctl"><div class="ep" id="uep"></div></div>
+</div>
+<div>
+<div class="ustat">
+<div><span>빅뱅 후</span><b id="uT">—</b></div>
+<div><span>우주 크기 (지금 = 1)</span><b id="uA">—</b></div>
+<div><span>커지는 빠르기</span><b id="uH">—</b></div>
+<div><span>지금 쏜 빛이 간 거리</span><b id="uL">—</b></div>
+</div>
+<p class="umsg" id="umsg">—</p>
+<div class="legend">
+<span><i style="border-color:#ffe9a8"></i>지금 쏜 빛</span>
+<span><i class="dash" style="border-color:#ff6b6b"></i>빛이 영원히 못 넘는 선</span>
+<span><i class="dash" style="border-color:#6fa8ff"></i>우리가 볼 수 있는 우주의 끝</span>
+<span><i class="dot" style="background:#ffe9a8"></i>빛이 도착한 은하</span>
+<span><i class="dot" style="background:#5a6378"></i>빛이 영원히 못 가는 은하</span>
+</div>
+<h3 style="margin:16px 0 4px;font-size:17px">우주 크기가 커지는 모양</h3>
+<div class="afig"><svg id="afig" role="img" aria-label="시간에 따른 우주 크기 그래프"></svg></div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+<article class="card">
+<h2>우주는 얼마나 빨리 커질까?</h2>
+<p>우주는 풍선에 그린 점들처럼 커져요. 풍선을 불면 점들이 서로 멀어지죠? 멀리 있는 은하일수록 더 빨리 멀어져요. 아주아주 먼 은하는 빛보다도 빨리 멀어져요. 은하가 달리는 게 아니라 그 사이 공간이 늘어나는 거라서 괜찮아요.</p>
+<p>빅뱅 바로 뒤에는 눈 깜짝할 새보다 짧은 순간에 엄청나게 커졌어요. 그다음 오랫동안은 점점 느려졌는데, 약 <span id="accAgo">60억</span> 년 전부터는 다시 빨라지고 있어요. 왜 그런지는 과학자들도 아직 몰라서 '암흑 에너지'라는 이름만 붙여 두었어요.</p>
+</article>
+<article class="card">
+<h2>빛이 못 가는 곳이 있다고?</h2>
+<p>빛은 제일 빠르지만, 빛과 은하 사이의 공간도 계속 늘어나요. 가까운 은하는 빛이 따라잡지만, 너무 먼 은하는 공간이 늘어나는 게 점점 더 빨라져서 빛이 영원히 따라잡지 못해요. 점점 빨라지는 러닝머신 위에서 앞사람을 쫓아가는 것과 비슷해요.</p>
+<p>그 경계는 지금 약 <b id="ehTxt">167억</b> 광년이에요. 우리가 볼 수 있는 은하 중에서도 약 <b id="reachPct">95%</b>에는 지금 보내는 빛이 영원히 닿지 못해요. "커지는 걸 빼고 보기"를 누르면 빛의 원이 빨간 선 앞에서 멈추는 게 보여요.</p>
+</article>
+<article class="card">
+<h2>낮과 밤, 1년, 계절</h2>
+<p><b>낮과 밤:</b> 지구가 하루에 한 바퀴 돌아서 해를 보는 쪽은 낮, 반대쪽은 밤이에요.</p>
+<p><b>1년:</b> 지구가 해 둘레를 한 바퀴 도는 데 365일이 걸려요. 그동안 제자리에서는 365바퀴를 돌아요.</p>
+<p><b>계절:</b> 지구는 살짝 기울어진 채로 돌아요. 여름에는 서울이 있는 쪽이 해 쪽으로 기울어서 덥고 낮이 길어요. 해와 가까워서가 아니에요. 지구는 오히려 1월에 해와 제일 가까워요!</p>
+<p><b>달:</b> 27일쯤에 지구를 한 바퀴 돌고, 늘 같은 얼굴만 지구 쪽으로 보여 줘요.</p>
+</article>
+<article class="card">
+<h2>얼마나 크고, 얼마나 멀까?</h2>
+<p>해를 지름 1 m짜리 큰 공으로 줄이면, 지구는 9 mm 구슬이고 107 m 떨어져 있어요. 축구장 끝에서 끝까지예요. 달은 지구 구슬 옆 28 cm에 있는 모래알만 해요. 목성은 10 cm 공으로 560 m, 해왕성은 3.2 km, 보이저 1호는 18.6 km 떨어져 있어요.</p>
+<div class="fig"><svg id="scale" role="img" aria-label="해와 지구의 진짜 크기와 거리 비율"></svg></div>
+</article>
+</div></section>
+<p class="band foot"><span class="wrap" style="display:block">행성과 달은 오늘 날짜의 진짜 자리에 있어요. 행성 무늬는 그림이고, 로운이는 잘 보이게 아주 크게 그렸어요. 보이저 위치는 <a href="https://science.nasa.gov/mission/voyager/voyager-1/voyager-1-what-is-a-light-day/">NASA 발표</a>를 바탕으로 했고, 우주 그림의 은하 점들은 예시예요.</span></p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>window.CFG={"kid": "로운이", "level": "mid", "notes": {"easy": "크게 보기: 멀리서도 보이게 행성을 크게 그렸어요. 거리와 빠르기는 진짜 그대로예요.", "real": "진짜 크기: 크기·거리·빠르기 모두 진짜예요. 너무 작아서 안 보이는 건 동그라미로 표시했어요.", "kid": "로운이 눈으로: 서울 땅 위에서 본 하늘이에요. 공기가 없다고 치고 그려서 낮에도 별이 보여요. 끌어서 고개를 돌려 보세요."}, "uniSteps": [["빅뱅", 0], ["38만 년", 0.00038], ["첫 별", 0.2], ["다시 빨라짐", "acc"], ["해와 지구 탄생", 9.2], ["지금", "now"], ["1000억 년 뒤", 100]]};</script>
+<script>
+{
+const $=s=>document.querySelector(s)||document.createElement('div');
+const CFG=window.CFG||{},KID=CFG.kid||'로운이',LV=CFG.level||'full',FULL=LV==='full',SIMPLE=LV==='simple';
+const D=Math.PI/180;
+// 1 unit = 1,000 km
+const AU=149597.8707,RS=696.34,C=299.792458,RE=6.371,RM=1.7374,EPS=23.4393*D;
+const J2000=Date.UTC(2000,0,1,12);
+const P=[
+{k:'mercury',n:'수성',c:'#b7b1a8',r:2439.7,rot:1407.6,tilt:.03,v:47.36,a:.38709927,e:.20563593,I:7.00497902,L:252.2503235,Lr:149472.67411175,w:77.45779628,O:48.33076593},
+{k:'venus',n:'금성',c:'#e8c98a',r:6051.8,rot:5832.5,tilt:177.36,v:35.02,a:.72333566,e:.00677672,I:3.39467605,L:181.9790995,Lr:58517.81538729,w:131.60246718,O:76.67984255},
+{k:'earth',n:'지구',c:'#4a9bff',r:6371,rot:23.9344696,tilt:23.44,v:29.78,a:1.00000261,e:.01671123,I:-.00001531,L:100.46457166,Lr:35999.37244981,w:102.93768193,O:0},
+{k:'mars',n:'화성',c:'#e0663a',r:3389.5,rot:24.6229,tilt:25.19,v:24.07,a:1.52371034,e:.0933941,I:1.84969142,L:-4.55343205,Lr:19140.30268499,w:-23.94362959,O:49.55953891},
+{k:'jupiter',n:'목성',c:'#d9a66b',r:69911,rot:9.925,tilt:3.13,v:13.06,a:5.202887,e:.04838624,I:1.30439695,L:34.39644051,Lr:3034.74612775,w:14.72847983,O:100.47390909},
+{k:'saturn',n:'토성',c:'#e6cf94',r:58232,rot:10.656,tilt:26.73,v:9.68,a:9.53667594,e:.05386179,I:2.48599187,L:49.95424423,Lr:1222.49362201,w:92.59887831,O:113.66242448},
+{k:'uranus',n:'천왕성',c:'#8fd8e6',r:25362,rot:17.24,tilt:97.77,v:6.80,a:19.18916464,e:.04725744,I:.77263783,L:313.23810451,Lr:428.48202785,w:170.9542763,O:74.01692503},
+{k:'neptune',n:'해왕성',c:'#5b7cf0',r:24622,rot:16.11,tilt:28.32,v:5.43,a:30.06992276,e:.00859048,I:1.77004347,L:-55.12002969,Lr:218.45945325,w:44.96476227,O:131.78422574}];
+for(const p of P){p.ru=p.r/1000;p.per=36525*360/p.Lr;}
+const EARTH=2;
+const SPEEDS=CFG.speeds||[[1,'실제'],[60,'1초=1분'],[600,'1초=10분'],[3600,'1초=1시간'],[86400,'1초=1일'],[604800,'1초=1주'],[2629800,'1초=1달'],[31557600,'1초=1년']];
+const VIEWS=CFG.views||[['all','태양계 전체'],['inner','안쪽 행성'],['moon','지구와 달'],['follow','고른 행성 따라가기'],['kid',KID+' 눈으로'],['voyager','보이저까지']];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st={view:CFG.view0||'inner',size:'easy',sp:CFG.sp0??5,sel:EARTH,play:!reduce,t:Date.now(),t0:Date.now(),pulse:null,yaw:0,pitch:.3};
+const open=performance.now();
+const stage=$('#stage'),cv=$('#cv');
+
+// ---------- formatting ----------
+const fmtN=(n,f=0)=>n.toLocaleString('ko-KR',{maximumFractionDigits:f,minimumFractionDigits:f});
+const km=n=>n>=1e8?fmtN(n/1e8,n>=1e10?0:2)+'억 km':n>=1e4?fmtN(n/1e4,n>=1e6?0:1)+'만 km':fmtN(n)+' km';
+const dur=s=>s<60?fmtN(s,s<10?1:0)+'초':s<3600?Math.floor(s/60)+'분 '+Math.floor(s%60)+'초':Math.floor(s/3600)+'시간 '+Math.floor(s%3600/60)+'분';
+function span(s){if(s<86400)return dur(s);if(s<365.25*86400)return fmtN(s/86400,1)+'일';return fmtN(s/31557600,2)+'년';}
+const perTxt=p=>p.per<700?fmtN(p.per,p.per<100?1:0)+'일':fmtN(p.per/365.25,2)+'년';
+const rotTxt=p=>(p.rot>48?fmtN(p.rot/24,1)+'일':Math.floor(p.rot)+'시간 '+Math.round(p.rot%1*60)+'분')+(p.tilt>90?' (거꾸로)':'');
+
+// ---------- astronomy ----------
+function place(p,E){const a=p.a*AU,e=p.e,om=(p.w-p.O)*D,Om=p.O*D,I=p.I*D;
+const xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E);
+const co=Math.cos(om),so=Math.sin(om),cO=Math.cos(Om),sO=Math.sin(Om),cI=Math.cos(I),sI=Math.sin(I);
+const X=(co*cO-so*sO*cI)*xp+(-so*cO-co*sO*cI)*yp,Y=(co*sO+so*cO*cI)*xp+(-so*sO+co*cO*cI)*yp,Z=so*sI*xp+co*sI*yp;
+return[X,Z,-Y];} // ecliptic (X to vernal equinox, Z north) -> three (y up)
+function helio(p,t){const T=(t-J2000)/(864e5*36525);let M=((p.L+p.Lr*T-p.w)%360)*D;let E=M+p.e*Math.sin(M);
+for(let i=0;i<6;i++)E-=(E-p.e*Math.sin(E)-M)/(1-p.e*Math.cos(E));return place(p,E);}
+function moonGeo(t){const d=(t-J2000)/864e5,L=(218.316+13.176396*d)*D,M=(134.963+13.064993*d)*D,F=(93.272+13.22935*d)*D;
+const lam=L+6.289*D*Math.sin(M),bet=5.128*D*Math.sin(F),r=(385001-20905*Math.cos(M))/1000;
+return[r*Math.cos(bet)*Math.cos(lam),r*Math.sin(bet),-r*Math.cos(bet)*Math.sin(lam)];}
+function radec(ra,dec){const x=Math.cos(dec)*Math.cos(ra),y=Math.cos(dec)*Math.sin(ra),z=Math.sin(dec);const Y=y*Math.cos(EPS)+z*Math.sin(EPS),Z=-y*Math.sin(EPS)+z*Math.cos(EPS);return[x,Z,-Y];}
+const gmst=t=>{const jd=t/864e5+2440587.5;return((280.46061837+360.98564736629*(jd-2451545))%360)*D;};
+const spinAng=(p,t)=>((t-J2000)/3.6e6/p.rot%1)*Math.PI*2;
+const len=v=>Math.hypot(v[0],v[1],v[2]);
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+// Voyagers: straight outward motion anchored to NASA's one-light-day date (V2's date is NASA's projection)
+const VG=[{n:'보이저 1호',c:'#fff6dc',dir:radec(258.25*D,12.0*D),v:16.9,ref:Date.UTC(2026,10,18,10,16,7),dE:25902068.356},
+{n:'보이저 2호',c:'#d9cfb8',dir:radec(302*D,-57.5*D),v:15.3,ref:Date.UTC(2035,10,15),dE:25902068}].filter(()=>CFG.voyager!==false);
+for(const g of VG)g.r0=g.dE+dot(helio(P[EARTH],g.ref),g.dir);
+const vPos=(g,t)=>{const r=g.r0+g.v/1000*(t-g.ref)/1000;return[g.dir[0]*r,g.dir[1]*r,g.dir[2]*r];};
+
+// ---------- scene ----------
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(45,1,0.001,4e10);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.enablePan=false;ctl.zoomSpeed=1.4;
+
+const stars=new THREE.Group();scene.add(stars);
+{const n=3000,p=new Float32Array(n*3),c=new Float32Array(n*3);let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+for(let i=0;i<n;i++){const u=rnd()*2-1,a=rnd()*Math.PI*2,r=Math.sqrt(1-u*u),d=1e10;p.set([d*r*Math.cos(a),d*u,d*r*Math.sin(a)],i*3);const b=.35+rnd()*.65,w=rnd();c.set([b*(w>.8?1:.85),b*.9,b*(w<.2?.8:1)],i*3);}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+stars.add(new THREE.Points(g,new THREE.PointsMaterial({size:1.6,sizeAttenuation:false,vertexColors:true,depthWrite:false})));}
+
+// noise for procedural surfaces (sampled on the sphere, so no seam)
+function hash(i,j,k){let h=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.imul(k,1274126177);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295;}
+function vnoise(x,y,z){const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);let u=x-i,v=y-j,w=z-k;u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);const L=(a,b,t)=>a+(b-a)*t;
+return L(L(L(hash(i,j,k),hash(i+1,j,k),u),L(hash(i,j+1,k),hash(i+1,j+1,k),u),v),L(L(hash(i,j,k+1),hash(i+1,j,k+1),u),L(hash(i,j+1,k+1),hash(i+1,j+1,k+1),u),v),w);}
+function fbm(x,y,z,o){let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*vnoise(x*f,y*f,z*f);a*=.5;f*=2.03;}return s;}
+function surface(W,H,seed,freq,oct,stretch,shade){const N=new Float32Array(W*H);
+for(let y=0;y<H;y++){const la=(.5-(y+.5)/H)*Math.PI,cl=Math.cos(la),sl=Math.sin(la);for(let x=0;x<W;x++){const lo=(x+.5)/W*Math.PI*2;N[y*W+x]=fbm(cl*Math.cos(lo)*freq+seed,sl*freq*stretch+seed*.7,cl*Math.sin(lo)*freq-seed,oct);}}
+const sm=[];for(let i=0;i<N.length;i+=37)sm.push(N[i]);sm.sort((a,b)=>a-b);
+const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),d=im.data;
+for(let y=0;y<H;y++){const lat=90-(y+.5)/H*180;for(let x=0;x<W;x++){const o=(y*W+x)*4,col=shade(lat,N[y*W+x],sm);d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255;}}
+g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const cl01=x=>Math.max(0,Math.min(1,x));
+const bands=(cols,k,turb)=>(lat,n)=>{const q=(lat+(n-.5)*turb)*k*D;const t=(Math.sin(q)+Math.sin(q*2.3+1)*.5)/1.5*.5+.5;const i=Math.min(cols.length-2,Math.floor(t*(cols.length-1)));return mix(cols[i],cols[i+1],t*(cols.length-1)-i);};
+const SHADE={
+mercury:[512,1,2.6,5,1,(lat,n)=>mix([92,88,84],[178,172,164],cl01((n-.3)*2.2))],
+venus:[512,2,1.6,4,3.5,(lat,n)=>mix([196,160,98],[244,224,170],cl01((n-.3)*2))],
+earth:[1024,11,1.7,5,1,(lat,n,sm)=>{const thr=sm[Math.floor(sm.length*.7)],top=sm[sm.length-1],al=Math.abs(lat);
+if(al+(n-.5)*40>74)return[235,242,250];if(n<thr){const t=Math.min(1,(thr-n)/.16);return[30-18*t,96-56*t,176-80*t];}
+const t=Math.min(1,(n-thr)/(top-thr)*1.6),dry=Math.max(0,1-Math.abs(al-24)/14);return[58+90*t+70*dry,118+20*t+30*dry,56+20*t+10*dry];}],
+mars:[512,3,2,5,1,(lat,n)=>Math.abs(lat)+(n-.5)*30>78?[236,232,228]:mix([120,52,30],[214,112,64],cl01((n-.28)*2.4))],
+jupiter:[512,4,2.2,4,4,bands([[150,96,62],[214,168,118],[238,222,196],[196,132,84],[246,236,218]],9,22)],
+saturn:[512,5,2,4,4,bands([[186,150,96],[222,196,142],[240,224,184],[206,172,116]],8,10)],
+uranus:[512,6,1.5,3,4,bands([[140,206,220],[168,226,236],[152,214,228]],5,6)],
+neptune:[512,7,2,4,4,bands([[40,70,190],[70,110,230],[52,86,206],[100,140,240]],7,14)]};
+
+function glowTex(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=g.createRadialGradient(128,128,0,128,128,128);
+r.addColorStop(0,'rgba(255,220,150,1)');r.addColorStop(.18,'rgba(255,170,70,.6)');r.addColorStop(.5,'rgba(255,120,40,.12)');r.addColorStop(1,'rgba(255,100,30,0)');g.fillStyle=r;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c);}
+function ringTex(inner,outer){const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');
+for(let i=0;i<=400;i++){const km=inner+(outer-inner)*i/400;let a=km<92000?.18:km<117580?.85:km<122170?.05:.6;a*=.75+.25*Math.sin(km/900);
+g.strokeStyle=`rgba(230,210,165,${a.toFixed(3)})`;g.lineWidth=512*(outer-inner)/outer/400+1;g.beginPath();g.arc(512,512,512*km/outer,0,Math.PI*2);g.stroke();}
+return new THREE.CanvasTexture(c);}
+
+// sun
+const sunG=new THREE.Group();scene.add(sunG);
+sunG.add(new THREE.Mesh(new THREE.SphereGeometry(RS,64,32),new THREE.MeshBasicMaterial({map:surface(256,128,9,4,4,1,(lat,n)=>mix([255,150,40],[255,236,170],cl01((n-.3)*2.2)))})));
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sunG.add(glow);
+sunG.add(new THREE.PointLight(0xffffff,1.5,0,0));
+scene.add(new THREE.AmbientLight(0x2a3a5a,.09));
+
+// orbits + planets
+const orbitG=new THREE.Group();scene.add(orbitG);
+const lineMat=(c,o=.85)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o});
+const Y=new THREE.Vector3(0,1,0);
+// Daejeon, in the earth's own (spinning) frame: lon 0 at +x, east toward -z
+const DJ=(()=>{const la=37.57*D,u=(126.98+180)/360*Math.PI*2;const n=new THREE.Vector3(-Math.cos(u)*Math.cos(la),Math.sin(la),Math.sin(u)*Math.cos(la));
+const e=new THREE.Vector3().crossVectors(Y,n).normalize(),no=new THREE.Vector3().crossVectors(n,e);return{n,e,no};})();
+let kid=null;
+for(const p of P){
+const n=4096,pts=new Float32Array(n*3);for(let i=0;i<n;i++)pts.set(place(p,i/n*Math.PI*2),i*3);
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pts,3));
+p.orbit=new THREE.LineLoop(g,lineMat(p.c,.4));orbitG.add(p.orbit);
+p.g=new THREE.Group();p.tg=new THREE.Group();p.sg=new THREE.Group();scene.add(p.g);p.g.add(p.tg);p.tg.add(p.sg);p.tg.rotation.x=-p.tilt*D; // north pole leans toward ecliptic longitude 90° (three's -z side), as on the real sky
+const s=SHADE[p.k];
+p.sg.add(new THREE.Mesh(new THREE.SphereGeometry(p.ru,p.k==='earth'?128:64,p.k==='earth'?64:32),new THREE.MeshPhongMaterial({map:surface(s[0],s[0]/2,s[1],s[2],s[3],s[4],s[5]),shininess:p.k==='earth'?14:4,specular:0x1b2a40})));
+p.axis=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-1.6*p.ru,0),new THREE.Vector3(0,1.6*p.ru,0)]),lineMat(0xffffff,.7));p.tg.add(p.axis);
+if(p.k==='saturn'){const rg=new THREE.Mesh(new THREE.RingGeometry(74.5,136.78,160),new THREE.MeshLambertMaterial({map:ringTex(74500,136780),transparent:true,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;p.tg.add(rg);}
+if(p.k==='earth'){const pe=[];for(let i=0;i<=128;i++){const a=i/128*Math.PI*2;pe.push(new THREE.Vector3(Math.cos(a)*p.ru*1.004,0,Math.sin(a)*p.ru*1.004));}p.eq=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pe),lineMat(0x7fb2ff));p.tg.add(p.eq);
+// the kid in Daejeon, drawn about 600 km tall so he can be seen
+kid=new THREE.Group();const h=p.ru*.095,red=new THREE.MeshBasicMaterial({color:0xff4d5e}),skin=new THREE.MeshBasicMaterial({color:0xffd7b0}),navy=new THREE.MeshBasicMaterial({color:0x1d2b55});
+const part=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.position.y=y;kid.add(m);};
+part(new THREE.CylinderGeometry(h*.09,h*.09,h*.42,10),navy,h*.21);part(new THREE.CylinderGeometry(h*.15,h*.13,h*.34,12),red,h*.58);part(new THREE.SphereGeometry(h*.13,14,10),skin,h*.88);
+kid.position.copy(DJ.n.clone().multiplyScalar(p.ru));kid.quaternion.setFromUnitVectors(Y,DJ.n);p.sg.add(kid);}
+}
+// moon
+const moonM=new THREE.Mesh(new THREE.SphereGeometry(RM,64,32),new THREE.MeshPhongMaterial({map:surface(512,256,13,2.4,5,1,(lat,n)=>mix([64,64,68],[196,194,188],cl01((n-.33)*2.6))),shininess:2,specular:0x111111}));
+scene.add(moonM);
+const moonOrb=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(257*3),3)),lineMat(0xb8b8c0,.45));scene.add(moonOrb);
+function moonPath(t){const a=moonOrb.geometry.attributes.position;for(let i=0;i<=256;i++){const q=moonGeo(t+(i/256-.5)*27.32*864e5);a.setXYZ(i,q[0],q[1],q[2]);}a.needsUpdate=true;moonOrb.geometry.computeBoundingSphere();}
+// voyagers: a bright point and the straight path from the sun
+for(const g of VG){g.pt=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(3),3)),new THREE.PointsMaterial({color:g.c,size:5,sizeAttenuation:false}));
+g.ln=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3)),lineMat(g.c,.3));orbitG.add(g.pt,g.ln);}
+
+// light pulse: a ring in the orbital plane plus a faint shell
+const lightG=new THREE.Group();lightG.visible=false;scene.add(lightG);
+{const pts=[];for(let i=0;i<=512;i++){const a=i/512*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a),0,Math.sin(a)));}
+lightG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffe9a8})));
+lightG.add(new THREE.Mesh(new THREE.SphereGeometry(1,64,32),new THREE.MeshBasicMaterial({color:0xfff1c4,transparent:true,opacity:.06,side:THREE.DoubleSide,depthWrite:false})));}
+
+// labels
+const tagBox=$('#tags');
+const mkEl=(cls,txt,col)=>{const d=document.createElement('div');d.className=cls;if(txt)d.textContent=txt;if(col)d.style.color=col;tagBox.appendChild(d);return d;};
+const sunTag=mkEl('tag','태양','#ffa53a'),moonTag=mkEl('tag','달','#d6d6de'),kidTag=mkEl('tag',(SIMPLE?'':'서울의 ')+KID,'#ff8f9a');
+for(const p of P){p.tag=mkEl('tag',p.n,p.c);p.mk=mkEl('mk');p.mk.style.borderColor=p.c;}
+for(const g of VG){g.tag=mkEl('tag',g.n,g.c);g.mk=mkEl('mk');g.mk.style.borderColor=g.c;}
+const CMP=[['북',DJ.no,1],['동',DJ.e,1],['남',DJ.no,-1],['서',DJ.e,-1]].map(([t,v,s])=>({el:mkEl('cmp',t),v:v.clone().multiplyScalar(s)}));
+
+// ---------- camera ----------
+const origin=()=>st.view==='follow'?P[st.sel]:(st.view==='moon'||st.view==='kid')?P[EARTH]:null;
+function presetCam(){const kidView=st.view==='kid';ctl.enabled=!kidView;cam.fov=kidView?70:45;cam.near=kidView?1e-7:.001;cam.updateProjectionMatrix();cam.up.set(0,1,0);
+if(kidView)return;
+if(st.view==='all'||st.view==='inner'||st.view==='voyager'){const D0=(st.view==='all'?31:st.view==='voyager'?180:1.75)*AU*2.5;cam.position.set(D0*.05,D0*.62,D0*.78);ctl.minDistance=RS*3;ctl.maxDistance=AU*2000;}
+else if(st.view==='moon'){const d0=384.4*2.5;cam.position.set(d0*.2,d0*.7,d0*.68);ctl.minDistance=RE*1.3;ctl.maxDistance=AU*80;}
+else{const f=P[st.sel],q=helio(f,st.t),L0=len(q),sx=-q[0]/L0,sz=-q[2]/L0,r=f.ru*(f.k==='saturn'?2.4:1),d=r*4.4;
+cam.position.copy(new THREE.Vector3(-sz*.8+sx*.45,.42,sx*.8+sz*.45).normalize().multiplyScalar(d));ctl.minDistance=f.ru*1.25;ctl.maxDistance=AU*80;}
+ctl.target.set(0,0,0);ctl.update();}
+const notes={easy:'보이게 키움: 멀리서도 보이도록 행성을 키웠습니다(큰 행성이 더 크게). 가까이 가면 실제 크기로 돌아옵니다. 거리·속도는 실제 그대로.',real:'실제 크기: 크기·거리·속도 모두 실제. 너무 작아 안 보이는 것은 동그라미로 자리만 표시합니다.',kid:KID+' 눈으로: 서울 땅 위 1.7 m 높이에서 본 하늘입니다. 공기가 없다고 치고 그려서 낮에도 별이 보입니다. 드래그로 고개를 돌려 보세요.'};
+Object.assign(notes,CFG.notes||{});
+const setNote=()=>{$('#note').textContent=st.view==='kid'?notes.kid:notes[st.size];};
+
+// kid-view look-around
+let drag=null;
+cv.addEventListener('pointerdown',e=>{if(st.view!=='kid')return;drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;st.yaw+=(e.clientX-drag.x)*.005;st.pitch=Math.max(-.25,Math.min(1.45,st.pitch+(e.clientY-drag.y)*.005));drag={x:e.clientX,y:e.clientY};});
+cv.addEventListener('pointerup',()=>{drag=null;});
+
+// ---------- controls ----------
+const press=(box,v)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
+const gS=$('#gSpeed'),gP=$('#gPlanet'),gV=$('#gView');
+gV.innerHTML=VIEWS.map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===st.view}">${l}</button>`).join('');
+gS.innerHTML=SPEEDS.map((s,i)=>`<button data-v="${i}" aria-pressed="${i===st.sp}">${s[1]}</button>`).join('');
+gP.innerHTML=P.map((p,i)=>`<button data-v="${i}" aria-pressed="${i===st.sel}"><span class="dot" style="background:${p.c}"></span>${p.n}</button>`).join('');
+const setSpeed=i=>{st.sp=i;press(gS,i);};
+const capSpeed=(max,to)=>{if(SPEEDS[st.sp][0]<=max)return;let b=0;SPEEDS.forEach((s,i)=>{if(s[0]<=to)b=i;});setSpeed(b);};
+const setView=v=>{st.view=v;press(gV,v);if(v==='kid')capSpeed(3600,600);if(v==='moon')capSpeed(86400,86400);presetCam();setNote();};
+gV.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v);});
+$('#gSize').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.size=b.dataset.v;press($('#gSize'),st.size);setNote();});
+gS.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.v);});
+gP.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.sel=+b.dataset.v;press(gP,st.sel);fillCard();setView('follow');});
+const playBtn=$('#play');const setPlay=p=>{st.play=p;playBtn.textContent=p?'일시정지':'재생';};setPlay(st.play);
+playBtn.addEventListener('click',()=>setPlay(!st.play));
+$('#now').addEventListener('click',()=>{st.t=st.t0=Date.now();st.pulse=null;moonPath(st.t);if(st.view!=='all'&&st.view!=='inner'&&st.view!=='voyager')presetCam();});
+const LB=[...P.map(p=>({n:p.n,c:p.c,pos:()=>p.pos})),...VG.map(g=>({n:g.n,c:g.c,pos:()=>g.pos}))];
+$('#fire').addEventListener('click',()=>{st.pulse={te:st.t,d:LB.map(b=>len(b.pos()))};capSpeed(600,60);setPlay(true);});
+
+// ---------- panels ----------
+const FUN={mercury:'해에 제일 가까운 행성이에요. 낮에는 엄청 뜨겁고 밤에는 엄청 추워요.',venus:'제일 뜨거운 행성이에요. 거꾸로 돌아서 해가 서쪽에서 떠요.',earth:'우리가 사는 행성! 물과 공기가 있는 곳은 아직 여기뿐이에요.',mars:'빨간 행성이에요. 지금도 로봇 탐사차가 굴러다니고 있어요.',jupiter:'제일 큰 행성이에요. 지구가 1,300개 넘게 들어가요.',saturn:'예쁜 고리가 있어요. 고리는 얼음과 돌 조각이 모인 거예요.',uranus:'옆으로 누워서 데굴데굴 굴러가듯 돌아요.',neptune:'제일 먼 행성이에요. 태양계에서 바람이 제일 세요.'};
+function fillCard(){const p=P[st.sel];$('#pName').textContent=p.n;$('#pName').style.color=p.c;
+if(SIMPLE){$('#pFacts').innerHTML=`<dt>어떤 곳?</dt><dd>${FUN[p.k]}</dd><dt>크기</dt><dd>${p.r>6371*1.05?'지구보다 '+fmtN(p.r/6371,p.r/6371<2?1:0)+'배 커요':p.r<6371*.95?'지구보다 작아요':'지구랑 거의 같아요'}</dd><dt>1년</dt><dd>${perTxt(p)}</dd><dt>하루</dt><dd>${rotTxt(p)}</dd>`;return;}
+if(!FULL){$('#pFacts').innerHTML=`<dt>어떤 곳?</dt><dd>${FUN[p.k]}</dd><dt>크기</dt><dd>지구의 ${fmtN(p.r/6371,2)}배 (지름 ${fmtN(p.r*2)} km)</dd><dt>지금 해까지</dt><dd id="pDist">—</dd><dt>1년(해 한 바퀴)</dt><dd>${perTxt(p)}</dd><dt>하루(제자리 한 바퀴)</dt><dd>${rotTxt(p)}</dd>`+(p.k==='earth'?`<dt>달</dt><dd id="mDist">—</dd>`:'');return;}
+$('#pFacts').innerHTML=`<dt>지름</dt><dd>${fmtN(p.r*2)} km (지구의 ${fmtN(p.r/6371,2)}배)</dd><dt>지금 태양까지</dt><dd id="pDist">—</dd><dt>1년(공전)</dt><dd>${perTxt(p)} · 초속 ${fmtN(p.v,1)} km</dd><dt>하루(자전)</dt><dd>${rotTxt(p)}</dd><dt>자전축 기울기</dt><dd>${fmtN(p.tilt,2)}°</dd>`+(p.k==='earth'?`<dt>달</dt><dd id="mDist">—</dd>`:'');}
+const lrows=$('#lrows');
+lrows.innerHTML=LB.map(b=>`<div class="lrow"><span class="ln"><span class="dot" style="background:${b.c}"></span>${b.n}</span><div class="lt"><div class="lb"><div class="lf"></div></div></div><span class="lv">—</span></div>`).join('');
+const LR=[...lrows.children].map(r=>({b:r.querySelector('.lb'),f:r.querySelector('.lf'),v:r.querySelector('.lv')}));
+$('#ptable tbody').innerHTML=P.map(p=>{const c=[`<span class="dot" style="background:${p.c}"></span>${p.n}`,fmtN(p.r*2)+' km',fmtN(p.a,2)+' AU',perTxt(p),rotTxt(p),fmtN(p.tilt,1)+'°',dur(p.a*AU/C)];
+const h=['행성','지름','태양 거리','1년','하루(자전)','축','빛'];return '<tr>'+c.map((x,i)=>`<td data-l="${h[i]}">${x}</td>`).join('')+'</tr>';}).join('');
+fillCard();setNote();
+
+const fmtDate=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+const SEAS=[['봄','하지'],['여름','추분'],['가을','동지'],['겨울','춘분']];
+let kidAlt={sun:0,moon:0};
+function readouts(){
+$('#clock').textContent=fmtDate.format(new Date(st.t));
+const e=P[EARTH].pos,lon=((Math.atan2(e[2],-e[0])/D+360)%360);
+const i=Math.floor(lon/90),left=(90-lon%90)/360*365.25;
+$('#season').textContent=FULL?`지구 북반구 천문학적 ${SEAS[i][0]} · ${SEAS[i][1]}까지 ${left<1?'1일 안':Math.round(left)+'일'}`:`${SEAS[i][1]}(${{하지:'낮이 제일 긴 날',동지:'밤이 제일 긴 날',춘분:'낮과 밤이 같은 날',추분:'낮과 밤이 같은 날'}[SEAS[i][1]]})까지 ${left<1?'하루도 안 남았어요':Math.round(left)+'일'}`;
+$('#hudKid').textContent=st.view!=='kid'?'':SIMPLE?(kidAlt.sun>0?'서울은 지금 낮이에요. 해가 떠 있어요.':'서울은 지금 밤이에요. 해가 땅 아래로 갔어요.'):`서울 하늘 · 해 높이 ${fmtN(kidAlt.sun,0)}° (${kidAlt.sun>0?'낮':'밤'}) · 달 높이 ${fmtN(kidAlt.moon,0)}°`;
+const p=P[st.sel],dist=len(p.pos);
+$('#pDist').textContent=FULL?`${km(dist*1000)} (${fmtN(dist/AU,3)} AU)`:`${km(dist*1000)} · 빛으로 ${dur(dist/C)}`;
+if($('#mDist'))$('#mDist').textContent=`지금 ${km(len(moonGeo(st.t))*1000)} · 27.3일에 한 바퀴`;
+const el=Math.max(0,(st.t-st.t0)/1000);
+$('#sEl').textContent=span(el);
+const rots=el/(p.rot*3600);$('#sRot').textContent=fmtN(rots,rots<10?2:0)+'바퀴';
+const deg=el/(p.per*86400)*360;$('#sOrb').textContent=fmtN(deg,deg<10?2:1)+'°';
+$('#sDist').textContent=km(el*p.v);
+const ds=LB.map(b=>len(b.pos())),maxD=Math.max(...ds),pl=st.pulse;
+if(pl){const ls=(st.t-pl.te)/1000,rad=ls*C;
+$('#lnow').innerHTML=`빛이 출발한 지 <b>${dur(ls)}</b> · <b>${km(rad*1000)}</b> 나아감 (모형 시간 기준)`;
+$('#hudLight').textContent=`빛 출발 후 ${dur(ls)}`;
+LB.forEach((q,j)=>{const t=pl.d[j]/C,ok=ls>=t;LR[j].b.style.width=(pl.d[j]/maxD*100)+'%';LR[j].f.style.width=Math.min(100,rad/pl.d[j]*100)+'%';LR[j].v.textContent=ok?'도착 · '+dur(t):dur(t-ls)+' 남음';LR[j].v.classList.toggle('ok',ok);});}
+else{$('#hudLight').textContent='';LB.forEach((q,j)=>{LR[j].b.style.width=(ds[j]/maxD*100)+'%';LR[j].f.style.width='0';LR[j].v.textContent=dur(ds[j]/C);LR[j].v.classList.remove('ok');});}
+if(VG.length){const v1=len(sub(VG[0].pos,e))*1000,v2=len(sub(VG[1].pos,e))*1000;
+$('#v1E').textContent=`${km(v1)} · 빛으로 ${dur(v1/299792.458)}`;$('#v1L').textContent=`보내고 답 받기까지 ${dur(2*v1/299792.458)}`;
+$('#v2E').textContent=`${km(v2)} · 빛으로 ${dur(v2/299792.458)}`;}
+const w=(performance.now()-open)/1000;
+$('#live').innerHTML=!FULL?`이 페이지를 연 지 <b>${span(w)}</b>. 그동안 ${KID}는 가만히 있었지만, 땅과 함께 <b>${km(w*1348/3600)}</b>, 지구와 함께 해 둘레로 <b>${km(w*29.78)}</b>를 움직였어요!`:`이 페이지를 연 지 <b>${span(w)}</b>. 그사이 서울의 ${KID}는 자전으로 <b>${km(w*1348/3600)}</b>, 지구와 함께 태양 둘레로 <b>${km(w*29.78)}</b>를 움직였고, 빛은 <b>${km(w*299792.458)}</b>을 갔습니다.`;}
+
+// ---------- loop ----------
+function resize(){const W=stage.clientWidth,H=stage.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+const minPx=r=>3+3*Math.log10(r/2000);
+const tmp=new THREE.Vector3();
+function projV(v,W,H){const q=v.clone().project(cam);if(q.z>1||Math.abs(q.x)>1.1||Math.abs(q.y)>1.1)return null;return{x:(q.x+1)/2*W,y:(1-q.y)/2*H};}
+const proj=(obj,W,H)=>projV(obj.getWorldPosition(tmp),W,H);
+
+for(const p of P)p.pos=helio(p,st.t);for(const g of VG)g.pos=vPos(g,st.t);
+moonPath(st.t);resize();presetCam();
+let last=performance.now(),tick=0;
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+if(st.play)st.t+=dt*SPEEDS[st.sp][0]*1000;
+const t=st.t;for(const p of P)p.pos=helio(p,t);for(const g of VG)g.pos=vPos(g,t);
+const o=origin(),f=o?o.pos:[0,0,0],kidView=st.view==='kid';
+sunG.position.set(-f[0],-f[1],-f[2]);orbitG.position.copy(sunG.position);lightG.position.copy(sunG.position);
+for(const p of P){p.g.position.set(p.pos[0]-f[0],p.pos[1]-f[1],p.pos[2]-f[2]);p.sg.rotation.y=p.k==='earth'?gmst(t):spinAng(p,t);p.orbit.material.opacity=P[st.sel]===p?.85:.35;}
+for(const g of VG){g.pt.geometry.attributes.position.setXYZ(0,...g.pos);g.pt.geometry.attributes.position.needsUpdate=true;g.ln.geometry.attributes.position.setXYZ(1,...g.pos);g.ln.geometry.attributes.position.needsUpdate=true;}
+const EP=P[EARTH].g.position,mg=moonGeo(t);
+moonM.position.set(EP.x+mg[0],EP.y+mg[1],EP.z+mg[2]);moonM.lookAt(EP);moonOrb.position.copy(EP);
+if(tick%90===0)moonPath(t);
+const W=stage.clientWidth,H=stage.clientHeight,easy=st.size==='easy'&&!kidView;
+if(!kidView){ctl.update();}
+const K=(H/2)/Math.tan(cam.fov*D/2);
+for(const p of P){const d=cam.position.distanceTo(p.g.position),px=p.ru*K/d,s=easy?Math.max(1,minPx(p.r)/px):1;p.g.scale.setScalar(s);p.px=px*s;}
+{const d=cam.position.distanceTo(moonM.position),px=RM*K/d,s=easy?Math.max(1,minPx(1737)/px):1;moonM.scale.setScalar(s);moonM.px=px*s;
+const gpx=len(mg)*K/cam.position.distanceTo(EP);moonM.show=kidView||gpx>P[EARTH].px+moonM.px+3;moonM.visible=moonOrb.visible=moonM.show;if(kidView)moonOrb.visible=false;}
+kid.visible=!kidView;
+if(kidView){P[EARTH].g.updateMatrixWorld(true);const sg=P[EARTH].sg,eyeL=DJ.n.clone().multiplyScalar(RE+.0000017);
+const hz=DJ.no.clone().multiplyScalar(-Math.cos(st.yaw)).add(DJ.e.clone().multiplyScalar(-Math.sin(st.yaw)));
+const dir=hz.multiplyScalar(Math.cos(st.pitch)).add(DJ.n.clone().multiplyScalar(Math.sin(st.pitch)));
+const eyeW=sg.localToWorld(eyeL.clone()),tgW=sg.localToWorld(eyeL.clone().add(dir)),upW=DJ.n.clone().transformDirection(sg.matrixWorld);
+cam.position.copy(eyeW);cam.up.copy(upW);cam.lookAt(tgW);cam.updateMatrixWorld();
+const alt=v=>Math.asin(Math.max(-1,Math.min(1,v.clone().sub(eyeW).normalize().dot(upW))))/D;kidAlt={sun:alt(sunG.position),moon:alt(moonM.position)};
+for(const c of CMP){const q=projV(sg.localToWorld(eyeL.clone().add(c.v.clone().multiplyScalar(.5))),W,H);c.el.hidden=!q;if(q){c.el.style.left=q.x+'px';c.el.style.top=Math.min(H-20,q.y)+'px';}}}
+else for(const c of CMP)c.el.hidden=true;
+stars.position.copy(cam.position);
+{const d=cam.position.distanceTo(sunG.position),px=RS*K/d,s=easy?Math.min(15,Math.max(1,12/px)):1;sunG.scale.setScalar(s);glow.scale.setScalar(Math.max(RS*5*s,(kidView?20:44)*d/K)/s);sunG.px=px*s;}
+if(st.pulse){const rad=(t-st.pulse.te)/1000*C;if(rad<0){st.pulse=null;lightG.visible=false;}else if(rad>200*AU)lightG.visible=false;else{lightG.visible=true;lightG.scale.setScalar(Math.max(rad,1));}}else lightG.visible=false;
+R.render(scene,cam);
+// labels, priority: sun, selected, moon, rest
+const placed=[],order=[[sunTag,sunG,sunG.px],[P[st.sel].tag,P[st.sel].g,P[st.sel].px]];
+if(moonM.show)order.push([moonTag,moonM,moonM.px]);
+for(const p of P)if(p!==P[st.sel])order.push([p.tag,p.g,p.px]);
+for(const g of VG)order.push([g.tag,g.pt,4]);
+if(!moonM.show)moonTag.hidden=true;
+for(const [el,obj,px] of order){let q=null;if(obj===g0(obj)){q=projV(tmp.set(...obj.userData.p),W,H);}else q=proj(obj,W,H);
+if(!q||placed.some(o=>Math.abs(o.x-q.x)<64&&Math.abs(o.y-q.y)<24)){el.hidden=true;continue;}
+const y=q.y+Math.max(px,8)+6;placed.push({x:q.x,y});el.hidden=false;el.style.left=q.x+'px';el.style.top=y+'px';}
+for(const p of P){const q=!easy&&!kidView&&p.px<2.5?proj(p.g,W,H):null;p.mk.hidden=!q;if(q){p.mk.style.left=q.x+'px';p.mk.style.top=q.y+'px';}}
+for(const g of VG){const q=kidView?null:projV(tmp.set(...g.userData.p),W,H);g.mk.hidden=!q;if(q){g.mk.style.left=q.x+'px';g.mk.style.top=q.y+'px';}}
+// kid label when his side faces the camera
+{let show=false;if(!kidView&&P[EARTH].px>40){const kw=kid.getWorldPosition(new THREE.Vector3()),nrm=kw.clone().sub(EP).normalize();if(nrm.dot(cam.position.clone().sub(kw))>0){const q=projV(kw,W,H);if(q){show=true;kidTag.style.left=q.x+'px';kidTag.style.top=(q.y-30)+'px';}}}kidTag.hidden=!show;}
+if(++tick%6===0)readouts();
+race(now);uniFrame(dt);
+requestAnimationFrame(frame);}
+// voyager points live inside orbitG; keep their world position for labels
+function g0(obj){for(const g of VG)if(obj===g.pt){g.pt.userData.p=[g.pos[0]+orbitG.position.x,g.pos[1]+orbitG.position.y,g.pos[2]+orbitG.position.z];return obj;}return null;}
+for(const g of VG)g.userData=g.pt.userData;
+
+// ---------- race: Daejeon to Seoul, real time ----------
+const ICON={walk:'<circle cx="15" cy="6" r="3.2" fill="#e9eef7"/><path d="M15 10v8m0-6l-5 4m5-4l5 3m-5 3l-4 8m4-8l4 8" stroke="#e9eef7" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+train:'<rect x="2" y="9" width="26" height="12" rx="6" fill="#d8e3f5"/><rect x="17" y="11" width="7" height="4" rx="1.5" fill="#2a4a8a"/><rect x="3" y="21" width="24" height="2" fill="#5a6a8a"/>',
+kid:'<circle cx="15" cy="17" r="11" fill="#1e5fb0"/><path d="M6 13c4-3 8 1 11-2s6 0 8 2" stroke="#3f7d3a" stroke-width="4" fill="none"/><circle cx="15" cy="5" r="2.6" fill="#ffd7b0"/><rect x="12.6" y="7.4" width="4.8" height="6" rx="1.5" fill="#ff4d5e"/>',
+jet:'<path d="M2 15 L13 13.4 L19 5 L21.5 5 L18.6 13 L27 13.6 Q29 15 27 16.4 L18.6 17 L21.5 25 L19 25 L13 16.6 Z" fill="#c9d3e3"/><path d="M2 15l3-4h2l-1 4z" fill="#9aa8bf"/><circle cx="24.5" cy="15" r="1.2" fill="#2a4a8a"/>',
+earth:'<circle cx="15" cy="15" r="12" fill="#2f78d6"/><path d="M6 11c4-3 7 2 10-1s7-1 9 3M8 21c3-2 6 0 9-1" stroke="#4f9a4a" stroke-width="3.4" fill="none"/>',
+light:'<circle cx="15" cy="15" r="5" fill="#fff6d8"/><path d="M15 2v6M15 22v6M2 15h6M22 15h6M6 6l4 4M20 20l4 4M24 6l-4 4M6 24l4-4" stroke="#ffe9a8" stroke-width="2.4" stroke-linecap="round"/>'};
+const RACE0=[{n:'걸어서',s:'시속 4 km',v:4,i:'walk'},{n:'KTX',s:'시속 300 km',v:300,i:'train'},{n:SIMPLE?KID+'가 서 있는 땅':'서울의 땅 (자전)',s:SIMPLE?'지구가 돌아서 움직여요':'시속 약 1,350 km · '+KID+'가 서 있는 땅',v:1348,i:'kid',hi:1},{n:'전투기 (KF-21 최고)',s:'시속 약 2,200 km · 마하 1.8',v:2200,i:'jet'},{n:'지구 (공전)',s:'시속 약 10만 7천 km',v:107208,i:'earth'},{n:'빛',s:'시속 약 10억 8천만 km',v:1079252849,i:'light'}];
+const RACE=CFG.raceKeep?RACE0.filter(r=>CFG.raceKeep.includes(r.i)):RACE0;
+const DIST=325;
+$('#rrows').innerHTML=RACE.map(r=>`<div class="rrow${r.hi?' hi':''}"><div class="rn">${r.n}<small>${r.s}</small></div><div class="rt"><div class="tok"><svg viewBox="0 0 30 30" aria-hidden="true">${ICON[r.i]}</svg></div></div><div class="rv">—</div></div>`).join('');
+const RR=[...$('#rrows').children].map(r=>({tok:r.querySelector('.tok'),v:r.querySelector('.rv')}));
+let raceT0=performance.now();
+$('#rgo').addEventListener('click',()=>{raceT0=performance.now();});
+function race(now){const el=(now-raceT0)/1000;
+RACE.forEach((r,i)=>{const kmGone=r.v/3600*el,x=Math.min(1,kmGone/DIST),T=DIST/r.v*3600;
+RR[i].tok.style.left=`calc(${x*100}% + ${(.5-x)*30}px)`;
+if(x>=1){RR[i].v.textContent='도착 '+(T<.01?'0.0005초':dur(T));RR[i].v.classList.add('ok');}else{RR[i].v.textContent=fmtN(kmGone,kmGone<10?2:1)+' km';RR[i].v.classList.remove('ok');}});
+if(tick%10===0){const j=el*2200/3600,g=el*1348/3600,o=el*107208/3600;
+$('#rsum').innerHTML=!FULL?`출발한 지 ${dur(el)}. 전투기가 ${fmtN(j,1)} km 날아갈 때, 가만히 서 있는 ${KID}는 땅과 함께 <b>${fmtN(g,1)} km</b>를 움직였어요. 지구는 벌써 <b>${fmtN(o,0)} km</b>를 날아갔어요!`:`출발한 지 ${dur(el)}. 전투기가 ${fmtN(j,1)} km 가는 동안, 가만히 서 있는 ${KID}는 땅과 함께 <b>${fmtN(g,1)} km</b>를 동쪽으로 움직였고, 지구는 태양 둘레로 <b>${fmtN(o,0)} km</b>를 날아갔습니다. 지구는 부산까지 ${dur(DIST/107208*3600)}, 빛은 약 ${fmtN(Math.round(299792.458/DIST/100)*100)}분의 1초면 닿습니다.`;}}
+
+// ---------- universe: Big Bang to far future (flat ΛCDM, Planck 2018) ----------
+const H0=67.4/977.8,Om=.315,Or=9.1e-5,OL=1-Om-Or; // per Gyr; distances in Gly
+const Hof=a=>H0*Math.sqrt(Or/Math.pow(a,4)+Om/Math.pow(a,3)+OL);
+const NS=24000,u0=Math.log(1e-9),u1=Math.log(80),A=new Float64Array(NS+1),Tt=new Float64Array(NS+1),X=new Float64Array(NS+1);
+{const sr=Math.sqrt(Or);A[0]=Math.exp(u0);Tt[0]=A[0]*A[0]/(2*H0*sr);X[0]=A[0]/(H0*sr);const du=(u1-u0)/NS;let pa=A[0],ph=Hof(pa);
+for(let i=1;i<=NS;i++){const a=Math.exp(u0+du*i),h=Hof(a);A[i]=a;Tt[i]=Tt[i-1]+du*(1/h+1/ph)/2;X[i]=X[i-1]+du*(1/(a*h)+1/(pa*ph))/2;pa=a;ph=h;}}
+const XINF=X[NS]+1/(A[NS]*H0*Math.sqrt(OL));
+function at(t){if(t<=Tt[0])return{a:A[0]*Math.sqrt(Math.max(t,0)/Tt[0]),x:X[0]*Math.sqrt(Math.max(t,0)/Tt[0])};if(t>=Tt[NS])return{a:A[NS]*Math.exp(H0*Math.sqrt(OL)*(t-Tt[NS])),x:XINF-1/(A[NS]*Math.exp(H0*Math.sqrt(OL)*(t-Tt[NS]))*H0*Math.sqrt(OL))};
+let lo=0,hi=NS;while(hi-lo>1){const m=(lo+hi)>>1;if(Tt[m]<t)lo=m;else hi=m;}const f=(t-Tt[lo])/(Tt[hi]-Tt[lo]);return{a:A[lo]+(A[hi]-A[lo])*f,x:X[lo]+(X[hi]-X[lo])*f};}
+const iA=a=>{let lo=0,hi=NS;while(hi-lo>1){const m=(lo+hi)>>1;if(A[m]<a)lo=m;else hi=m;}const f=(a-A[lo])/(A[hi]-A[lo]);return{t:Tt[lo]+(Tt[hi]-Tt[lo])*f,x:X[lo]+(X[hi]-X[lo])*f};};
+const NOW=iA(1),T0=NOW.t,X0=NOW.x,XE=XINF-X0;
+const aAcc=Math.cbrt(Om/(2*OL)),tAcc=iA(aAcc).t;
+$('#ehTxt').textContent=fmtN(XE*10)+'억';$('#phTxt').textContent=fmtN(X0*10)+'억';$('#reachPct').textContent=fmtN((1-Math.pow(XE/X0,3))*100)+'%';$('#accAgo').textContent=fmtN((T0-tAcc)*10)+'억';
+const GAL=(()=>{let s=21;const rnd=()=>(s=s*16807%2147483647)/2147483647;return Array.from({length:620},()=>{const r=72*Math.sqrt(rnd()),th=rnd()*Math.PI*2;return{x:r*Math.cos(th),y:r*Math.sin(th),r,b:.5+rnd()*.5,z:rnd()};});})();
+const uc=$('#ucv'),ux=uc.getContext('2d'),us=$('#uslider');
+const u={mode:'proper',play:false,s:Math.sqrt(T0/100)*1000};us.value=u.s;
+const tOf=s=>100*Math.pow(s/1000,2);
+const EPS_U=CFG.uniSteps?CFG.uniSteps.map(n=>[n[0],n[1]==='acc'?tAcc:n[1]==='now'?T0:n[1]]):[['빅뱅',0],['38만 년',.00038],['첫 별',.2],['가속 시작',tAcc],['태양 탄생',9.2],['지금',T0],['300억 년',30],['1000억 년',100]];
+$('#uep').innerHTML=EPS_U.map((e,i)=>`<button data-i="${i}">${e[0]}</button>`).join('');
+$('#uep').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;u.s=Math.sqrt(EPS_U[+b.dataset.i][1]/100)*1000;us.value=u.s;setUPlay(false);});
+us.addEventListener('input',()=>{u.s=+us.value;setUPlay(false);});
+const uplay=$('#uplay'),setUPlay=p=>{u.play=p;uplay.textContent=p?'멈춤':'재생';};
+uplay.addEventListener('click',()=>{if(!u.play&&u.s>=999)u.s=0;setUPlay(!u.play);});
+$('#umode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;u.mode=b.dataset.v;press($('#umode'),u.mode);});
+function age(t){if(t<1e-9)return'0';if(t<1e-6)return fmtN(t*1e9*60*24*365.25,0)+'분';if(t<.01)return fmtN(t*1e5,1)+'만 년';return fmtN(t*10,t<1?1:0)+'억 년';}
+let uW=0,uH=0;
+const ro3=new ResizeObserver(()=>{const r=uc.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2);uW=r.width;uH=r.height;uc.width=uW*dpr;uc.height=uH*dpr;ux.setTransform(dpr,0,0,dpr,0,0);drawA();});ro3.observe(uc);
+function circ(r,col,dash,cx,cy){if(r<=0)return;ux.beginPath();ux.setLineDash(dash?[7,6]:[]);ux.strokeStyle=col;ux.lineWidth=2;ux.arc(cx,cy,r,0,Math.PI*2);ux.stroke();ux.setLineDash([]);}
+function ctext(txt,x,y,col){ux.font='600 14px "Noto Sans KR",sans-serif';ux.lineWidth=4;ux.strokeStyle='#020308';ux.strokeText(txt,x,y);ux.fillStyle=col;ux.fillText(txt,x,y);}
+let uTick=0;
+function uniFrame(dt){if(u.play){u.s=Math.min(1000,u.s+dt*(u.s<370?55:28));us.value=u.s;if(u.s>=1000)setUPlay(false);}
+if(!uW)return;const t=tOf(u.s),{a,x}=at(t),cx=uW/2,cy=uH/2,Rp=Math.min(uW,uH)/2-10;
+const view=u.mode==='proper'?Math.max(60,a*24):60,sc=(u.mode==='proper'?a:1)*Rp/view; // px per comoving Gly
+ux.fillStyle='#020308';ux.fillRect(0,0,uW,uH);
+const hot=t<.00038?1:Math.max(0,1-Math.log10(t/.00038)/3.2);
+if(hot>0){const g=ux.createRadialGradient(cx,cy,0,cx,cy,Rp*1.2);g.addColorStop(0,`rgba(255,226,170,${hot})`);g.addColorStop(.5,`rgba(255,140,60,${hot*.7})`);g.addColorStop(1,`rgba(120,40,20,${hot*.4})`);ux.fillStyle=g;ux.fillRect(0,0,uW,uH);}
+const xL=t>T0?x-X0:0,ga=cl01((t-.15)/.6);
+if(ga>0)for(const g of GAL){const px=cx+g.x*sc,py=cy+g.y*sc;if(px<-4||py<-4||px>uW+4||py>uH+4)continue;
+let col=g.r<=xL?'255,233,168':g.r>XE?'90,99,120':'225,232,245';ux.fillStyle=`rgba(${col},${ga*g.b})`;ux.beginPath();ux.arc(px,py,g.r<=xL?2.2:1.6,0,Math.PI*2);ux.fill();}
+circ(Math.min(x,200)*sc,'rgba(111,168,255,.75)',true,cx,cy);
+circ(XE*sc,'rgba(255,107,107,.9)',true,cx,cy);
+if(xL>0){circ(xL*sc,'#ffe9a8',false,cx,cy);ux.fillStyle='rgba(255,233,168,.06)';ux.beginPath();ux.arc(cx,cy,xL*sc,0,Math.PI*2);ux.fill();}
+ux.fillStyle='#ffa53a';ux.beginPath();ux.arc(cx,cy,4,0,Math.PI*2);ux.fill();
+ctext('우리 은하',cx+8,cy-8,'#ffcf91');
+const rE=XE*sc;if(rE>30&&rE<Rp*1.4)ctext('빛이 넘지 못하는 경계',cx-rE*.7-70,cy+rE*.71+18,'#ff8f8f');
+const rP=Math.min(x,200)*sc;if(rP>40&&rP<Rp*1.3)ctext('볼 수 있는 우주의 끝',cx+rP*.62-40,cy-rP*.78-8,'#9cc2ff');
+ctext(u.mode==='proper'?`화면 반지름 ${fmtN(view*10)}억 광년`:`화면 반지름 ${fmtN(view*10)}억 광년 (지금 기준)`,12,uH-12,'#97a4bc');
+if(t<.00038)ctext('너무 뜨겁고 빽빽해서 빛이 나아가지 못함',12,24,'#3a1a08');
+if(++uTick%6)return;
+$('#uT').textContent=age(t);$('#uA').textContent=a<1e-12?'거의 0':a<.001?a.toExponential(1).replace('e-','×10^-'):fmtN(a,a<.1?3:2)+'배';
+$('#uH').textContent=a<1e-12?'측정할 수 없을 만큼 빠름':fmtN(Hof(a)*977.8,Hof(a)*977.8<1000?1:0)+' km/s/Mpc';
+$('#uL').textContent=t>T0?fmtN(xL*a*10)+'억 광년':'아직 안 쏨';
+const reach=GAL.filter(g=>g.r<=72&&g.r<=XE).length,tot=GAL.length;
+$('#umsg').textContent=!FULL?(t<.00038?'빅뱅! 우주가 아주 작고 아주 뜨거웠어요.':t<.2?'아직 별이 하나도 없는 깜깜한 우주예요.':t<T0-.05?'별과 은하가 생겼어요. 우주는 계속 커지고 있어요.':t<T0+.3?(SIMPLE?'지금이에요! 우리 은하에서 빛을 쐈어요.':`지금이에요! 우리 은하에서 빛을 쐈어요. 빨간 선 밖의 회색 은하에는 이 빛이 영원히 못 가요. ${tot}개 중 ${reach}개에만 닿아요.`):(SIMPLE?`빛을 쏜 지 ${age(t-T0)}. 빛은 계속 가지만, 우주가 더 빨리 커져서 빨간 선 밖에는 못 가요.`:`빛을 쏜 지 ${age(t-T0)}. 빛은 쉬지 않고 달리지만, 그 사이 공간이 계속 늘어나서 빨간 선 밖의 은하에는 영원히 못 가요.`)):t<.00038?'빅뱅 직후. 우주가 너무 뜨겁고 빽빽해서 빛이 곧바로 갇힙니다. 38만 년이 되어야 투명해집니다.':
+t<.2?'우주가 투명해졌지만 아직 별이 없는 어둠의 시대입니다. 파란 점선은 그때까지 빛이 달려온 끝, 곧 그 시점에서 볼 수 있는 우주입니다.':
+t<tAcc?'은하들이 생겼고, 중력 때문에 팽창이 조금씩 느려지는 중입니다. 화면의 은하들이 퍼지는 속도가 점점 줄어듭니다.':
+t<T0-.05?'팽창이 다시 빨라지는 중입니다(암흑 에너지). 곧 지금(138억 년)이 되면 우리 은하에서 빛을 쏩니다.':
+t<T0+.3?`지금 우리 은하에서 빛을 쐈습니다. 빨간 점선 밖의 은하(회색)에는 이 빛이 영원히 닿지 못합니다. 이 그림에서는 ${tot}개 중 ${reach}개만 닿을 수 있습니다.`:
+`빛을 쏜 지 ${age(t-T0)}. 빛은 지금 ${fmtN(xL*a*10)}억 광년 떨어진 곳을 달리고 있습니다. 하지만 그 사이 공간도 계속 늘어나서, 빨간 점선 밖의 은하에는 영원히 닿지 못합니다.`;}
+function drawA(){const sv=$('#afig'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const m={l:40,r:16,t:16,b:30},tm=40,am=at(tm).a;
+const X1=t=>m.l+t/tm*(W-m.l-m.r),Y1=a=>H-m.b-a/am*(H-m.t-m.b);let d='';for(let i=0;i<=200;i++){const t=tm*i/200;d+=(i?'L':'M')+X1(t).toFixed(1)+' '+Y1(at(t).a).toFixed(1);}
+const ticks=[0,10,20,30,40].map(t=>`<text x="${X1(t)}" y="${H-10}" text-anchor="middle" style="fill:#97a4bc;font-size:13px">${t*10}억년</text>`).join('');
+sv.innerHTML=`<line x1="${m.l}" y1="${H-m.b}" x2="${W-m.r}" y2="${H-m.b}" stroke="#1b2640"/>${ticks}
+<path d="${d}" fill="none" stroke="#ffe9a8" stroke-width="2.5"/>
+<line x1="${X1(T0)}" y1="${m.t}" x2="${X1(T0)}" y2="${H-m.b}" stroke="#4a9bff" stroke-dasharray="4 4"/><text x="${X1(T0)+6}" y="${m.t+12}" style="font-size:13px;fill:#9cc2ff">지금</text>
+<circle cx="${X1(tAcc)}" cy="${Y1(aAcc)}" r="4" fill="#ff8f8f"/><text x="${X1(tAcc)-8}" y="${Y1(aAcc)-10}" text-anchor="end" style="font-size:13px;fill:#ff8f8f">여기서부터 다시 빨라짐</text>
+<text x="${m.l}" y="${m.t+4}" style="font-size:13px;fill:#97a4bc">크기</text>`;}
+
+readouts();requestAnimationFrame(frame);
+
+// true-scale strip
+const sv=$('#scale');
+function drawScale(){const W=sv.clientWidth,H=sv.clientHeight,m=16,usable=W-2*m;
+const sd=usable/108.41,sx=m+sd/2,ex=sx+107.4*sd,y1=44,big=Math.min(150,H-110),bx=m+big/2,by=y1+70+big/2,ed=big/109;
+sv.innerHTML=`<text x="${m}" y="18" style="fill:var(--dim)">실제 거리 비율 (이 줄 전체)</text>
+<line x1="${sx}" y1="${y1}" x2="${ex}" y2="${y1}" stroke="#3d6fc4" stroke-dasharray="3 4"/>
+<circle cx="${sx}" cy="${y1}" r="${Math.max(sd/2,1)}" fill="#ffa53a"/>
+<circle cx="${ex}" cy="${y1}" r="1" fill="#4a9bff"/><circle cx="${ex}" cy="${y1}" r="7" fill="none" stroke="#4a9bff"/>
+<text x="${sx}" y="${y1+26}">태양</text><text x="${ex}" y="${y1+26}" text-anchor="end">지구 (점보다 작음)</text>
+<text x="${m}" y="${y1+60}" style="fill:var(--dim)">실제 크기 비율</text>
+<circle cx="${bx}" cy="${by}" r="${big/2}" fill="#ffa53a"/>
+<circle cx="${bx+big/2+24}" cy="${by}" r="${Math.max(ed/2,.8)}" fill="#4a9bff"/><circle cx="${bx+big/2+24}" cy="${by}" r="7" fill="none" stroke="#4a9bff"/>
+<text x="${bx+big/2+40}" y="${by+5}">지구: 태양 지름의 109분의 1</text>`;}
+const ro2=new ResizeObserver(drawScale);ro2.observe(sv);
+}
+</script>
+</body>
+</html>

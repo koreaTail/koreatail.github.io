@@ -1,0 +1,590 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>3D 렌즈 실험실</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Nanum+Gothic:wght@700;800&family=Press+Start+2P&display=swap">
+<style>
+/* Layout: dark 좌표 크래프트 chrome around one big light "SketchUp" viewport; paper cards below (2 cols on tablets, 1 on phones). */
+:root{
+  --night:#1D1D25; --hud:#121218;
+  --stone:#8E8E8E; --stone-hi:#C9C9C9; --stone-lo:#4E4E4E;
+  --paper:#EBDDB2; --paper-hi:#F6ECCB; --paper-edge:#8A6A3A; --ink:#2B1F0E; --ink-mute:#6B5634;
+  --go:#4E9A2F; --go-hi:#8FD16A; --go-lo:#2C5F17;
+  --gold:#FFD34D; --gem:#5ADFE0; --pink:#F28DB8;
+  --white:#FFFFFF; --black:#000000;
+  --f-block:"Do Hyeon","Nanum Gothic",system-ui,sans-serif;
+  --f-body:"Nanum Gothic",system-ui,sans-serif;
+  --f-pixel:"Press Start 2P",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--night)}
+body{margin:0;color:var(--white);font-family:var(--f-body);font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 32px}
+[hidden]{display:none!important}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+button,a.btn{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.top .name{display:flex;flex-direction:column;gap:2px;flex:1 1 260px;min-width:0}
+.badge{font-family:var(--f-pixel);font-size:10px;letter-spacing:.12em;color:var(--gem)}
+h1{font-family:var(--f-block);font-weight:400;font-size:clamp(34px,6vw,50px);line-height:1;margin:0;text-shadow:3px 3px 0 var(--stone-lo);text-wrap:balance}
+.top .lead{margin:4px 0 0;color:var(--stone-hi);font-size:15px}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{font-family:var(--f-block);font-size:20px;line-height:1;min-height:48px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;
+  border:3px solid var(--black);background:var(--stone);color:var(--white);cursor:pointer;text-decoration:none;
+  text-shadow:2px 2px 0 #3A3A3A;box-shadow:inset 3px 3px 0 var(--stone-hi),inset -3px -3px 0 var(--stone-lo);touch-action:manipulation}
+.btn:active,.btn[aria-pressed="true"]{box-shadow:inset 3px 3px 0 var(--stone-lo),inset -3px -3px 0 var(--stone-hi)}
+.btn.green{background:var(--go);box-shadow:inset 3px 3px 0 var(--go-hi),inset -3px -3px 0 var(--go-lo)}
+.btn.green:active,.btn.green[aria-pressed="true"]{box-shadow:inset 3px 3px 0 var(--go-lo),inset -3px -3px 0 var(--go-hi)}
+.btn .sw{display:inline-block;width:14px;height:14px;border:2px solid var(--black);margin-right:6px}
+
+/* viewport */
+.stage{border:4px solid var(--black);background:var(--hud);box-shadow:inset 0 0 0 3px var(--stone-lo)}
+.view{position:relative;height:clamp(340px,64vh,780px);background:#BFE0F7;overflow:hidden}
+#gl{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#gl.grab{cursor:grabbing}
+.views{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}
+.views .btn{font-size:17px;min-height:42px;padding:8px 10px}
+.hint{position:absolute;left:10px;bottom:10px;right:10px;pointer-events:none;display:flex;justify-content:flex-start}
+.hint span{background:rgba(29,29,37,.82);color:var(--white);font-size:14px;padding:6px 10px;border:2px solid var(--black)}
+.fail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--ink);font-family:var(--f-block);font-size:22px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px;border-top:3px solid var(--black);background:#24242E}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grp .lab{font-family:var(--f-block);font-size:18px;color:var(--stone-hi);margin-right:2px}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.card{background:var(--paper);color:var(--ink);border:4px solid var(--black);box-shadow:inset 3px 3px 0 var(--paper-hi),inset -3px -3px 0 var(--paper-edge);padding:16px 18px;min-width:0}
+.card h2{font-family:var(--f-block);font-weight:400;font-size:26px;line-height:1.1;margin:0 0 8px;text-wrap:balance}
+.eyebrow{font-family:var(--f-pixel);font-size:9px;letter-spacing:.14em;color:var(--ink-mute);margin:0 0 8px}
+.card p{margin:0 0 8px;max-width:62ch}
+.big{font-family:var(--f-block);font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{font-family:var(--f-block);font-size:18px;padding:5px 10px;border:3px solid var(--black);background:var(--paper-hi)}
+.chip.flip{background:#F7C3A6}.chip.up{background:#C9EBB4}.chip.real{background:#FFF1B3}.chip.virt{background:#D5F3F3;border-style:dashed}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.num{background:var(--paper-hi);border:3px solid var(--paper-edge);padding:6px 8px;min-width:0}
+.num .k{font-size:13px;color:var(--ink-mute);display:block}
+.num .v{font-family:var(--f-block);font-size:24px;font-variant-numeric:tabular-nums}
+.quest{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.quest li{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;padding:8px;border:3px solid var(--paper-edge);background:var(--paper-hi)}
+.quest .box{width:36px;height:36px;border:3px solid var(--black);background:var(--stone);display:grid;place-items:center;
+  box-shadow:inset 3px 3px 0 var(--stone-hi),inset -3px -3px 0 var(--stone-lo);font-family:var(--f-pixel);font-size:12px;color:var(--white)}
+.quest li.done .box{background:var(--go);box-shadow:inset 3px 3px 0 var(--go-hi),inset -3px -3px 0 var(--go-lo)}
+.quest .q{font-family:var(--f-block);font-size:21px;line-height:1.2}
+.quest .why{font-size:14px;color:var(--go-lo);margin-top:3px}
+.quest li:not(.done) .why{display:none}
+.score{font-family:var(--f-block);font-size:20px;margin:10px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.how{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+details.card summary{font-family:var(--f-block);font-size:22px;cursor:pointer}
+.adult table{border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums;font-size:15px}
+.adult td{padding:3px 12px 3px 0;border-bottom:1px solid var(--paper-edge)}
+.mono{font-family:ui-monospace,Consolas,monospace}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);
+  font-family:var(--f-block);font-size:24px;padding:12px 18px;background:var(--go);border:4px solid var(--black);
+  box-shadow:inset 3px 3px 0 var(--go-hi),inset -3px -3px 0 var(--go-lo);color:var(--white);text-shadow:2px 2px 0 var(--go-lo);
+  transition:transform .25s ease;z-index:20;max-width:calc(100% - 32px);text-align:center}
+#toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media (max-width:520px){.nums .v{font-size:20px}.btn{font-size:18px}.views .btn{font-size:15px;min-height:38px;padding:6px 8px}}
+</style>
+<div class="wrap">
+  <header class="top">
+    <div class="name">
+      <span class="badge">LENS LAB 3D</span>
+      <h1>3D 렌즈 실험실</h1>
+      <p class="lead">화면을 돌려 가며 크리퍼와 렌즈를 레일 위에서 끌어 봐. 빛이 렌즈를 지나 어디에 그림을 만들까?</p>
+    </div>
+    <div class="acts">
+      <a class="btn green" href="../lens-lab/" rel="noopener">2D 실험실·빛 탐험 교실</a>
+      <button class="btn" id="soundBtn" aria-pressed="true">소리 켬</button>
+      <button class="btn" id="resetBtn">처음 자리로</button>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="3D 렌즈 실험 무대">
+    <div class="view" id="view">
+      <canvas id="gl" tabindex="0" aria-label="3D 광학 레일. 끌어서 돌려 보고, 크리퍼나 렌즈를 끌어 옮길 수 있어요. 화살표 키로 크리퍼를 옮길 수 있어요."></canvas>
+      <div class="views" role="group" aria-label="보는 방향">
+        <button class="btn" data-view="oblique" aria-pressed="true">비스듬히</button>
+        <button class="btn" data-view="side" aria-pressed="false">옆에서</button>
+        <button class="btn" data-view="top" aria-pressed="false">위에서</button>
+        <button class="btn" data-view="eye" aria-pressed="false">렌즈 너머로</button>
+      </div>
+      <div class="hint" id="hint"><span>한 손가락: 돌려 보기 · 두 손가락: 확대/이동 · 크리퍼·렌즈·종이를 꾹 잡고 끌기</span></div>
+      <div class="fail" id="fail" hidden><p>이 기기에서는 3D 화면을 그릴 수 없어요.<br>위의 "2D 실험실" 버튼으로 같은 실험을 해 볼 수 있어요.</p></div>
+    </div>
+    <div class="bar">
+      <div class="grp"><span class="lab">물체</span>
+        <button class="btn" id="objL" aria-label="물체를 왼쪽으로">◀</button>
+        <button class="btn" id="objR" aria-label="물체를 오른쪽으로">▶</button>
+      </div>
+      <div class="grp"><span class="lab">렌즈</span>
+        <button class="btn" id="lensL" aria-label="렌즈를 왼쪽으로">◀</button>
+        <button class="btn" id="lensR" aria-label="렌즈를 오른쪽으로">▶</button>
+      </div>
+      <div class="grp"><span class="lab">종이</span>
+        <button class="btn" id="paperL" aria-label="종이를 왼쪽으로">◀</button>
+        <button class="btn" id="paperR" aria-label="종이를 오른쪽으로">▶</button>
+      </div>
+      <div class="grp" role="group" aria-label="렌즈 볼록한 정도"><span class="lab">렌즈 배</span>
+        <button class="btn" data-f="5" aria-pressed="false">살짝</button>
+        <button class="btn" data-f="4" aria-pressed="true">보통</button>
+        <button class="btn" data-f="3" aria-pressed="false">빵빵</button>
+      </div>
+      <div class="grp" role="group" aria-label="보여 줄 것"><span class="lab">보기</span>
+        <button class="btn" data-show="rays" aria-pressed="true"><span class="sw" style="background:var(--gold)"></span>세 광선</button>
+        <button class="btn" data-show="cone" aria-pressed="true"><span class="sw" style="background:#FFE9A8"></span>빛 다발</button>
+        <button class="btn" data-show="paper" aria-pressed="true">종이</button>
+        <button class="btn" data-show="zones" aria-pressed="true">구역</button>
+      </div>
+      <div class="grp" role="group" aria-label="물체 고르기"><span class="lab">고르기</span>
+        <button class="btn green" data-sprite="creeper" aria-pressed="true">크리퍼</button>
+        <button class="btn green" data-sprite="torch" aria-pressed="false">횃불</button>
+        <button class="btn green" data-sprite="tree" aria-pressed="false">나무</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="cards">
+    <section class="card" aria-live="polite">
+      <p class="eyebrow">지금 생긴 그림</p>
+      <p class="big" id="rTitle">작고 거꾸로</p>
+      <div class="chips" id="rChips"></div>
+      <p id="rText"></p>
+      <div class="nums">
+        <div class="num"><span class="k">물체 → 렌즈</span><span class="v" id="nA">-</span></div>
+        <div class="num"><span class="k">렌즈 → 그림</span><span class="v" id="nB">-</span></div>
+        <div class="num"><span class="k">그림 크기</span><span class="v" id="nM">-</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">도전 과제</p>
+      <h2>입체로 찾아봐!</h2>
+      <ul class="quest" id="quests"></ul>
+      <div class="score"><span id="scoreTxt">0 / 5 성공</span><button class="btn" id="qReset">도전 다시 하기</button></div>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">3D로 보면 뭐가 달라?</p>
+      <h2>입체로 보는 렌즈</h2>
+      <ul class="how">
+        <li><b>종이</b>: 빛은 무언가에 닿아야 눈에 보여. 그래서 렌즈가 만든 그림은 공중엔 안 보이고, 종이를 대야 비쳐. 종이를 앞뒤로 끌어서 흐릿한 그림이 또렷해지는 자리를 찾아봐!</li>
+        <li><b>빛 다발</b>: 크리퍼 머리 끝 한 점에서 렌즈 전체로 퍼진 빛이 원뿔처럼 모였다가 다시 퍼져. 뾰족하게 모이는 곳이 그림이 생기는 자리야.</li>
+        <li><b>거꾸로</b>는 위아래만이 아니야. 앞에서 보면 왼쪽·오른쪽도 바뀌어서, 그림이 렌즈 축을 따라 빙글 반 바퀴 돈 모양이 돼.</li>
+        <li><b>렌즈 너머로</b> 버튼을 누르면 눈이 렌즈 뒤에 있는 것처럼 볼 수 있어. 돋보기 구역이면 큰 크리퍼가 렌즈 뒤에 보여.</li>
+        <li><b>옆에서</b> 버튼을 누르면 2D 실험실과 똑같은 그림이 돼. 2D 그림은 3D를 옆에서 본 모습이었던 거야.</li>
+      </ul>
+    </section>
+
+    <details class="card adult">
+      <summary>어른용 설명</summary>
+      <p style="margin-top:10px">얇은 볼록렌즈 공식 <span class="mono">1/f = 1/a + 1/b</span> 로 크리퍼 몸 중심의 상 위치 b와 배율 <span class="mono">m = −b/a</span> 를 구해, 상을 그 자리에 |m|배로 그리고 m &lt; 0이면 광축을 중심으로 180° 돌립니다(위아래와 좌우가 함께 뒤집힘). 실제 렌즈는 앞뒤 두께를 m²배(종배율)로 늘리지만, 모양을 알아보기 쉽게 앞뒤도 |m|배로 그렸습니다. 실상은 공중에 그리지 않고 종이에만 비춥니다. 종이가 렌즈에서 s만큼 떨어져 있으면 그림은 −s/a배로 뒤집혀 맺히고, 각 점은 반지름 R·|1 + s/a − s/f|인 원으로 번집니다(s = b에서 0). 광선과 빛 다발도 같은 얇은 렌즈 근사(근축 광선, 렌즈면 연장)로 그립니다. 1칸 = 블록 한 개, 위치는 ¼칸 단위입니다.</p>
+      <table><tbody id="adultT"></tbody></table>
+    </details>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const AX=4, H=2, SNAP=0.25, EPS=1e-6, XEND=26, RAIL=[-17,22], R=2.4, EYE_X=13;
+const COL={gold:0xFFD34D,gem:0x5ADFE0,pink:0xF28DB8};
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const snap=v=>Math.round(v/SNAP)*SNAP, clamp=(v,a,b)=>Math.min(Math.max(v,a),b);
+const fmt=v=>{const r=Math.round(v*10)/10;return Number.isInteger(r)?String(r):r.toFixed(1);};
+
+/* ---------- state ---------- */
+const st={f:4,lx:0,ox:-12,px:10,sprite:'creeper',show:{rays:true,cone:true,zones:true,paper:true},view:'oblique',sound:true,done:[false,false,false,false,false,false]};
+try{const s=JSON.parse(localStorage.getItem('lenslab3d')||'{}');if(Array.isArray(s.done))s.done.forEach((d,i)=>{if(i<st.done.length)st.done[i]=!!d;});if(typeof s.sound==='boolean')st.sound=s.sound;}catch(e){}
+const save=()=>{try{localStorage.setItem('lenslab3d',JSON.stringify({done:st.done,sound:st.sound}));}catch(e){}};
+
+function optics(){
+  const f=st.f,a=st.lx-st.ox;let zone;
+  if(a>2*f+EPS)zone='far';else if(Math.abs(a-2*f)<EPS)zone='two';else if(a>f+EPS)zone='mid';else if(Math.abs(a-f)<EPS)zone='focus';else zone='inside';
+  if(zone==='focus')return{a,f,zone,none:true};
+  const b=a*f/(a-f),m=-b/a;return{a,f,zone,none:false,b,m,real:b>0};
+}
+
+/* ---------- sound (note-block style) ---------- */
+let ac=null;
+function audio(){if(!st.sound)return null;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){ac=null;}return ac;}
+function beep(freq,dur,type,vol,delay){const a=audio();if(!a)return;const t=a.currentTime+(delay||0);
+  const o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.05,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.1));
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+(dur||0.1)+0.02);}
+const tick=()=>beep(900,0.04,'triangle',0.03);
+function zoneSound(z){const n={far:392,two:440,mid:523,focus:330,inside:659}[z];beep(n,0.14,'square',0.05);beep(n*1.5,0.14,'square',0.035,0.09);}
+function winSound(){[523,659,784,1047].forEach((n,i)=>beep(n,0.16,'square',0.05,i*0.09));}
+
+/* ---------- panel text ---------- */
+const TXT={
+  far:['작고 거꾸로','2F보다 멀리 있으면 빛 다발이 렌즈 건너편 가까운 곳에서 뾰족하게 모여. 종이를 그 자리로 옮기면 작고 거꾸로 된 크리퍼가 또렷하게 비쳐.'],
+  two:['똑같은 크기, 거꾸로','딱 2F 자리! 종이를 건너편 2F에 대면 똑같은 크기로, 축을 따라 반 바퀴 돈 크리퍼가 비쳐.'],
+  mid:['크고 거꾸로','2F와 F 사이면 빛 다발이 멀리서 모여. 종이를 멀리 옮겨야 크고 거꾸로 된 크리퍼가 또렷해져. 빔프로젝터가 이 자리를 써.'],
+  focus:['그림이 안 생겨!','딱 F 자리에서는 렌즈를 지난 빛 다발이 원기둥처럼 나란히 나가서 영영 모이지 않아. 종이엔 흐릿한 빛만 비쳐.'],
+  inside:['크고 바로 (돋보기!)','F보다 가까우면 빛 다발이 렌즈를 지나도 퍼지기만 해서, 종이를 어디에 대도 그림이 안 비쳐. "렌즈 너머로" 버튼을 눌러 봐. 렌즈 뒤에 크고 바로 선 크리퍼가 보일 거야.']
+};
+let lastZone=null;
+function panel(){
+  const o=optics();
+  $('rTitle').textContent=TXT[o.zone][0];$('rText').textContent=TXT[o.zone][1];
+  const chips=[];
+  if(o.none)chips.push(['virt','그림 없음']);
+  else{chips.push(o.m<0?['flip','거꾸로 (반 바퀴)']:['up','바로']);
+    const am=Math.abs(o.m);chips.push(['',am>1.001?'커짐':am<0.999?'작아짐':'똑같은 크기']);
+    chips.push(o.real?['real','종이에 비치는 진짜 그림']:['virt','눈으로만 보이는 그림']);}
+  $('rChips').innerHTML=chips.map(([c,t])=>`<span class="chip ${c}">${t}</span>`).join('');
+  $('nA').textContent=fmt(o.a)+'칸';
+  $('nB').textContent=o.none?'없음':(o.real?fmt(o.b)+'칸':'뒤쪽 '+fmt(-o.b)+'칸');
+  $('nM').textContent=o.none?'-':fmt(Math.abs(o.m))+'배';
+  $('adultT').innerHTML=[
+    ['초점거리 f',fmt(o.f)+'칸'],['물체 거리 a (몸 중심)',fmt(o.a)+'칸'],
+    ['상 거리 b',o.none?'∞ (상 없음)':(Math.round(o.b*100)/100)+'칸'],
+    ['가로·세로 배율 m',o.none?'-':String(Math.round(o.m*100)/100)],
+    ['실제 앞뒤 배율 m² (그림은 |m|)',o.none?'-':String(Math.round(o.m*o.m*100)/100)],
+    ['상의 종류',o.none?'-':(o.real?'실상':'허상')+', '+(o.m<0?'도립(180° 회전)':'정립')]
+  ].map(r=>`<tr><td>${r[0]}</td><td class="mono">${r[1]}</td></tr>`).join('');
+  if(lastZone!==null&&o.zone!==lastZone)zoneSound(o.zone);
+  lastZone=o.zone;
+}
+const QUESTS=[
+  {q:'빛 다발이 뾰족하게 모이는 곳이 렌즈에서 아주 멀어지게 해 봐 (크고 거꾸로)',ok:o=>!o.none&&o.m<-1.001,why:'2F와 F 사이! 빛이 멀리서 모여서 그림이 커.'},
+  {q:'크기는 똑같고 거꾸로! 딱 맞는 자리를 찾아 봐',ok:o=>o.zone==='two',why:'정확히 2F 자리면 똑같은 크기로 거꾸로!'},
+  {q:'빛 다발이 원기둥처럼 나란히 나가게 해 봐',ok:o=>o.zone==='focus',why:'딱 F 자리면 빛이 모이지 않고 나란히 가.'},
+  {q:'돋보기처럼 크고 바로 서게 해 봐',ok:o=>o.zone==='inside'&&o.m>1,why:'F보다 가까이! 그림은 눈으로만 보여.'},
+  {q:'돋보기 구역에서 "렌즈 너머로" 들여다봐',ok:o=>o.zone==='inside'&&st.view==='eye',why:'렌즈 뒤에 큰 크리퍼가 떠 있지? 뇌가 거기 있다고 느끼는 거야.'},
+  {q:'종이를 앞뒤로 옮겨서 크리퍼를 또렷하게 비춰 봐',ok:o=>sharpOnPaper(o),why:'빛이 딱 모이는 자리에 종이를 대야 또렷하게 비쳐!'}
+];
+// the paper sits where the light from each point gathers again (within a quarter block)
+function sharpOnPaper(o){return st.show.paper&&!o.none&&o.real&&Math.abs(st.px-st.lx-o.b)<0.3;}
+function renderQuests(){
+  $('quests').innerHTML=QUESTS.map((q,i)=>`<li class="${st.done[i]?'done':''}"><span class="box" aria-hidden="true">${st.done[i]?'✓':i+1}</span><div><div class="q">${q.q}</div><div class="why">${q.why}</div></div></li>`).join('');
+  const n=st.done.filter(Boolean).length;$('scoreTxt').textContent=`${n} / ${QUESTS.length} 성공`+(n===QUESTS.length?' — 3D 렌즈 박사!':'');
+}
+let toastT;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600);}
+function checkQuests(){const o=optics();let hit=-1;QUESTS.forEach((q,i)=>{if(!st.done[i]&&q.ok(o)){st.done[i]=true;hit=i;}});
+  if(hit>=0){renderQuests();save();toast('도전 성공! '+QUESTS[hit].why);winSound();}}
+
+/* ---------- 3D scene ---------- */
+const view=$('view'),canvas=$('gl');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true});}catch(e){renderer=null;}
+if(!renderer||!window.THREE||!THREE.OrbitControls){$('fail').hidden=false;canvas.hidden=true;$('hint').hidden=true;panel();renderQuests();return;}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xBFE0F7);scene.fog=new THREE.Fog(0xBFE0F7,60,140);
+const camera=new THREE.PerspectiveCamera(40,1,0.1,400);
+const controls=new THREE.OrbitControls(camera,canvas);
+controls.enableDamping=!reduceMotion;controls.dampingFactor=0.12;controls.maxPolarAngle=Math.PI*0.495;
+controls.minDistance=4;controls.maxDistance=90;controls.rotateSpeed=0.7;
+controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+
+scene.add(new THREE.HemisphereLight(0xffffff,0xb9a98a,0.78));
+const sun=new THREE.DirectionalLight(0xffffff,0.62);sun.position.set(-12,28,18);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-32,right:32,top:20,bottom:-20,near:1,far:90});
+scene.add(sun);
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.MeshLambertMaterial({color:0xE9E4D4}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(240,240,0xC9C0A8,0xD9D2BF);grid.position.y=0.005;scene.add(grid);
+
+const EDGE=new THREE.LineBasicMaterial({color:0x1d1d25,transparent:true,opacity:0.55});
+function boxE(w,h,d,color){const g=new THREE.BoxGeometry(w,h,d),m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color}));
+  m.castShadow=true;m.receiveShadow=true;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),EDGE));return m;}
+
+// optical bench: a rail on the ground and the axis line at height AX
+const rail=boxE(RAIL[1]-RAIL[0],0.3,1.2,0x6E6E6E);rail.position.set((RAIL[0]+RAIL[1])/2,0.15,0);scene.add(rail);
+const axis=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,RAIL[1]-RAIL[0]+8,8),new THREE.MeshBasicMaterial({color:0x555560}));
+axis.rotation.z=Math.PI/2;axis.position.set((RAIL[0]+RAIL[1])/2+4,AX,0);scene.add(axis);
+
+/* labels: canvas sprites, redrawn once the pixel font has loaded */
+const labels=[];
+function drawLabel(lb){const c=lb.c,g=c.getContext('2d'),fs=48,o=lb.o;
+  g.font=`${fs}px "Do Hyeon","Nanum Gothic",sans-serif`;const w=Math.ceil(g.measureText(lb.text).width)+30;
+  c.width=w;c.height=fs+26;g.font=`${fs}px "Do Hyeon","Nanum Gothic",sans-serif`;
+  if(o.bg){g.fillStyle=o.bg;g.fillRect(0,0,w,c.height);g.lineWidth=5;g.strokeStyle='#000';g.strokeRect(2.5,2.5,w-5,c.height-5);}
+  g.fillStyle=o.fg||'#2B1F0E';g.textBaseline='middle';g.fillText(lb.text,15,c.height/2+3);
+  lb.tex.needsUpdate=true;lb.s.scale.set((o.h||0.7)*w/c.height,o.h||0.7,1);}
+function label(text,o){const c=document.createElement('canvas'),tex=new THREE.CanvasTexture(c);tex.minFilter=THREE.LinearFilter;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));s.renderOrder=20;
+  const lb={c,tex,s,text,o:o||{}};drawLabel(lb);labels.push(lb);s.userData.lb=lb;scene.add(s);return s;}
+function setText(s,t){const lb=s.userData.lb;if(lb.text!==t){lb.text=t;drawLabel(lb);}}
+
+/* ---------- voxel sprites ---------- */
+const PAL={a:'#5DAA3A',b:'#4E9A2F',c:'#8FD16A',k:'#111111',d:'#2C5F17',y:'#FFE27A',o:'#FF9B2F',r:'#E2552B',w:'#8B5A2B',W:'#5C3A1A',l:'#3F8F2A',L:'#2E6E1E',m:'#64B445'};
+const SPR={
+  creeper:["abcabacb","bacbcaba","akkabkka","bkkcakkb","cabkkcba","abkkkkab","bakkkkca","cakbbkab",
+           "..acba..","..bcab..","..abca..","..cbab..","dabddacd","dbadddab"],
+  torch:["..yy..",".yooy.","yorroy",".yooy.","..ww..","..wW..","..ww..","..Ww..","..ww..","..wW..","..ww..","..Ww.."],
+  tree:["..lmLl..",".mlLmlL.","lLmlLmlm","mlLmmLlL","LmlLlmLl","lLmlLmlm",".LlmLlL.","...wW...","...Ww...","...wW...","...Ww...","...wW..."]
+};
+// depth (front-to-back voxels) of each row
+const DEPTH={creeper:r=>r<8?6:r<12?4:6,torch:()=>2,tree:r=>r<7?6:2};
+function voxels(name){
+  const rows=SPR[name],nr=rows.length,nc=rows[0].length,p=H/nr,out=[];
+  rows.forEach((row,r)=>[...row].forEach((ch,c)=>{if(!PAL[ch])return;const dep=DEPTH[name](r);
+    for(let k=0;k<dep;k++){const front=k===dep-1;   // front layer faces the lens (+x)
+      out.push({x:(k+0.5-dep/2)*p,y:H/2-(r+0.5)*p,z:(c+0.5-nc/2)*p,col:new THREE.Color(PAL[(ch==='k'&&!front)?'b':ch])});}}));
+  return{list:out,p};
+}
+const edgeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,8,8);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,0,8,1);g.fillRect(0,0,1,8);g.fillStyle='rgba(0,0,0,.16)';g.fillRect(0,7,8,1);g.fillRect(7,0,1,8);
+  const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;return t;})();
+const cube=new THREE.BoxGeometry(1,1,1);
+// front view of each sprite as a flat picture, for what lands on the paper
+const sprFront={};
+for(const k in SPR){const rows=SPR[k],c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d');
+  rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1);}}));sprFront[k]=c;}
+const objMat=new THREE.MeshLambertMaterial({map:edgeTex});
+const ghostMat=new THREE.MeshLambertMaterial({map:edgeTex,transparent:true,opacity:0.5,depthWrite:false,emissive:0x0b3a40});
+let vox=null,objMesh=null,ghostMesh=null;
+const objGroup=new THREE.Group();scene.add(objGroup);
+const M4=new THREE.Matrix4(),V3=new THREE.Vector3(),Q0=new THREE.Quaternion(),S3=new THREE.Vector3();
+function buildSprite(){
+  [objMesh,ghostMesh].forEach(m=>{if(m){m.parent.remove(m);m.dispose&&m.dispose();}});
+  vox=voxels(st.sprite);const n=vox.list.length;
+  objMesh=new THREE.InstancedMesh(cube,objMat,n);ghostMesh=new THREE.InstancedMesh(cube,ghostMat,n);
+  vox.list.forEach((v,i)=>{M4.compose(V3.set(v.x,v.y,v.z),Q0,S3.set(vox.p,vox.p,vox.p));objMesh.setMatrixAt(i,M4);objMesh.setColorAt(i,v.col);});
+  // the eye-only image is not a thing, so only the real creeper blocks the sun
+  objMesh.castShadow=objMesh.receiveShadow=true;
+  objMesh.instanceColor.needsUpdate=true;objGroup.add(objMesh);scene.add(ghostMesh);
+}
+const objPost=boxE(0.25,1,0.25,0x8E8E8E),objBase=boxE(1,0.3,1.4,0x8E8E8E);scene.add(objPost,objBase);
+
+/* ---------- lens ---------- */
+const lensGroup=new THREE.Group();scene.add(lensGroup);
+const lensMat=new THREE.MeshPhongMaterial({color:0x8FE6EA,transparent:true,opacity:0.42,shininess:110,specular:0xffffff,side:THREE.DoubleSide,depthWrite:false});
+let lensMesh=null;
+const rim=new THREE.Mesh(new THREE.TorusGeometry(R,0.07,8,64),new THREE.MeshLambertMaterial({color:0x2C5F6A}));rim.rotation.y=Math.PI/2;rim.castShadow=true;lensGroup.add(rim);
+const lensPost=boxE(0.25,AX-R-0.3,0.25,0x8E8E8E);lensPost.position.y=-(R+(AX-R-0.3)/2);lensGroup.add(lensPost);
+const lensBase=boxE(1,0.3,1.4,0x8E8E8E);lensBase.position.y=-AX+0.45;lensGroup.add(lensBase);
+function buildLens(){
+  if(lensMesh){lensGroup.remove(lensMesh);lensMesh.geometry.dispose();}
+  const t0={5:0.28,4:0.4,3:0.58}[st.f],pts=[],N=16;
+  for(let i=0;i<=N;i++){const r=R*i/N;pts.push(new THREE.Vector2(r,-(0.04+t0*(1-(r/R)**2))));}
+  for(let i=N;i>=0;i--){const r=R*i/N;pts.push(new THREE.Vector2(r,0.04+t0*(1-(r/R)**2)));}
+  const g=new THREE.LatheGeometry(pts.reverse(),64);g.rotateZ(-Math.PI/2);
+  lensMesh=new THREE.Mesh(g,lensMat);lensMesh.renderOrder=5;lensGroup.add(lensMesh);
+}
+
+/* ---------- zones, F marks, labels ---------- */
+const zoneMats=[0x4A7FB8,0xE09628,0x4E9A2F].map(c=>new THREE.MeshLambertMaterial({color:c}));
+const zones=zoneMats.map(m=>{const z=new THREE.Mesh(new THREE.BoxGeometry(1,0.06,1.25),m);z.position.y=0.33;z.receiveShadow=true;scene.add(z);return z;});
+const zoneLabels=['멀리','가운데','돋보기'].map(t=>label(t,{bg:null,fg:'#ffffff',h:0.55}));
+const fMarks=[-2,-1,1,2].map(k=>{const m=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.32,0.32),new THREE.MeshLambertMaterial({color:Math.abs(k)===1?COL.gold:0xffffff}));
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),EDGE));scene.add(m);
+  const l=label(Math.abs(k)===1?'F':'2F',{bg:Math.abs(k)===1?'#FFD34D':'#ffffff',h:0.6});return{k,m,l};});
+const objLabel=label('끌어 봐',{bg:'#ffffff',h:0.55});
+const imgLabel=label('렌즈 너머로 보이는 그림',{bg:'#D5F3F3',h:0.6});
+const farLabel=label('',{bg:'#FFD34D',h:0.6});
+const meetLabel=label('빛이 모이는 곳',{bg:'#ffffff',h:0.5});
+const paperLabel=label('',{bg:'#FFF1B3',h:0.6});
+
+/* ---------- paper: light only shows where it lands on something ---------- */
+const PW=6,PN=256,paperCan=document.createElement('canvas');paperCan.width=paperCan.height=PN;
+const pg=paperCan.getContext('2d'),paperTex=new THREE.CanvasTexture(paperCan);
+const paperGroup=new THREE.Group();scene.add(paperGroup);
+const paperSheet=new THREE.Mesh(new THREE.PlaneGeometry(PW,PW),new THREE.MeshBasicMaterial({map:paperTex,side:THREE.DoubleSide}));
+paperSheet.rotation.y=-Math.PI/2;paperSheet.castShadow=true;paperSheet.add(new THREE.LineSegments(new THREE.EdgesGeometry(paperSheet.geometry),EDGE));paperGroup.add(paperSheet);
+const paperPost=boxE(0.25,AX-PW/2-0.3,0.25,0x8E8E8E);paperPost.position.y=-PW/2-(AX-PW/2-0.3)/2;paperGroup.add(paperPost);
+const paperBase=boxE(1,0.3,1.4,0x8E8E8E);paperBase.position.y=-AX+0.45;paperGroup.add(paperBase);
+// what lands on the paper s blocks past the lens: the picture is turned over and scaled by -s/a, and each point
+// spreads into a disk of radius R·|1 + s/a - s/f| (zero exactly where the light gathers)
+function drawPaper(o){
+  const s=st.px-st.lx,ms=-s/o.a,rho=R*Math.abs(1+s/o.a-s/st.f),sf=PN/PW,spr=sprFront[st.sprite],wU=H*spr.width/spr.height;
+  pg.globalAlpha=1;pg.fillStyle='#F4F1E8';pg.fillRect(0,0,PN,PN);pg.imageSmoothingEnabled=false;
+  const pts=[[0,0]];
+  if(rho>0.02)[[0.33,6],[0.66,12],[1,18]].forEach(([q,n],k)=>{for(let i=0;i<n;i++){const t=(i+k*0.5)/n*Math.PI*2;pts.push([Math.cos(t)*rho*q,Math.sin(t)*rho*q]);}});
+  const al=1-Math.pow(0.05,1/pts.length);
+  pts.forEach(([dz,dy])=>{pg.save();pg.globalAlpha=al;pg.translate(PN/2+dz*sf,PN/2-dy*sf);pg.scale(ms*sf,ms*sf);pg.drawImage(spr,-wU/2,-H/2,wU,H);pg.restore();});
+  paperTex.needsUpdate=true;
+}
+
+/* ---------- rays and light bundles (rebuilt on every change) ---------- */
+const dyn=new THREE.Group();scene.add(dyn);
+function clearDyn(){dyn.children.slice().forEach(c=>{dyn.remove(c);c.geometry&&c.geometry.dispose();});}
+const UP=new THREE.Vector3(0,1,0);
+const rodMats={};
+function rodMat(color,op){const k=color+'/'+op;return rodMats[k]||(rodMats[k]=new THREE.MeshBasicMaterial({color,transparent:op<1,opacity:op}));}
+function rod(p,q,r,color,op){const a=new THREE.Vector3(...p),b=new THREE.Vector3(...q),d=b.clone().sub(a),len=d.length();if(len<1e-4)return;
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,8,1),rodMat(color,op??1));
+  m.position.copy(a).addScaledVector(d,0.5);m.quaternion.setFromUnitVectors(UP,d.normalize());dyn.add(m);}
+function poly(pts,r,color,op){for(let i=1;i<pts.length;i++)rod(pts[i-1],pts[i],r,color,op);}
+function dashed(p,q,r,color,op){const a=new THREE.Vector3(...p),b=new THREE.Vector3(...q),len=a.distanceTo(b),n=Math.max(1,Math.floor(len/0.6));
+  for(let i=0;i<n;i++){const s=a.clone().lerp(b,i/n),e=a.clone().lerp(b,(i+0.55)/n);rod(s.toArray(),e.toArray(),r,color,op);}}
+// thin-lens ray: from point T through lens point (lx,yl,zl); returns the point on the outgoing ray at x = X
+function outAt(T,yl,zl,X){const lx=st.lx,f=st.f,dx=lx-T[0];
+  const sy=(yl-T[1])/dx-(yl-AX)/f,sz=(zl-T[2])/dx-zl/f;return[X,yl+sy*(X-lx),zl+sz*(X-lx)];}
+const coneMats={};
+function coneMat(color,op){const k=color+'/'+op;return coneMats[k]||(coneMats[k]=new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}));}
+// surface through rings of points; consecutive rings are joined with quads
+function bundle(rings,color,op){const n=rings[0].length,pos=[];
+  for(let k=1;k<rings.length;k++)for(let i=0;i<n;i++){const j=(i+1)%n,a=rings[k-1][i],b=rings[k-1][j],c=rings[k][j],d=rings[k][i];pos.push(...a,...b,...c,...a,...c,...d);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  const m=new THREE.Mesh(g,coneMat(color,op));m.renderOrder=3;dyn.add(m);}
+
+function rebuild(){
+  const o=optics(),f=st.f,lx=st.lx,ox=st.ox,T=[ox,AX+H/2,0];
+  // looking through the lens: stop the light short of the eye so it does not wash over the camera
+  const XE=st.view==='eye'?lx+EYE_X-3:XEND;
+  // object, post and lens positions
+  objGroup.position.set(ox,AX,0);
+  objPost.scale.y=AX-H/2-0.3;objPost.position.set(ox,0.3+(AX-H/2-0.3)/2,0);objBase.position.set(ox,0.45,0);
+  lensGroup.position.set(lx,AX,0);
+  objLabel.position.set(ox,AX+H/2+0.9,0);
+  // zones on the rail
+  const zr=[[RAIL[0],lx-2*f],[lx-2*f,lx-f],[lx-f,lx]];
+  zones.forEach((z,i)=>{const [x0,x1]=[Math.max(zr[i][0],RAIL[0]),zr[i][1]],w=x1-x0;z.visible=st.show.zones&&w>0.01;z.scale.x=Math.max(w,0.01);z.position.x=(x0+x1)/2;
+    zoneLabels[i].visible=z.visible&&w>1.6;zoneLabels[i].position.set((x0+x1)/2,0.85,0.9);});
+  // the far-side marks sit right in front of the eye when looking through the lens, so hide them there
+  fMarks.forEach(({k,m,l})=>{m.position.set(lx+k*f,AX,0);l.position.set(lx+k*f,AX-0.9,0);m.visible=l.visible=!(st.view==='eye'&&k>0);});
+
+  // paper on its post; it steps aside while looking through the lens
+  paperGroup.position.set(st.px,AX,0);paperGroup.visible=st.show.paper&&st.view!=='eye';
+  const paperOn=paperGroup.visible&&st.px<XE,XL=paperOn?st.px:XE;   // light stops at the paper
+
+  // a real image is not drawn in the air: it only shows on the paper. The eye-only image is drawn
+  // as a see-through ghost: the object scaled by |m| about the image point (depth too, for readability)
+  let n=0;
+  if(!o.none&&!o.real&&Math.abs(o.b)<90&&Math.abs(o.m)<14){const am=Math.abs(o.m);
+    vox.list.forEach(v=>{M4.compose(V3.set(lx+o.b+am*v.x,AX+o.m*v.y,o.m*v.z),Q0,S3.set(vox.p*am,vox.p*am,vox.p*am));
+      ghostMesh.setMatrixAt(n,M4);ghostMesh.setColorAt(n,v.col);n++;});}
+  ghostMesh.count=n;ghostMesh.instanceMatrix.needsUpdate=true;if(ghostMesh.instanceColor)ghostMesh.instanceColor.needsUpdate=true;
+  if(paperGroup.visible)drawPaper(o);
+
+  clearDyn();
+  const I=o.none?null:[lx+o.b,AX+o.m*H/2,0],meets=I&&o.real&&I[0]<XL-0.05;
+  // light bundle from the head tip through the whole lens
+  if(st.show.cone){
+    const N=40,ring=Array.from({length:N},(_,i)=>{const t=i/N*Math.PI*2;return[lx,AX+R*Math.cos(t),R*Math.sin(t)];});
+    bundle([Array(N).fill(T),ring],COL.gold,0.16);
+    const xs=[lx];if(meets)xs.push(I[0]);xs.push(XL);
+    bundle(xs.map(X=>ring.map(p=>X===lx?p:outAt(T,p[1],p[2],X))),COL.gold,0.16);
+    if(I&&!o.real)bundle([ring,ring.map(p=>outAt(T,p[1],p[2],I[0]))],COL.gem,0.10);
+  }
+  if(st.show.rays){
+    const r=0.05;
+    poly([T,[lx,T[1],0],outAt(T,T[1],0,XL)],r,COL.gold);
+    poly([T,outAt(T,AX,0,XL)],r,COL.gem);
+    if(!o.none){const y3=AX-(H/2)*f/(o.a-f);poly([T,[lx,y3,0],[XL,y3,0]],r,COL.pink);
+      if(o.zone==='inside')dashed([lx-f,AX,0],T,0.03,COL.pink,0.7);
+      if(!o.real){dashed([lx,T[1],0],I,0.035,COL.gold,0.85);dashed(T,I,0.035,COL.gem,0.85);dashed([lx,y3,0],I,0.035,COL.pink,0.85);}}
+  }
+  if(meets&&(st.show.rays||st.show.cone)){const s=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,8),rodMat(0xffffff,1));s.position.set(...I);dyn.add(s);}
+
+  // labels
+  const sharp=sharpOnPaper(o);
+  imgLabel.visible=!o.none&&!o.real;if(imgLabel.visible)imgLabel.position.set(I[0],AX+Math.abs(o.m)*H/2+0.9,0);
+  meetLabel.visible=!!meets&&!sharp&&(st.show.rays||st.show.cone);if(meetLabel.visible)meetLabel.position.set(I[0],I[1]-0.7,0);
+  farLabel.visible=false;
+  if(o.none){farLabel.visible=true;setText(farLabel,'빛이 나란히 나가서 그림이 안 생겨!');farLabel.position.set(lx+6,AX+R+1.2,0);}
+  else if(o.real&&I[0]>XL+0.05&&!paperOn){farLabel.visible=true;setText(farLabel,`빛은 저~ 멀리서 모여 (${fmt(o.b)}칸)`);farLabel.position.set(lx+7,AX+R+1.2,0);}
+  paperLabel.visible=paperGroup.visible;
+  if(paperLabel.visible){setText(paperLabel,o.none||!o.real?'종이엔 흐릿한 빛만 비쳐':sharp?'또렷하게 비쳤어!':'흐릿해… 종이를 옮겨 봐');
+    paperLabel.position.set(st.px,AX+PW/2+0.7,0);}
+  dirty=true;
+}
+
+/* ---------- camera views ---------- */
+// frame the stretch from the object to a little past the far 2F; narrow screens step back further
+function viewPose(v){const o=optics(),lx=st.lx,x0=Math.min(st.ox,lx-2*st.f)-1.5;
+  const x1=Math.min(XEND,Math.max(lx+2*st.f+3,o.none||!o.real?0:lx+o.b+2,st.show.paper?st.px+2:0)),mid=(x0+x1)/2,half=(x1-x0)/2+1.5;
+  const dist=clamp(half/(Math.tan(20*Math.PI/180)*camera.aspect),16,90);
+  if(v==='side')return{p:[mid,AX+1,dist],t:[mid,AX,0]};
+  if(v==='top')return{p:[mid,dist,0.01],t:[mid,AX,0]};
+  if(v==='eye')return{p:[lx+EYE_X,AX+0.8,1.6],t:[lx-6,AX,0]};
+  return{p:[mid-0.25*dist,AX+0.42*dist,0.88*dist],t:[mid,AX-0.8,0]};}
+let tween=null,dirty=true;
+function goView(v,instant){st.view=v;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
+  const to=viewPose(v),from={p:camera.position.clone(),t:controls.target.clone()};
+  if(instant||reduceMotion){camera.position.set(...to.p);controls.target.set(...to.t);controls.update();dirty=true;}
+  else tween={t0:performance.now(),dur:650,from,to:{p:new THREE.Vector3(...to.p),t:new THREE.Vector3(...to.t)}};
+  rebuild();checkQuests();}
+controls.addEventListener('start',()=>{if(!tween&&st.view!=='free'){const wasEye=st.view==='eye';st.view='free';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed','false'));if(wasEye)rebuild();}});
+controls.addEventListener('change',()=>{dirty=true;});
+
+/* ---------- drag along the rail ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+let drag=null,dragPid=null,grabDX=0;
+function pick(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+  const parts=[objMesh,objPost,objBase,lensMesh,rim,lensPost,lensBase];if(paperGroup.visible)parts.push(paperSheet,paperPost,paperBase);
+  const hits=ray.intersectObjects(parts,false);
+  if(!hits.length)return null;const h=hits[0].object;
+  return(h===objMesh||h===objPost||h===objBase)?'obj':(h===paperSheet||h===paperPost||h===paperBase)?'paper':'lens';}
+// x on the rail under the finger: intersect with the plane through the axis that faces the camera most
+function railX(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+  const d=camera.getWorldDirection(new THREE.Vector3());let n=new THREE.Vector3(0,d.y,d.z);if(n.length()<0.15)n.set(0,1,0);n.normalize();
+  const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(n,new THREE.Vector3(0,AX,0)),hit=new THREE.Vector3();
+  return ray.ray.intersectPlane(pl,hit)?hit.x:null;}
+view.addEventListener('pointerdown',e=>{
+  if(e.target!==canvas)return;audio();const which=pick(e);if(!which)return;
+  const x=railX(e);if(x==null)return;
+  e.stopPropagation();e.preventDefault();drag=which;dragPid=e.pointerId;grabDX=x-(which==='obj'?st.ox:which==='paper'?st.px:st.lx);
+  view.setPointerCapture(dragPid);canvas.classList.add('grab');setGlow(which,true);
+},true);
+view.addEventListener('pointermove',e=>{
+  if(!drag){if(e.pointerType==='mouse'&&e.target===canvas&&!e.buttons)canvas.style.cursor=pick(e)?'ew-resize':'';return;}
+  if(e.pointerId!==dragPid)return;const x=railX(e);if(x==null)return;
+  if(drag==='obj')setOx(x-grabDX);else if(drag==='paper')setPx(x-grabDX);else setLx(x-grabDX);
+});
+function endDrag(e){if(!drag||e.pointerId!==dragPid)return;setGlow(drag,false);drag=null;dragPid=null;canvas.classList.remove('grab');checkQuests();}
+view.addEventListener('pointerup',endDrag);view.addEventListener('pointercancel',endDrag);
+function setGlow(which,on){const c=on?0x333300:0x000000;if(which==='obj')objMat.emissive.setHex(c);else if(which==='lens')rim.material.emissive.setHex(on?0x225555:0);dirty=true;}
+
+function moved(prevA){const a=st.lx-st.ox;if(Math.floor(a)!==Math.floor(prevA))tick();panel();rebuild();}
+function setOx(v){const p=st.lx-st.ox,n=clamp(snap(v),RAIL[0]+1,st.lx-0.75);if(n===st.ox)return;st.ox=n;moved(p);}
+function setLx(v){const p=st.lx-st.ox,n=clamp(snap(v),Math.max(st.ox+0.75,-6),8);if(n===st.lx)return;st.lx=n;st.px=Math.max(st.px,n+0.75);moved(p);}
+function setPx(v){const n=clamp(snap(v),st.lx+0.75,RAIL[1]-0.5);if(n===st.px)return;
+  const was=sharpOnPaper(optics());st.px=n;rebuild();const now=sharpOnPaper(optics());if(now&&!was)beep(880,0.12,'square',0.05);else tick();}
+canvas.addEventListener('keydown',e=>{const d=e.shiftKey?1:SNAP;
+  if(e.key==='ArrowLeft'){setOx(st.ox-d);checkQuests();e.preventDefault();}
+  if(e.key==='ArrowRight'){setOx(st.ox+d);checkQuests();e.preventDefault();}});
+function nudge(btn,fn){let iv,to;
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();audio();fn();to=setTimeout(()=>iv=setInterval(fn,90),380);});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,()=>{if(to||iv){clearTimeout(to);clearInterval(iv);to=iv=null;checkQuests();}}));
+  btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();checkQuests();}});}
+nudge($('objL'),()=>setOx(st.ox-SNAP));nudge($('objR'),()=>setOx(st.ox+SNAP));
+nudge($('lensL'),()=>setLx(st.lx-SNAP));nudge($('lensR'),()=>setLx(st.lx+SNAP));
+nudge($('paperL'),()=>setPx(st.px-SNAP));nudge($('paperR'),()=>setPx(st.px+SNAP));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{audio();beep(600,0.05,'square',0.04);goView(b.dataset.view);}));
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{const p=st.lx-st.ox;st.f=+b.dataset.f;
+  document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));buildLens();moved(p);checkQuests();beep(500,0.06,'square',0.04);}));
+document.querySelectorAll('[data-show]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.show;st.show[k]=!st.show[k];
+  b.setAttribute('aria-pressed',String(st.show[k]));rebuild();beep(st.show[k]?800:400,0.05,'triangle',0.04);}));
+document.querySelectorAll('[data-sprite]').forEach(b=>b.addEventListener('click',()=>{st.sprite=b.dataset.sprite;
+  document.querySelectorAll('[data-sprite]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));buildSprite();rebuild();beep(700,0.06,'square',0.04);}));
+function syncSound(){$('soundBtn').setAttribute('aria-pressed',String(st.sound));$('soundBtn').textContent=st.sound?'소리 켬':'소리 끔';}
+$('soundBtn').addEventListener('click',()=>{st.sound=!st.sound;save();syncSound();if(st.sound)beep(660,0.08);});
+$('resetBtn').addEventListener('click',()=>{const p=st.lx-st.ox;st.lx=0;st.ox=-12;st.px=10;moved(p);goView('oblique');});
+$('qReset').addEventListener('click',()=>{st.done=st.done.map(()=>false);save();renderQuests();});
+
+/* ---------- render loop ---------- */
+function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true;}
+new ResizeObserver(resize).observe(view);
+function loop(now){
+  if(tween){const k=Math.min(1,(now-tween.t0)/tween.dur),e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    camera.position.lerpVectors(tween.from.p,tween.to.p,e);controls.target.lerpVectors(tween.from.t,tween.to.t,e);dirty=true;if(k>=1)tween=null;}
+  if(controls.update())dirty=true;
+  if(dirty){renderer.render(scene,camera);dirty=false;}
+  requestAnimationFrame(loop);
+}
+buildSprite();buildLens();resize();goView('oblique',true);panel();renderQuests();syncSound();rebuild();
+if(document.fonts&&document.fonts.load)document.fonts.load('48px "Do Hyeon"').then(()=>{labels.forEach(drawLabel);dirty=true;}).catch(()=>{});
+requestAnimationFrame(loop);
+window.__lens3d={st,optics,setOx,setLx,setPx,goView,renderer,scene,camera,paperCan,sharpOnPaper,get counts(){return{ghost:ghostMesh.count,total:vox.list.length};}};
+})();
+</script>
+
+</body></html>
