@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>옥수수 농장</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd8ff;font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#3b2f2a}
+#gl,#fx{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#fx{pointer-events:none}
+#gl{touch-action:none}
+.hud{position:fixed;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
+.money{background:linear-gradient(#fff,#fff3cf);border:3px solid #f5b400;border-radius:999px;padding:6px 16px;font-size:22px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.18);white-space:nowrap}
+.money.bump{animation:bump .3s}
+@keyframes bump{50%{transform:scale(1.15)}}
+.hint{flex:1;text-align:center}
+.hint span{display:inline-block;background:rgba(255,255,255,.94);border-radius:16px;padding:7px 14px;font-size:17px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.hb{pointer-events:auto;border:0;background:#fff;border-radius:999px;width:42px;height:42px;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer}
+#toast{position:fixed;left:50%;bottom:12%;transform:translate(-50%,10px);background:#fffbe8;border:3px solid #f5c842;border-radius:18px;padding:10px 18px;font-size:19px;font-weight:800;opacity:0;transition:.2s;pointer-events:none;text-align:center;max-width:92vw;box-shadow:0 6px 18px rgba(0,0,0,.18);z-index:6}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;background:rgba(40,70,30,.5);display:none;align-items:center;justify-content:center;z-index:10}
+.ov.on{display:flex}
+.card{background:#fff;border-radius:26px;padding:24px 26px;text-align:center;width:min(90vw,420px);animation:pop .25s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+@keyframes pop{from{transform:scale(.8)}to{transform:scale(1)}}
+.card h1{margin:4px 0 8px;font-size:32px}
+.card p{margin:6px 0;line-height:1.55}
+.card .how{text-align:left;background:#f6fbef;border-radius:14px;padding:10px 14px;font-size:15px;margin:12px 0;line-height:1.6}
+.btn{border:0;border-radius:999px;padding:13px 30px;font-size:21px;font-weight:900;background:#ff9f1c;color:#fff;box-shadow:0 5px 0 #d07a00;cursor:pointer;margin:6px}
+.btn.gray{background:#aaa;box-shadow:0 5px 0 #777;font-size:16px;padding:10px 18px}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.conf{position:fixed;top:-50px;font-size:30px;pointer-events:none;z-index:20;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;background:#9fd8ff;z-index:30;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="fx"></canvas>
+<div class="hud">
+  <div class="money" id="money">💰 0원</div>
+  <div class="hint"><span id="hint">🌽 옥수수를 캐요!</span></div>
+  <button class="hb" id="sndBtn">🔊</button>
+  <button class="hb" id="setBtn">⚙️</button>
+</div>
+<div id="toast"></div>
+<div id="loading">🌽 농장 준비 중…</div>
+
+<div class="ov on" id="startOv"><div class="card">
+  <h1>🌽 옥수수 농장</h1>
+  <p>옥수수를 캐서 가게에 팔고,<br>번 돈으로 밭과 일꾼을 늘려요!</p>
+  <div class="how">
+    👆 <b>손가락으로 끌면</b> 농부가 움직여요 (키보드는 방향키·WASD)<br>
+    🌽 다 자란 옥수수 옆을 지나가면 쏙쏙 캐져요<br>
+    🏪 가게 앞 하얀 칸에 가면 옥수수를 진열해요<br>
+    💰 동물 손님이 내고 간 돈을 주워요<br>
+    🛒 노란 칸 위에 서 있으면 돈을 내고 사요
+  </div>
+  <button class="btn" id="startBtn">시작!</button>
+</div></div>
+
+<div class="ov" id="setOv"><div class="card">
+  <h1>⚙️ 설정</h1>
+  <p id="stat"></p>
+  <button class="btn" id="setClose">계속 하기</button><br>
+  <button class="btn gray" id="resetBtn">처음부터 다시 하기</button>
+</div></div>
+
+<div class="ov" id="winOv"><div class="card">
+  <div style="font-size:64px">🚜✨</div>
+  <h1>옥수수 마을 완성!</h1>
+  <p id="winText"></p>
+  <button class="btn" id="winClose">계속 농사짓기</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ================= 설정 ================= */
+const WW = 20, WH = 22;
+const FIELDS = {
+  f1:{x:2,y:7,w:6,h:5}, f2:{x:12,y:7,w:6,h:5},
+  f3:{x:2,y:14,w:6,h:5}, f4:{x:12,y:14,w:6,h:5}
+};
+const PADS = [
+  {id:'bag',  name:'큰 바구니',     icon:'🧺', cost:300,  need:[],                x:10,  y:6.7, desc:'한 번에 16개 들어요'},
+  {id:'f2',   name:'밭 넓히기',     icon:'🌱', cost:500,  need:[],                x:15,  y:9.5, desc:'옥수수밭이 생겨요'},
+  {id:'shoes',name:'빠른 신발',     icon:'👟', cost:800,  need:['bag'],           x:10,  y:8.9, desc:'더 빨리 달려요'},
+  {id:'w1',   name:'일꾼 고용',     icon:'👩‍🌾', cost:1200, need:['f2'],            x:10,  y:11.1,desc:'대신 캐서 가게로 날라 줘요'},
+  {id:'sign', name:'간판 달기',     icon:'🪧', cost:2000, need:['w1'],            x:16.6,y:3.4, desc:'손님이 더 많이 와요'},
+  {id:'f3',   name:'밭 넓히기',     icon:'🌱', cost:3000, need:['f2'],            x:5,   y:16.5,desc:'옥수수밭이 또 생겨요'},
+  {id:'cash', name:'계산원 고용',   icon:'🧑‍💼', cost:3000, need:['w1'],            x:14.4,y:4.7, desc:'돈을 대신 주워 줘요'},
+  {id:'bag2', name:'커다란 가방',   icon:'🎒', cost:3000, need:['shoes'],         x:10,  y:13.3,desc:'한 번에 30개 들어요'},
+  {id:'pop',  name:'팝콘 기계',     icon:'🍿', cost:5000, need:['sign'],          x:6.2, y:4.5, desc:'옥수수 2개를 넣으면 팝콘 1통(300원)이 나와요'},
+  {id:'w2',   name:'일꾼 한 명 더', icon:'👨‍🌾', cost:5000, need:['f3'],            x:10,  y:15.5,desc:'일꾼이 둘이 돼요'},
+  {id:'f4',   name:'밭 넓히기',     icon:'🌱', cost:8000, need:['f3'],            x:15,  y:16.5,desc:'마지막 옥수수밭!'},
+  {id:'tractor',name:'황금 트랙터', icon:'🚜', cost:30000,need:['pop','f4','w2'], x:10,  y:19.6,desc:'농장 완성!'}
+];
+const KINDS = ['bear','rabbit','pig','cat','panda','frog','chick','fox'];
+const COUNTER = {x:8, y:2.6, w:4, h:1.3};
+const DROP = {x:10, y:4.5};
+const COINS = {x:12.9, y:4.6};
+const POPM = {x:6.2, y:3.2};
+const POPIN = {x:5.0, y:4.7};                // 팝콘 기계에 옥수수 넣는 곳
+const POPOUT = {x:7.0, y:4.7};               // 팝콘 받는 곳
+const SAVE_KEY = 'corn-farm-v1';
+
+/* ================= 상태 ================= */
+let S = {money:0, unlocked:[], paid:{}, played:0, earned:0, won:false};
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s) S = Object.assign(S, s); } catch(e) {}
+const has = id => id === 'f1' || S.unlocked.includes(id);
+const P = {x:10, y:5.8, carry:0, pop:0, cap:8, speed:3.4, bob:0, me:true};
+let tiles = [], workers = [], customers = [], coinPile = [];
+let stock = {corn:0, pop:0};
+let floats = [], fly = [];
+let hopper = 0, popOut = 0, hopT = 0, grabT = 0;
+let spawnT = 1, spawnEvery = 3.4, cashier = false, popOn = false, popT = 0, cashT = 0;
+let started = false, mute = localStorage.getItem('corn-farm-mute') === '1';
+
+function addField(id, ripe){
+  const f = FIELDS[id];
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++)
+    tiles.push({f:id, cx:f.x + x + .5, cy:f.y + y + .5, g: ripe ? 99 : Math.random() * 3, rt: 6 + Math.random() * 3, tg:null});
+}
+function apply(id){
+  if (id[0] === 'f') addField(id, true);
+  if (id === 'bag') P.cap = Math.max(P.cap, 16);
+  if (id === 'bag2') P.cap = 30;
+  if (id === 'shoes') P.speed = 4.7;
+  if (id === 'w1') workers.push(mkWorker('w1', 2.3, 6));
+  if (id === 'w2') workers.push(mkWorker('w2', 2.3, 6));
+  if (id === 'tractor') workers.push(mkWorker('tractor', 4.2, 20, true));
+  if (id === 'sign') spawnEvery = 2.1;
+  if (id === 'f3' || id === 'f4' || id === 'pop') spawnEvery = Math.max(1.1, spawnEvery - .35);
+  if (id === 'cash') cashier = true;
+  if (id === 'pop') popOn = true;
+}
+function mkWorker(kind, speed, cap, big){ return {kind, speed, cap, big, x:3.2, y:5, carry:0, st:'harvest', tgt:null, wait:0, bob:0}; }
+addField('f1', true);
+S.unlocked.forEach(id => apply(id));
+
+/* ================= 소리 ================= */
+let AC, OUT;
+function ac(){
+  if (!AC) {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {}
+    const comp = AC.createDynamicsCompressor(); OUT = AC.createGain(); OUT.gain.value = 1;
+    OUT.connect(comp); comp.connect(AC.destination);
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(type, f1, f2, dur, vol, when = 0){
+  if (mute || !AC) return;
+  const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(OUT); o.start(t); o.stop(t + dur + .05);
+}
+let lastSnd = {};
+function sfx(k){
+  const now = performance.now(), gap = {pick:45, put:55, pay:70}[k] || 0;
+  if (gap && now - (lastSnd[k] || 0) < gap) return;
+  lastSnd[k] = now;
+  switch (k) {
+    case 'pick': tone('sine', 600 + Math.random() * 200, 1100, .07, .16); break;
+    case 'put':  tone('triangle', 420, 520, .06, .14); break;
+    case 'sell': tone('sine', 880, 0, .1, .18); tone('sine', 1320, 0, .12, .14, .07); break;
+    case 'coin': [1319, 1760, 2093].forEach((f, i) => tone('square', f, 0, .09, .07, i * .05)); break;
+    case 'pay':  tone('triangle', 520, 0, .05, .12); break;
+    case 'buy':  [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, 0, .18, .28, i * .09)); break;
+    case 'pop':  tone('square', 300, 900, .05, .06); break;
+    case 'win':  [523,659,784,1047,784,880,1047,1319].forEach((f, i) => tone('triangle', f, 0, .2, .28, i * .13)); break;
+  }
+}
+
+/* ================= 공통 ================= */
+const $ = id => document.getElementById(id);
+const won = n => n.toLocaleString('ko-KR') + '원';
+function breakdown(list){
+  const c = {1000:0, 500:0, 100:0}; list.forEach(v => c[v]++);
+  const out = [];
+  if (c[1000]) out.push(`1000원 ${c[1000]}장`);
+  if (c[500]) out.push(`500원 ${c[500]}개`);
+  if (c[100]) out.push(`100원 ${c[100]}개`);
+  return out.join(' + ');
+}
+function change(sum){ const out = []; for (const d of [1000, 500, 100]) while (sum >= d) { out.push(d); sum -= d; } return out; }
+let toastId = 0;
+function toast(h){ const t = $('toast'); t.innerHTML = h; t.classList.add('on'); clearTimeout(toastId); toastId = setTimeout(() => t.classList.remove('on'), 2200); }
+function float(x, y, text, color = '#fff', h = 1.6){ floats.push({x, y, h, text, color, t:0}); }
+function moneyUI(bump){
+  const m = $('money'); m.textContent = '💰 ' + won(S.money);
+  if (bump) { m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }
+}
+let save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e) {} };
+setInterval(() => { if (started) save(); }, 2000);
+
+/* ================= 입력 ================= */
+const keys = {};
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+let joy = null;
+const gl = $('gl');
+gl.addEventListener('pointerdown', e => { ac(); joy = {id:e.pointerId, bx:e.clientX, by:e.clientY, x:e.clientX, y:e.clientY}; try { gl.setPointerCapture(e.pointerId); } catch(_) {} });
+gl.addEventListener('pointermove', e => { if (joy && joy.id === e.pointerId) { joy.x = e.clientX; joy.y = e.clientY; } });
+const endJoy = e => { if (joy && joy.id === e.pointerId) joy = null; };
+gl.addEventListener('pointerup', endJoy); gl.addEventListener('pointercancel', endJoy);
+
+/* ================= 게임 진행 ================= */
+const dist = (a, b, c, d) => Math.hypot(a - c, b - d);
+const pads = () => PADS.filter(p => !has(p.id) && p.need.every(has));
+const ripe = t => t.g >= t.rt;
+let putT = 0, payT = 0;
+
+function unlock(p){
+  S.unlocked.push(p.id); delete S.paid[p.id]; apply(p.id); save();
+  sfx('buy'); confetti([p.icon, '⭐', '✨']);
+  toast(`${p.icon} <b>${p.name}</b> 샀어요!<br><small>${p.desc}</small>`);
+  if (window.THREE && scene) poofAt(p.x, p.y);
+  if (p.id === 'tractor' && !S.won) { S.won = true; save(); setTimeout(() => { sfx('win'); showWin(); }, 900); }
+}
+function showWin(){
+  const m = Math.max(1, Math.round(S.played / 60));
+  $('winText').innerHTML = `밭 4개, 일꾼 2명, 팝콘 기계, 황금 트랙터까지!<br>지금까지 번 돈: <b>${won(S.earned)}</b><br>걸린 시간: 약 ${m}분`;
+  $('winOv').classList.add('on');
+  confetti(['🌽', '🍿', '🚜', '⭐', '🎉']);
+}
+function movePlayer(dt){
+  let dx = 0, dy = 0;
+  if (keys.arrowleft || keys.a) dx--; if (keys.arrowright || keys.d) dx++;
+  if (keys.arrowup || keys.w) dy--; if (keys.arrowdown || keys.s) dy++;
+  let mag = Math.hypot(dx, dy);
+  if (joy) {
+    const jx = joy.x - joy.bx, jy = joy.y - joy.by, jd = Math.hypot(jx, jy);
+    if (jd > 6) { dx = jx / jd; dy = jy / jd; mag = Math.min(jd / 45, 1); } else mag = 0;
+  } else if (mag) { dx /= mag; dy /= mag; mag = 1; }
+  P.x += dx * mag * P.speed * dt; P.y += dy * mag * P.speed * dt;
+  P.moving = mag > 0; if (P.moving) P.bob += dt * 12;
+  P.x = Math.max(.5, Math.min(WW - .5, P.x)); P.y = Math.max(2.1, Math.min(WH - .5, P.y));
+  if (P.x > COUNTER.x - .3 && P.x < COUNTER.x + COUNTER.w + .3 && P.y > COUNTER.y - .3 && P.y < COUNTER.y + COUNTER.h + .4) P.y = COUNTER.y + COUNTER.h + .4;
+}
+function harvestNear(who, r){
+  for (const t of tiles) {
+    if (who.carry + (who.pop || 0) >= who.cap) return;
+    if (ripe(t) && Math.abs(t.cx - who.x) < r && Math.abs(t.cy - who.y) < r) {
+      t.g = 0; t.rt = 6 + Math.random() * 3; t.tg = null; who.carry++;
+      if (who === P) sfx('pick');
+      fly.push({kind:'cob', x:t.cx, y:t.cy, h:.7, who, t:0, d:.3});
+    }
+  }
+}
+function stepTo(w, tx, ty, dt){
+  const d = dist(w.x, w.y, tx, ty); if (d < .08) return true;
+  const s = Math.min(d, w.speed * dt); w.x += (tx - w.x) / d * s; w.y += (ty - w.y) / d * s; w.bob += dt * 10; return d < .25;
+}
+function updateWorker(w, dt){
+  if (w.st === 'harvest') {
+    if (!w.tgt || !ripe(w.tgt) || (w.tgt.tg && w.tgt.tg !== w)) {
+      if (w.tgt && w.tgt.tg === w) w.tgt.tg = null;
+      let best = null, bd = 1e9;
+      for (const t of tiles) if (ripe(t) && !t.tg) { const d = dist(w.x, w.y, t.cx, t.cy); if (d < bd) { bd = d; best = t; } }
+      w.tgt = best; if (best) best.tg = w;
+    }
+    if (w.tgt) { if (stepTo(w, w.tgt.cx, w.tgt.cy, dt)) { harvestNear(w, w.big ? .9 : .5); w.tgt = null; } }
+    else if (w.carry) w.st = 'deliver';
+    harvestNear(w, w.big ? .7 : .35);
+    if (w.carry >= w.cap) { if (w.tgt) { w.tgt.tg = null; w.tgt = null; } w.st = 'deliver'; w.dx = DROP.x - 1.5 + Math.random() * 3; }
+  } else {
+    if (stepTo(w, w.dx || DROP.x, DROP.y, dt)) {
+      w.wait += dt;
+      if (w.wait > .06 && w.carry) { w.wait = 0; w.carry--; stock.corn++; sfx('put'); }
+      if (!w.carry) w.st = 'harvest';
+    }
+  }
+}
+function updateCustomers(dt){
+  spawnT -= dt;
+  const active = customers.filter(c => c.st !== 'out');
+  const rush = stock.corn + stock.pop > 60 ? .45 : stock.corn + stock.pop > 25 ? .7 : 1;  // 가게에 많이 쌓이면 손님이 더 자주 와요
+  if (spawnT <= 0 && active.length < 9) {
+    spawnT = spawnEvery * rush * (.7 + Math.random() * .6);
+    customers.push({kind:KINDS[Math.floor(Math.random() * KINDS.length)], x:WW + .5, y:1.2, want:1 + Math.floor(Math.random() * (popOn ? 4 : 3)), st:'in', t:0, wait:0, bob:0, speed:2.6});
+  }
+  let qi = 0;
+  for (const c of customers) {
+    if (c.st === 'out') { c.x -= c.speed * dt; c.bob += dt * 10; continue; }
+    const tx = qi === 0 ? 10 : 10 + qi * 1.05, ty = qi === 0 ? 2.05 : 1.2;
+    const at = stepTo(c, tx, ty, dt);
+    if (qi === 0 && at) {
+      c.wait += dt;
+      if (stock.corn + stock.pop >= c.want) {
+        c.t += dt;
+        if (c.t > .45) {
+          let pay = 0, got = [];
+          for (let k = 0; k < c.want; k++) {
+            if (stock.pop > 0) { stock.pop--; pay += 300; got.push('🍿'); } else { stock.corn--; pay += 100; got.push('🌽'); }
+          }
+          coinPile.push(...change(pay)); S.earned += pay;
+          float(11.6, 2.4, '+' + won(pay), '#ffe14d', 2);
+          sfx('sell'); c.st = 'out'; c.got = got;
+        }
+      }
+    }
+    qi++;
+  }
+  customers = customers.filter(c => { if (c.x > -1.5) return true; if (c.mesh) scene.remove(c.mesh); return false; });
+}
+function update(dt){
+  S.played += dt;
+  movePlayer(dt);
+  for (const t of tiles) t.g += dt;
+  harvestNear(P, .62);
+  if ((P.carry || P.pop) && Math.abs(P.x - DROP.x) < 2.3 && Math.abs(P.y - DROP.y) < .9) {
+    putT += dt;
+    while (putT > .045 && (P.carry || P.pop)) { putT -= .045; if (P.pop) { P.pop--; stock.pop++; } else { P.carry--; stock.corn++; } sfx('put'); }
+  } else putT = 0;
+  if (coinPile.length && dist(P.x, P.y, COINS.x, COINS.y) < 1.2) collect('me');
+  if (cashier && coinPile.length) { cashT += dt; if (cashT > 1.6) { cashT = 0; collect('cash'); } }
+  if (popOn) {
+    // 기계: 옥수수 2개 → 팝콘 1통
+    popT += dt;
+    if (popT > .7 && hopper >= 2 && popOut < 30) { popT = 0; hopper -= 2; popOut++; sfx('pop'); popPuff = .4; fly.push({kind:'popc', x:POPM.x, y:POPM.y, h:2, tx:POPOUT.x, ty:POPOUT.y, t:0, d:.4}); }
+    // 넣기
+    if (P.carry && dist(P.x, P.y, POPIN.x, POPIN.y) < .9 && hopper < 40) {
+      hopT += dt; while (hopT > .05 && P.carry && hopper < 40) { hopT -= .05; P.carry--; hopper++; sfx('put'); fly.push({kind:'cob', x:P.x, y:P.y, h:1.4, tx:POPM.x, ty:POPM.y, t:0, d:.25}); }
+    } else hopT = 0;
+    // 받기
+    if (popOut && dist(P.x, P.y, POPOUT.x, POPOUT.y) < .9 && P.carry + P.pop < P.cap) {
+      grabT += dt; while (grabT > .07 && popOut && P.carry + P.pop < P.cap) { grabT -= .07; popOut--; P.pop++; sfx('pick'); }
+    } else grabT = 0;
+  }
+  let onPad = null;
+  for (const p of pads()) if (dist(P.x, P.y, p.x, p.y) < .95) onPad = p;
+  if (onPad && S.money > 0) {
+    const left = onPad.cost - (S.paid[onPad.id] || 0);
+    const amt = Math.min(left, S.money, Math.max(10, Math.ceil(onPad.cost * dt / 1.6 / 10) * 10));
+    S.money -= amt; S.paid[onPad.id] = (S.paid[onPad.id] || 0) + amt; moneyUI(); sfx('pay');
+    payT += dt; if (payT > .1) { payT = 0; fly.push({kind:'coin', x:P.x, y:P.y, h:1.2, tx:onPad.x, ty:onPad.y, t:0, d:.35}); }
+    if (S.paid[onPad.id] >= onPad.cost) unlock(onPad);
+  }
+  workers.forEach(w => updateWorker(w, dt));
+  updateCustomers(dt);
+  floats.forEach(f => f.t += dt); floats = floats.filter(f => f.t < 1.1);
+  fly.forEach(f => f.t += dt); fly = fly.filter(f => f.t < f.d);
+  updateHint(onPad);
+}
+function collect(who){
+  const list = coinPile; coinPile = []; const sum = list.reduce((a, b) => a + b, 0);
+  S.money += sum; moneyUI(true); sfx('coin');
+  float(COINS.x, COINS.y, '+' + won(sum), '#ffe14d');
+  if (who !== 'cash' || sum >= 1000) toast(`💰 <b>${won(sum)}</b> 주웠어요!<br><small>${breakdown(list)}</small>`);
+}
+
+/* ================= 안내 ================= */
+let guide = null;
+function updateHint(onPad){
+  const h = $('hint'); let txt, tg = null;
+  const pileSum = coinPile.reduce((a, b) => a + b, 0);
+  const afford = pads().filter(p => S.money >= p.cost - (S.paid[p.id] || 0)).sort((a, b) => a.cost - b.cost)[0];
+  const anyRipe = tiles.some(ripe);
+  if (onPad) { const left = onPad.cost - (S.paid[onPad.id] || 0); txt = S.money ? `${onPad.icon} ${onPad.name}: ${won(left)} 남았어요` : `${onPad.icon} ${onPad.name}: 돈이 ${won(left)} 더 필요해요`; }
+  else if (afford) { txt = `🛒 ${afford.icon} ${afford.name}을(를) 살 수 있어요! (${won(afford.cost)})`; tg = afford; }
+  else if (P.carry + P.pop >= P.cap && !P.pop && popOn && hopper < 20) { txt = '🍿 팝콘 기계에 옥수수를 넣어요!'; tg = POPIN; }
+  else if (P.carry + P.pop >= P.cap) { txt = P.pop ? '🍿 팝콘을 가게에 놓아요! (한 통에 300원)' : '🧺 가득 찼어요! 🏪 가게에 놓아요'; tg = DROP; }
+  else if (popOn && popOut >= 4 && !P.carry) { txt = `🍿 팝콘 ${popOut}통이 나왔어요! 가져가요`; tg = POPOUT; }
+  else if (P.pop && (popOut === 0 || P.carry)) { txt = '🍿 팝콘을 가게에 놓아요!'; tg = DROP; }
+  else if (pileSum >= 300 && !cashier) { txt = '💰 돈을 주워요!'; tg = COINS; }
+  else if (P.carry && !anyRipe) { txt = '🏪 가게에 옥수수를 놓아요'; tg = DROP; }
+  else if (pileSum && !cashier) { txt = '💰 돈을 주워요!'; tg = COINS; }
+  else if (anyRipe) {
+    let best = null, bd = 1e9; for (const t of tiles) if (ripe(t)) { const d = dist(P.x, P.y, t.cx, t.cy); if (d < bd) { bd = d; best = t; } }
+    txt = `🌽 옥수수를 캐요! (${P.carry + P.pop}/${P.cap})`; tg = bd > 2.5 ? {x:best.cx, y:best.cy} : null;
+  } else txt = '🌱 옥수수가 자라는 중이에요…';
+  if (h.textContent !== txt) h.textContent = txt;
+  guide = tg && dist(P.x, P.y, tg.x, tg.y) > 1.6 ? tg : null;
+}
+
+/* ================= 3D ================= */
+let scene, camera, renderer, sun, fxc, fx, cw, ch, popPuff = 0;
+const MATS = {};
+const M = (c, o = {}) => { const k = c + JSON.stringify(o); return MATS[k] || (MATS[k] = new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:.85, metalness:0}, o))); };
+const G = {};
+function geo(){
+  G.box = new THREE.BoxGeometry(1, 1, 1);
+  G.sph = new THREE.SphereGeometry(1, 16, 12);
+  G.sphL = new THREE.SphereGeometry(1, 10, 8);
+  G.cyl = new THREE.CylinderGeometry(1, 1, 1, 16);
+  G.cylL = new THREE.CylinderGeometry(1, 1, 1, 8);
+  G.cone = new THREE.ConeGeometry(1, 1, 12);
+  G.cob = new THREE.CylinderGeometry(.075, .06, .3, 8);
+  G.cobTip = new THREE.SphereGeometry(.075, 8, 6);
+  G.leaf = new THREE.ConeGeometry(.06, .55, 4);
+}
+function mesh(g, m, sx, sy, sz, x = 0, y = 0, z = 0, shadow = true){
+  const o = new THREE.Mesh(g, m); o.scale.set(sx, sy, sz); o.position.set(x, y, z);
+  o.castShadow = shadow; o.receiveShadow = true; return o;
+}
+function texCanvas(w, h, fn){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); fn(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.userData = {c, g}; return t;
+}
+function rrect(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+function init3D(){
+  geo();
+  renderer = new THREE.WebGLRenderer({canvas:gl, antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color('#9fd8ff');
+  scene.fog = new THREE.Fog('#9fd8ff', 24, 46);
+  camera = new THREE.PerspectiveCamera(42, 1, .1, 100);
+  scene.add(new THREE.HemisphereLight('#ffffff', '#6fa64f', .8));
+  sun = new THREE.DirectionalLight('#fff4dc', .95);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, {left:-14, right:14, top:14, bottom:-14, near:1, far:40});
+  sun.shadow.bias = -.0008; scene.add(sun); scene.add(sun.target);
+  fxc = $('fx'); fx = fxc.getContext('2d');
+  buildWorld();
+  resize3D(); addEventListener('resize', resize3D);
+}
+function resize3D(){
+  cw = innerWidth; ch = innerHeight;
+  renderer.setSize(cw, ch, false);
+  camera.aspect = cw / ch; camera.updateProjectionMatrix();
+  const d = Math.min(devicePixelRatio || 1, 2); fxc.width = cw * d; fxc.height = ch * d; fx.setTransform(d, 0, 0, d, 0, 0);
+}
+
+/* ---------- 세상 ---------- */
+let fieldMesh = {}, lockedField = {}, padMesh = {}, stockCobs = [], stockPops = [], coinMeshes = [], extras = {};
+let arrowDown, arrowGround, popMachine, popPile = [], hopperCobs = [];
+function buildWorld(){
+  scene.add(mesh(G.box, M('#74bd4c'), 70, 1, 70, 10, -.5, 11, false));
+  scene.add(mesh(G.box, M('#82cc55'), WW + .4, .02, WH + .4, WW / 2, 0, WH / 2, false));
+  scene.add(mesh(G.box, M('#ead49b'), 70, .04, 1.4, 10, .01, 1.25, false));
+  for (let x = -24; x < 44; x += 1.4) scene.add(mesh(G.box, M('#d8bd7f'), .6, .05, .08, x, .02, 1.25, false));
+  scene.add(mesh(G.box, M('#cfe8a6'), 1.8, .03, WH - 5.4, 10, .01, 5.3 + (WH - 5.4) / 2, false));
+  // 울타리
+  const wood = M('#c9945a');
+  for (let x = .2; x < WW; x += 1.2) scene.add(mesh(G.box, wood, .1, .55, .1, x, .27, WH - .1));
+  scene.add(mesh(G.box, wood, WW, .08, .06, WW / 2, .42, WH - .1)); scene.add(mesh(G.box, wood, WW, .08, .06, WW / 2, .22, WH - .1));
+  for (let z = 2.2; z < WH; z += 1.2) { scene.add(mesh(G.box, wood, .1, .55, .1, .1, .27, z)); scene.add(mesh(G.box, wood, .1, .55, .1, WW - .1, .27, z)); }
+  // 집
+  const house = new THREE.Group(); house.position.set(2.4, 0, 3.6);
+  house.add(mesh(G.box, M('#fff1d6'), 2.4, 1.5, 1.7, 0, .75, 0));
+  const roof = mesh(G.cone, M('#e8574a'), 2.1, 1.1, 1.6, 0, 2.05, 0); roof.rotation.y = Math.PI / 4; house.add(roof);
+  house.add(mesh(G.box, M('#8b5a2b'), .5, .85, .06, .45, .43, .86));
+  house.add(mesh(G.box, M('#a9e1ff', {roughness:.2}), .45, .4, .06, -.55, .9, .86));
+  house.add(mesh(G.box, M('#b54a3f'), .25, .6, .25, .6, 2.2, -.2));
+  scene.add(house);
+  [[.9, 6.2], [.8, 12.8], [19.2, 6.3], [19.3, 12.8], [.9, 20.4], [19.1, 20.4], [6.3, 21.2], [13.7, 21.2], [18.8, 3.4], [4.8, 2.6], [-1.5, 8], [21.5, 10], [-1.6, 16], [21.6, 18], [-2, 3], [22, 3], [-3, 12], [23, 14]].forEach(([x, z], i) => tree(x, z, i));
+  [[1.3, 13.2], [18.6, 13.1], [8.6, 19.7], [11.6, 6.1], [8.5, 6.2], [11.6, 19.9], [1.4, 6.6], [18.6, 6.6]].forEach(([x, z], i) => flowers(x, z, i));
+  // 가게
+  const cx = COUNTER.x + COUNTER.w / 2, cz = COUNTER.y + COUNTER.h / 2;
+  scene.add(mesh(G.box, M('#b87a40'), COUNTER.w, .9, COUNTER.h, cx, .45, cz));
+  scene.add(mesh(G.box, M('#e3ad70'), COUNTER.w + .16, .1, COUNTER.h + .16, cx, .95, cz));
+  for (let i = 0; i < 5; i++) scene.add(mesh(G.box, M('#9c6633'), .04, .8, .02, COUNTER.x + .4 + i * .8, .45, COUNTER.y + COUNTER.h + .01, false));
+  [[COUNTER.x + .1, COUNTER.y + .1], [COUNTER.x + COUNTER.w - .1, COUNTER.y + .1], [COUNTER.x + .1, COUNTER.y + COUNTER.h - .1], [COUNTER.x + COUNTER.w - .1, COUNTER.y + COUNTER.h - .1]]
+    .forEach(([x, z]) => scene.add(mesh(G.cylL, M('#8b5a2b'), .06, 2.3, .06, x, 1.15, z)));
+  for (let i = 0; i < 8; i++) {
+    const col = M(i % 2 ? '#ffffff' : '#ef4d4d'), x = COUNTER.x + COUNTER.w / 16 + i * COUNTER.w / 8;
+    const st = mesh(G.box, col, COUNTER.w / 8, .06, COUNTER.h + .6, x, 2.25, cz + .15); st.rotation.x = .28; scene.add(st);
+    scene.add(mesh(G.cyl, col, COUNTER.w / 16, .14, COUNTER.w / 16, x, 2.02, cz + .98));
+  }
+  const signTex = texCanvas(512, 128, (g, w, h) => {
+    g.fillStyle = '#fff6dc'; rrect(g, 6, 6, w - 12, h - 12, 30); g.fill(); g.lineWidth = 10; g.strokeStyle = '#8b5a2b'; g.stroke();
+    g.fillStyle = '#7a3e12'; g.font = 'bold 64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('옥수수 가게', w / 2 + 30, h / 2 + 4);
+    g.font = `60px ${EMOJI_FONT}`; g.fillText('🌽', 70, h / 2 + 4);
+  });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .65), new THREE.MeshBasicMaterial({map:signTex, transparent:true}));
+  sign.position.set(cx, 2.75, cz - .1); scene.add(sign);
+  for (let i = 0; i < 40; i++) {
+    const c = cob(); c.rotation.set(0, (i % 3 - 1) * .2, Math.PI / 2);
+    c.position.set(COUNTER.x + .3 + (i % 10) * .27, 1.06 + (Math.floor(i / 10) % 2) * .1, COUNTER.y + .3 + Math.floor(i / 20) * .45 + (Math.floor(i / 10) % 2) * .2);
+    c.visible = false; scene.add(c); stockCobs.push(c);
+  }
+  for (let i = 0; i < 9; i++) {
+    const b = popBucket(); b.position.set(COUNTER.x + 3.05 + (i % 3) * .3, 1.0, COUNTER.y + .35 + Math.floor(i / 3) * .32); b.visible = false; scene.add(b); stockPops.push(b);
+  }
+  const dz = texCanvas(512, 140, (g, w, h) => {
+    g.setLineDash([26, 18]); g.lineWidth = 12; g.strokeStyle = 'rgba(255,255,255,.95)'; rrect(g, 10, 10, w - 20, h - 20, 36); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.fill();
+    g.fillStyle = 'rgba(255,255,255,.95)'; g.font = 'bold 46px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('여기에 놓아요', w / 2, h / 2 + 2);
+  });
+  const dropZone = new THREE.Mesh(new THREE.PlaneGeometry(4, 1.1), new THREE.MeshBasicMaterial({map:dz, transparent:true, depthWrite:false}));
+  dropZone.rotation.x = -Math.PI / 2; dropZone.position.set(DROP.x, .04, DROP.y); scene.add(dropZone);
+  scene.add(mesh(G.cyl, M('#d9b26a'), .6, .06, .6, COINS.x, .03, COINS.y));
+  for (let i = 0; i < 40; i++) { const m = new THREE.Group(); m.visible = false; scene.add(m); coinMeshes.push(m); }
+  arrowDown = mesh(G.cone, M('#ff8a00', {emissive:'#ff6a00', emissiveIntensity:.35}), .28, .5, .28); arrowDown.rotation.x = Math.PI; scene.add(arrowDown);
+  const ag = new THREE.Shape(); ag.moveTo(0, .45); ag.lineTo(.3, 0); ag.lineTo(.1, 0); ag.lineTo(.1, -.3); ag.lineTo(-.1, -.3); ag.lineTo(-.1, 0); ag.lineTo(-.3, 0); ag.closePath();
+  const agm = new THREE.Mesh(new THREE.ShapeGeometry(ag), new THREE.MeshBasicMaterial({color:'#ff8a00', transparent:true, opacity:.9, depthWrite:false}));
+  agm.rotation.x = -Math.PI / 2; arrowGround = new THREE.Group(); arrowGround.add(agm); scene.add(arrowGround);
+  for (const id in FIELDS) {
+    const f = FIELDS[id];
+    const lk = texCanvas(256, 210, (g, w, h) => { g.fillStyle = 'rgba(80,140,50,.35)'; rrect(g, 6, 6, w - 12, h - 12, 22); g.fill(); g.setLineDash([16, 12]); g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke(); });
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(f.w, f.h), new THREE.MeshBasicMaterial({map:lk, transparent:true, depthWrite:false}));
+    pl.rotation.x = -Math.PI / 2; pl.position.set(f.x + f.w / 2, .03, f.y + f.h / 2); scene.add(pl); lockedField[id] = pl;
+  }
+}
+function tree(x, z, i){
+  const t = new THREE.Group(); t.position.set(x, 0, z);
+  t.add(mesh(G.cylL, M('#8b5a2b'), .13, .8, .13, 0, .4, 0));
+  const greens = ['#4fae4a', '#5dbb52', '#46a145'];
+  t.add(mesh(G.sphL, M(greens[i % 3]), .62, .58, .62, 0, 1.15, 0));
+  t.add(mesh(G.sphL, M(greens[(i + 1) % 3]), .45, .42, .45, .25, 1.5, .1));
+  t.add(mesh(G.sphL, M(greens[(i + 2) % 3]), .42, .4, .42, -.28, 1.42, -.08));
+  t.scale.setScalar(.9 + (i % 4) * .12); scene.add(t);
+}
+function flowers(x, z, i){
+  const cols = ['#ff7eb3', '#ffd93b', '#ffffff', '#b28dff'];
+  for (let k = 0; k < 5; k++) {
+    const a = k * 1.3 + i, r = .25 + (k % 2) * .15;
+    scene.add(mesh(G.cylL, M('#3f9a3a'), .015, .22, .015, x + Math.cos(a) * r, .11, z + Math.sin(a) * r, false));
+    scene.add(mesh(G.sphL, M(cols[(k + i) % 4]), .07, .05, .07, x + Math.cos(a) * r, .24, z + Math.sin(a) * r, false));
+  }
+}
+function cob(){
+  const g = new THREE.Group();
+  g.add(mesh(G.cob, M('#ffd23f', {roughness:.6}), 1, 1, 1, 0, 0, 0, false));
+  g.add(mesh(G.cobTip, M('#ffd23f', {roughness:.6}), 1, 1, 1, 0, .15, 0, false));
+  const h1 = mesh(G.leaf, M('#7cc242'), 1, .6, 1, .05, -.12, 0, false); h1.rotation.z = .5; g.add(h1);
+  const h2 = mesh(G.leaf, M('#6db53a'), 1, .6, 1, -.05, -.12, 0, false); h2.rotation.z = -.5; g.add(h2);
+  return g;
+}
+function popBucket(){
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(.12, .09, .22, 10), M('#e8423c')); b.position.y = .11; b.castShadow = true; g.add(b);
+  g.add(mesh(G.cyl, M('#ffffff'), .121, .05, .121, 0, .17, 0, false));
+  for (let k = 0; k < 5; k++) g.add(mesh(G.sphL, M('#fff7d6'), .06, .055, .06, Math.cos(k * 1.3) * .06, .25 + (k % 2) * .04, Math.sin(k * 1.3) * .06, false));
+  return g;
+}
+function buildField(id){
+  const f = FIELDS[id], grp = new THREE.Group();
+  grp.add(mesh(G.box, M('#6e4222'), f.w + .2, .22, f.h + .2, f.x + f.w / 2, .11, f.y + f.h / 2, false));
+  for (let r = 0; r < f.h; r++) grp.add(mesh(G.box, M('#875329'), f.w, .1, .5, f.x + f.w / 2, .25, f.y + r + .5, false));
+  scene.add(grp); fieldMesh[id] = grp;
+  if (lockedField[id]) lockedField[id].visible = false;
+}
+function plant(t){
+  const g = new THREE.Group(); g.position.set(t.cx + (Math.random() - .5) * .12, .28, t.cy + (Math.random() - .5) * .12);
+  g.add(mesh(G.cylL, M('#5aa83a'), .035, .9, .035, 0, .45, 0, false));
+  for (let k = 0; k < 3; k++) {
+    const l = mesh(G.leaf, M(k % 2 ? '#6cc046' : '#58ad38'), 1, 1, .45, Math.sin(k * 2.1) * .12, .3 + k * .18, Math.cos(k * 2.1) * .12, false);
+    l.rotation.set(.9, k * 2.1, 0); g.add(l);
+  }
+  const c = cob(); c.position.set(.09, .66, 0); c.rotation.z = -.25; c.scale.setScalar(1.25); g.add(c);
+  g.userData.cob = c; g.rotation.y = Math.random() * 6; scene.add(g); t.mesh = g;
+}
+
+/* ---------- 캐릭터 ---------- */
+function person(shirt, hat, opts = {}){
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  body.add(mesh(G.cyl, M('#3d5a9e'), .09, .26, .09, -.1, .13, 0));
+  body.add(mesh(G.cyl, M('#3d5a9e'), .09, .26, .09, .1, .13, 0));
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(.2, .26, .46, 14), M(shirt)); torso.position.y = .48; torso.castShadow = true; body.add(torso);
+  if (opts.overall) body.add(mesh(G.box, M('#3d6fc4'), .3, .26, .02, 0, .4, .24));
+  if (opts.tie) body.add(mesh(G.box, M('#e53935'), .06, .22, .02, 0, .55, .22));
+  body.add(mesh(G.sph, M('#ffd7b3'), .07, .07, .07, -.26, .5, 0)); body.add(mesh(G.sph, M('#ffd7b3'), .07, .07, .07, .26, .5, 0));
+  body.add(mesh(G.sph, M('#ffd7b3'), .24, .23, .23, 0, .9, 0));
+  body.add(mesh(G.sph, M('#222'), .03, .04, .02, -.08, .93, .21, false)); body.add(mesh(G.sph, M('#222'), .03, .04, .02, .08, .93, .21, false));
+  body.add(mesh(G.sph, M('#ff9a9a'), .04, .025, .01, -.14, .86, .2, false)); body.add(mesh(G.sph, M('#ff9a9a'), .04, .025, .01, .14, .86, .2, false));
+  if (hat === 'straw') { body.add(mesh(G.cyl, M('#f2cf6b'), .38, .03, .38, 0, 1.06, 0)); body.add(mesh(G.cyl, M('#eac055'), .19, .16, .19, 0, 1.14, 0)); body.add(mesh(G.cyl, M('#e05a3a'), .195, .04, .195, 0, 1.09, 0)); }
+  else if (hat === 'cap') { body.add(mesh(G.sph, M(opts.capColor || '#3c8dde'), .25, .14, .25, 0, 1.04, 0)); body.add(mesh(G.box, M(opts.capColor || '#3c8dde'), .26, .03, .18, 0, .98, .2)); }
+  else body.add(mesh(G.sph, M('#5a3a22'), .25, .16, .25, 0, 1.02, -.02));
+  const stack = new THREE.Group(); stack.position.set(0, .55, -.3); body.add(stack);
+  g.userData = {body, stack, cobs:[]};
+  return g;
+}
+function animal(kind){
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const C = {bear:'#a8703d', rabbit:'#f4f1ea', pig:'#f7a9b9', cat:'#f2a23c', panda:'#f7f7f7', frog:'#6cc04a', chick:'#ffd93b', fox:'#ee7a2c'}[kind];
+  const limb = kind === 'panda' ? '#222' : C;
+  body.add(mesh(G.sph, M(C), .27, .3, .25, 0, .36, 0));
+  body.add(mesh(G.sph, M(kind === 'fox' || kind === 'panda' || kind === 'bear' ? '#fff3e0' : C), .17, .16, .1, 0, .34, .17, false));
+  body.add(mesh(G.sph, M(limb), .08, .1, .08, -.15, .1, .02)); body.add(mesh(G.sph, M(limb), .08, .1, .08, .15, .1, .02));
+  body.add(mesh(G.sph, M(limb), .07, .08, .07, -.27, .42, .05)); body.add(mesh(G.sph, M(limb), .07, .08, .07, .27, .42, .05));
+  body.add(mesh(G.sph, M(C), .27, .25, .25, 0, .8, 0));
+  if (kind === 'frog') { body.add(mesh(G.sph, M('#fff'), .09, .09, .09, -.12, 1, .07)); body.add(mesh(G.sph, M('#fff'), .09, .09, .09, .12, 1, .07)); }
+  if (kind === 'panda') { body.add(mesh(G.sph, M('#222'), .065, .08, .03, -.09, .84, .21, false)); body.add(mesh(G.sph, M('#222'), .065, .08, .03, .09, .84, .21, false)); }
+  const eyeY = kind === 'frog' ? 1.02 : .84, eyeZ = kind === 'frog' ? .15 : .235, eyeC = kind === 'panda' ? '#fff' : '#222';
+  body.add(mesh(G.sph, M(eyeC), .03, .035, .02, -.09, eyeY, eyeZ, false)); body.add(mesh(G.sph, M(eyeC), .03, .035, .02, .09, eyeY, eyeZ, false));
+  if (kind !== 'frog' && kind !== 'chick') { body.add(mesh(G.sph, M('#ff9a9a'), .04, .025, .01, -.15, .76, .22, false)); body.add(mesh(G.sph, M('#ff9a9a'), .04, .025, .01, .15, .76, .22, false)); }
+  if (kind === 'pig') { const s = mesh(G.cyl, M('#f28aa1'), .08, .05, .08, 0, .76, .25); s.rotation.x = Math.PI / 2; body.add(s); }
+  else if (kind === 'chick') { const b = mesh(G.cone, M('#ff9800'), .06, .12, .06, 0, .77, .27); b.rotation.x = Math.PI / 2; body.add(b); }
+  else if (kind === 'fox' || kind === 'cat' || kind === 'bear') { body.add(mesh(G.sph, M(kind === 'bear' ? '#e8c49a' : kind === 'fox' ? '#fff' : '#ffe3c0'), .1, .07, .07, 0, .75, .22)); body.add(mesh(G.sph, M('#333'), .03, .022, .02, 0, .78, .29, false)); }
+  else if (kind !== 'frog') body.add(mesh(G.sph, M('#ff8fa3'), .025, .02, .02, 0, .78, .25, false));
+  if (kind === 'bear' || kind === 'panda') { body.add(mesh(G.sph, M(kind === 'panda' ? '#222' : C), .09, .09, .06, -.19, 1.01, 0)); body.add(mesh(G.sph, M(kind === 'panda' ? '#222' : C), .09, .09, .06, .19, 1.01, 0)); }
+  if (kind === 'rabbit') { const a = mesh(G.sph, M(C), .06, .25, .045, -.1, 1.17, 0); a.rotation.z = .15; body.add(a); const b = mesh(G.sph, M(C), .06, .25, .045, .1, 1.17, 0); b.rotation.z = -.15; body.add(b); }
+  if (kind === 'pig') { body.add(mesh(G.cone, M('#f28aa1'), .07, .12, .05, -.15, 1.02, 0)); body.add(mesh(G.cone, M('#f28aa1'), .07, .12, .05, .15, 1.02, 0)); }
+  if (kind === 'cat' || kind === 'fox') { const a = mesh(G.cone, M(C), .08, .16, .06, -.15, 1.05, 0); a.rotation.z = .25; body.add(a); const b = mesh(G.cone, M(C), .08, .16, .06, .15, 1.05, 0); b.rotation.z = -.25; body.add(b); }
+  if (kind === 'chick') body.add(mesh(G.sph, M('#ffb300'), .04, .08, .04, 0, 1.08, 0));
+  if (kind === 'fox') body.add(mesh(G.sph, M(C), .09, .09, .22, 0, .3, -.3));
+  const stack = new THREE.Group(); stack.position.set(0, .5, .32); body.add(stack);
+  g.userData = {body, stack, cobs:[]};
+  return g;
+}
+function tractor(){
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const gold = M('#ffc61a', {metalness:.1, roughness:.35, emissive:'#5a3d00', emissiveIntensity:.25});
+  body.add(mesh(G.box, gold, .9, .45, 1.3, 0, .55, .1));
+  body.add(mesh(G.box, gold, .7, .35, .5, 0, .95, -.25));
+  body.add(mesh(G.box, M('#a9e1ff', {roughness:.1, transparent:true, opacity:.6}), .66, .4, .46, 0, 1.3, -.25));
+  body.add(mesh(G.box, gold, .74, .05, .56, 0, 1.52, -.25));
+  body.add(mesh(G.cylL, M('#555'), .05, .45, .05, .25, 1.1, .5));
+  const wheel = (x, z, r) => { const w = mesh(G.cyl, M('#2b2b2b'), r, .2, r, x, r, z); w.rotation.z = Math.PI / 2; body.add(w); const h = mesh(G.cyl, M('#ffd54a'), r * .45, .22, r * .45, x, r, z); h.rotation.z = Math.PI / 2; body.add(h); };
+  wheel(-.5, -.3, .45); wheel(.5, -.3, .45); wheel(-.45, .5, .28); wheel(.45, .5, .28);
+  body.add(mesh(G.sph, M('#ffd7b3'), .15, .15, .15, 0, 1.35, -.25));
+  body.add(mesh(G.cyl, M('#f2cf6b'), .22, .02, .22, 0, 1.48, -.25));
+  const stack = new THREE.Group(); stack.position.set(0, .8, .5); body.add(stack);
+  g.userData = {body, stack, cobs:[]};
+  return g;
+}
+function setStack(o, n, np = 0){
+  const u = o.mesh.userData; u.pops = u.pops || [];
+  const total = Math.min(n + np, 30), nc = Math.min(n, total), npp = total - nc, slot = i => [i < 15 ? 0 : .17, (i % 15) * .1];
+  while (u.cobs.length < nc) { const c = cob(); c.rotation.set(0, 0, Math.PI / 2); u.stack.add(c); u.cobs.push(c); }
+  while (u.pops.length < npp) { const b = popBucket(); b.scale.setScalar(.8); u.stack.add(b); u.pops.push(b); }
+  u.cobs.forEach((c, i) => { c.visible = i < nc; if (c.visible) { const [x, y] = slot(i); c.position.set(x, y, 0); } });
+  u.pops.forEach((b, i) => { b.visible = i < npp; if (b.visible) { const [x, y] = slot(nc + i); b.position.set(x, y - .05, 0); } });
+  u.stack.position.x = total > 15 ? -.085 : 0;
+}
+let popping = [], poofs = [];
+function popIn(o){ o.userData.t0 = performance.now(); o.userData.base = o.scale.x; o.scale.setScalar(.01); popping.push(o); }
+function poofAt(x, z){ for (let i = 0; i < 14; i++) { const m = mesh(G.sphL, new THREE.MeshStandardMaterial({color:'#ffffff', transparent:true, opacity:.9}), .2, .2, .2, x, .4, z, false); m.userData.v = [Math.cos(i * .45) * 2.4, 2 + Math.random() * 1.5, Math.sin(i * .45) * 2.4]; m.userData.t = 0; scene.add(m); poofs.push(m); } }
+
+/* ---------- 살 수 있는 칸 ---------- */
+function drawPadTex(p, tex){
+  const {c, g} = tex.userData, w = c.width, h = c.height, paid = S.paid[p.id] || 0, can = S.money >= p.cost - paid;
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = can ? '#ffe14d' : '#fff2b0'; rrect(g, 8, 8, w - 16, h - 16, 34); g.fill();
+  g.lineWidth = 12; g.strokeStyle = can ? '#ff9100' : '#e5b800'; g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `86px ${EMOJI_FONT}`; g.fillStyle = '#000'; g.fillText(p.icon, w / 2, 82);
+  g.fillStyle = '#6b4300'; g.font = 'bold 34px sans-serif'; g.fillText(p.name, w / 2, 156);
+  g.font = 'bold 42px sans-serif'; g.fillStyle = '#4a2c00'; g.fillText(won(p.cost - paid), w / 2, 204);
+  g.fillStyle = 'rgba(0,0,0,.12)'; rrect(g, 34, 234, w - 68, 20, 10); g.fill();
+  if (paid) { g.fillStyle = '#ff9100'; rrect(g, 34, 234, Math.max(20, (w - 68) * paid / p.cost), 20, 10); g.fill(); }
+  tex.needsUpdate = true;
+}
+function syncPads(){
+  const vis = new Set(pads().map(p => p.id));
+  for (const p of PADS) {
+    let pm = padMesh[p.id];
+    if (vis.has(p.id) && !pm) {
+      const tex = texCanvas(300, 280, () => {});
+      const grp = new THREE.Group(); grp.position.set(p.x, 0, p.y);
+      grp.add(mesh(G.box, M('#d99a00'), 1.85, .12, 1.72, 0, .06, 0));
+      const top = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.63), new THREE.MeshBasicMaterial({map:tex, transparent:true}));
+      top.rotation.x = -Math.PI / 2; top.position.y = .13; grp.add(top);
+      scene.add(grp); popIn(grp);
+      pm = padMesh[p.id] = {grp, tex, key:''};
+    }
+    if (pm && !vis.has(p.id)) { scene.remove(pm.grp); delete padMesh[p.id]; continue; }
+    if (pm) {
+      const paid = S.paid[p.id] || 0, can = S.money >= p.cost - paid, key = paid + '|' + can;
+      if (key !== pm.key) { pm.key = key; drawPadTex(p, pm.tex); }
+      pm.grp.position.y = can ? Math.abs(Math.sin(performance.now() / 300)) * .1 : 0;
+    }
+  }
+}
+
+/* ---------- 매 프레임 ---------- */
+const camPos = new THREE.Vector3(10, 12, 15), camLook = new THREE.Vector3(10, 0, 6), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+function face(o, obj, dt, idleFace){
+  const dx = o.x - (o.px ?? o.x), dz = o.y - (o.py ?? o.y);
+  if (Math.abs(dx) + Math.abs(dz) > .0005) { o.face = Math.atan2(dx, dz); o.moveT = .15; }
+  else if (idleFace !== undefined && (o.moveT || 0) <= 0) o.face = idleFace;
+  o.px = o.x; o.py = o.y; o.moveT = (o.moveT || 0) - dt;
+  let d = (o.face ?? 0) - obj.rotation.y; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  obj.rotation.y += d * Math.min(1, dt * 12);
+  const walking = o.moveT > 0, b = obj.userData.body;
+  b.position.y = walking ? Math.abs(Math.sin(o.bob || 0)) * .09 : 0;
+  b.rotation.z = walking && o.kind !== 'tractor' ? Math.sin(o.bob || 0) * .07 : 0;
+}
+function render3D(dt){
+  const now = performance.now();
+  for (const id in FIELDS) if (has(id) && !fieldMesh[id]) buildField(id);
+  for (const t of tiles) {
+    if (!t.mesh) plant(t);
+    const k = Math.min(1, t.g / t.rt), r = k >= 1, s = r ? 1 : .15 + .7 * k;
+    t.mesh.scale.set(s, s, s);
+    t.mesh.userData.cob.visible = r;
+    t.mesh.rotation.z = r ? Math.sin(now / 600 + t.cx * 2 + t.cy) * .05 : 0;
+  }
+  if (!P.mesh) { P.mesh = person('#ff7043', 'straw', {overall:true}); P.mesh.scale.setScalar(1.15); scene.add(P.mesh); }
+  P.mesh.position.set(P.x, 0, P.y); face(P, P.mesh, dt); setStack(P, P.carry, P.pop);
+  for (const w of workers) {
+    if (!w.mesh) { w.mesh = w.kind === 'tractor' ? tractor() : person(w.kind === 'w1' ? '#ab47bc' : '#26a69a', 'cap', {capColor: w.kind === 'w1' ? '#ffca28' : '#ef5350'}); w.mesh.position.set(w.x, 0, w.y); scene.add(w.mesh); popIn(w.mesh); }
+    w.mesh.position.set(w.x, 0, w.y); face(w, w.mesh, dt); setStack(w, w.carry);
+  }
+  for (const c of customers) {
+    if (!c.mesh) { c.mesh = animal(c.kind); c.mesh.rotation.y = -Math.PI / 2; scene.add(c.mesh); }
+    c.mesh.position.set(c.x, 0, c.y);
+    face(c, c.mesh, dt, c.st === 'out' ? undefined : 0);
+    if (c.st === 'out' && c.got && !c.gotShown) {
+      c.gotShown = true; const st = c.mesh.userData.stack;
+      c.got.slice(0, 4).forEach((g, i) => { const it = g === '🍿' ? popBucket() : cob(); if (g !== '🍿') it.rotation.z = Math.PI / 2; it.position.y = i * .14; st.add(it); });
+    }
+  }
+  if (cashier && !extras.cash) { extras.cash = person('#5c6bc0', 'none', {tie:true}); extras.cash.position.set(14.4, 0, 4.5); extras.cash.rotation.y = -Math.PI / 2 + .5; scene.add(extras.cash); popIn(extras.cash); }
+  if (has('sign') && !extras.sign) {
+    const g = new THREE.Group(); g.position.set(16.6, 0, 3.0);
+    g.add(mesh(G.cylL, M('#8b5a2b'), .07, 1.9, .07, -.65, .95, 0)); g.add(mesh(G.cylL, M('#8b5a2b'), .07, 1.9, .07, .65, .95, 0));
+    const tx = texCanvas(384, 192, (q, w, h) => { q.fillStyle = '#fffbe8'; rrect(q, 6, 6, w - 12, h - 12, 24); q.fill(); q.lineWidth = 10; q.strokeStyle = '#e65100'; q.stroke();
+      q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#000'; q.font = `64px ${EMOJI_FONT}`; q.fillText('🌽🍿', w / 2, 66); q.fillStyle = '#bf360c'; q.font = 'bold 42px sans-serif'; q.fillText('맛있는 옥수수!', w / 2, 142); });
+    g.add(mesh(G.box, M('#b87a40'), 1.6, .85, .08, 0, 1.5, -.05));
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .75), new THREE.MeshBasicMaterial({map:tx})); pl.position.set(0, 1.5, 0); g.add(pl);
+    scene.add(g); extras.sign = g; popIn(g);
+  }
+  if (popOn && !popMachine) {
+    const g = new THREE.Group(); g.position.set(POPM.x, 0, POPM.y);
+    g.add(mesh(G.box, M('#e53935'), 1, .8, .8, 0, .4, 0));
+    g.add(mesh(G.box, M('#ffeb3b'), .9, .06, .7, 0, .82, 0));
+    g.add(mesh(G.box, M('#d6f2ff', {transparent:true, opacity:.35, roughness:.1}), .9, .8, .7, 0, 1.25, 0, false));
+    for (let k = 0; k < 18; k++) g.add(mesh(G.sphL, M('#fff7d6'), .08, .07, .08, (k % 6 - 2.5) * .13, .92 + Math.floor(k / 6) * .1, ((k * 7) % 5 - 2) * .1, false));
+    g.add(mesh(G.box, M('#e53935'), 1, .14, .8, 0, 1.72, 0));
+    const roofP = mesh(G.cone, M('#ffeb3b'), .7, .4, .7, 0, 2, 0); roofP.rotation.y = Math.PI / 4; g.add(roofP);
+    scene.add(g); popMachine = g; popIn(g);
+    const zone = (pos, txt, col) => {
+      const t = texCanvas(256, 200, (q, w, h) => { q.fillStyle = col; rrect(q, 8, 8, w - 16, h - 16, 30); q.fill(); q.setLineDash([18, 12]); q.lineWidth = 10; q.strokeStyle = '#fff'; q.stroke();
+        q.fillStyle = '#fff'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = 'bold 40px sans-serif'; q.fillText(txt, w / 2, h / 2 + 2); });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.1), new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false}));
+      m.rotation.x = -Math.PI / 2; m.position.set(pos.x, .05, pos.y); scene.add(m); popIn(m);
+    };
+    zone(POPIN, '옥수수 넣기', 'rgba(255,170,0,.55)'); zone(POPOUT, '팝콘 받기', 'rgba(230,60,60,.5)');
+    const chute = mesh(G.box, M('#ffeb3b'), .5, .08, .9, POPM.x + .55, .45, POPM.y + .75); chute.rotation.x = .5; scene.add(chute);
+    for (let i = 0; i < 20; i++) { const b = popBucket(); b.position.set(POPOUT.x + (i % 3 - 1) * .27, .05 + Math.floor(i / 6) * .24, POPOUT.y + (Math.floor(i / 3) % 2 - .5) * .27); b.visible = false; scene.add(b); popPile.push(b); }
+    for (let i = 0; i < 12; i++) { const c = cob(); c.rotation.set(0, i * .8, Math.PI / 2); c.position.set(POPM.x - .7 + (i % 2) * .12, .15 + Math.floor(i / 2) * .1, POPM.y + .3 + (i % 3) * .1); c.visible = false; scene.add(c); hopperCobs.push(c); }
+  }
+  popPile.forEach((b, i) => b.visible = i < popOut);
+  hopperCobs.forEach((c, i) => c.visible = i < Math.ceil(hopper / 3));
+  if (popMachine && !popping.includes(popMachine)) { popPuff = Math.max(0, popPuff - dt); popMachine.scale.set(1, 1 + popPuff * .25, 1); }
+  stockCobs.forEach((c, i) => c.visible = i < stock.corn);
+  stockPops.forEach((c, i) => c.visible = i < stock.pop);
+  coinMeshes.forEach((m, i) => {
+    const v = coinPile[i];
+    if (v === undefined) { m.visible = false; return; }
+    if (m.userData.v !== v) {
+      while (m.children.length) m.remove(m.children[0]);
+      m.userData.v = v;
+      if (v === 1000) m.add(mesh(G.box, M('#7fc8a9'), .4, .02, .2));
+      else m.add(mesh(G.cyl, M(v === 500 ? '#ececec' : '#c9cdd2', {metalness:.15, roughness:.4}), v === 500 ? .15 : .12, .04, v === 500 ? .15 : .12));
+    }
+    m.visible = true; m.position.set(COINS.x + ((i * 37) % 7 - 3) * .03, .08 + i * .035, COINS.y + ((i * 53) % 5 - 2) * .03); m.rotation.y = i * .7;
+  });
+  syncPads();
+  popping = popping.filter(o => { const k = Math.min(1, (now - o.userData.t0) / 450), e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); o.scale.setScalar(Math.max(.01, e) * (o.userData.base || 1)); return k < 1; });
+  poofs = poofs.filter(m => { const u = m.userData; u.t += dt; m.position.x += u.v[0] * dt; m.position.y += u.v[1] * dt; m.position.z += u.v[2] * dt; u.v[1] -= 3 * dt; m.material.opacity = Math.max(0, .9 - u.t * 1.5); m.scale.setScalar(.2 + u.t * .4); if (u.t > .6) { scene.remove(m); return false; } return true; });
+  if (guide) {
+    arrowDown.visible = true; arrowDown.position.set(guide.x, 1.6 + Math.abs(Math.sin(now / 250)) * .3, guide.y);
+    const a = Math.atan2(guide.x - P.x, guide.y - P.y);
+    arrowGround.visible = true; arrowGround.position.set(P.x + Math.sin(a) * 1.1, .06, P.y + Math.cos(a) * 1.1); arrowGround.rotation.y = a + Math.PI;
+  } else { arrowDown.visible = false; arrowGround.visible = false; }
+  const back = ch > cw ? 1.5 : 1;
+  const tx = Math.max(4, Math.min(WW - 4, P.x)), tz = Math.max(3.5, Math.min(WH - 3, P.y));
+  camPos.lerp(tmpA.set(tx, 10.5 * back, tz + 8 * back), Math.min(1, dt * 5));
+  camLook.lerp(tmpB.set(tx, 0, tz - .6), Math.min(1, dt * 5));
+  camera.position.copy(camPos); camera.lookAt(camLook);
+  sun.position.set(tx + 6, 14, tz + 7); sun.target.position.set(tx, 0, tz);
+  renderer.render(scene, camera);
+  drawFx();
+}
+const tmpV = new THREE.Vector3();
+function scr(x, h, z){ tmpV.set(x, h, z).project(camera); return [(tmpV.x + 1) / 2 * cw, (1 - tmpV.y) / 2 * ch]; }
+function label(text, x, y, size, fill, stroke = 'rgba(0,0,0,.55)'){
+  fx.font = `900 ${size}px system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif`; fx.lineWidth = Math.max(3, size / 5); fx.strokeStyle = stroke; fx.fillStyle = fill;
+  fx.strokeText(text, x, y); fx.fillText(text, x, y);
+}
+function bubble(text, x, y){
+  fx.font = `bold 15px system-ui,${EMOJI_FONT}`; const w = fx.measureText(text).width + 16;
+  fx.fillStyle = 'rgba(255,255,255,.95)'; rrect(fx, x - w / 2, y - 14, w, 26, 13); fx.fill();
+  fx.beginPath(); fx.moveTo(x - 5, y + 11); fx.lineTo(x, y + 18); fx.lineTo(x + 5, y + 11); fx.fill();
+  fx.fillStyle = '#333'; fx.fillText(text, x, y);
+}
+function drawFx(){
+  fx.clearRect(0, 0, cw, ch); fx.textAlign = 'center'; fx.textBaseline = 'middle';
+  for (const f of fly) {
+    const k = f.t / f.d; let x, z, h;
+    if (f.kind === 'cob' && f.tx !== undefined) { x = f.x + (f.tx - f.x) * k; z = f.y + (f.ty - f.y) * k; h = f.h + Math.sin(k * Math.PI) * .8; }
+    else if (f.kind === 'popc') { x = f.x + (f.tx - f.x) * k; z = f.y + (f.ty - f.y) * k; h = f.h + Math.sin(k * Math.PI) * .6 - k * 1.4; }
+    else if (f.kind === 'cob') { const w = f.who; x = f.x + (w.x - f.x) * k; z = f.y + (w.y - f.y) * k; h = f.h + Math.sin(k * Math.PI) * .8 + k * .5; }
+    else { x = f.x + (f.tx - f.x) * k; z = f.y + (f.ty - f.y) * k; h = f.h + Math.sin(k * Math.PI) * .9 - k; }
+    const [sx, sy] = scr(x, h, z);
+    fx.font = `${f.kind === 'coin' ? 18 : 22}px ${EMOJI_FONT}`; fx.fillStyle = '#000'; fx.fillText(f.kind === 'cob' ? '🌽' : f.kind === 'popc' ? '🍿' : '🪙', sx, sy);
+  }
+  for (const c of customers) {
+    const [sx, sy] = scr(c.x, 1.45, c.y);
+    if (c.st === 'out') { if (c.x > 4) bubble('😋', sx, sy); }
+    else if (c.wait > 2 && stock.corn + stock.pop < c.want) bubble(`🌽 ${c.want}개 주세요!`, sx, sy);
+    else bubble(`🌽×${c.want}`, sx, sy);
+  }
+  const held = P.carry + P.pop;
+  if (held) {
+    const [sx, sy] = scr(P.x, 1.85 + Math.min(held, 15) * .115, P.y);
+    label(`${held}/${P.cap}`, sx, sy, 17, held >= P.cap ? '#ff5252' : '#fff');
+    if (held >= P.cap) label('가득!', sx, sy - 20, 15, '#ffeb3b');
+  }
+  if (popOn) {
+    const [ax, ay] = scr(POPM.x, 2.6, POPM.y); label(`🌽 ${hopper} → 🍿`, ax, ay, 15, '#fff');
+    if (popOut) { const [bx, by] = scr(POPOUT.x, 1.3, POPOUT.y); label(`🍿 ${popOut}`, bx, by, 16, '#ffe14d'); }
+  }
+  { const [sx, sy] = scr(10, .3, COUNTER.y + COUNTER.h + .1); label(`🌽 ${stock.corn}` + (popOn ? `   🍿 ${stock.pop}` : ''), sx, sy, 15, '#fff'); }
+  for (const f of floats) {
+    const [sx, sy] = scr(f.x, f.h + f.t * 1.2, f.y);
+    fx.globalAlpha = 1 - f.t / 1.1; label(f.text, sx, sy, 22, f.color); fx.globalAlpha = 1;
+  }
+  if (joy) {
+    fx.fillStyle = 'rgba(255,255,255,.28)'; fx.beginPath(); fx.arc(joy.bx, joy.by, 46, 0, 7); fx.fill();
+    const jx = joy.x - joy.bx, jy = joy.y - joy.by, jd = Math.min(Math.hypot(jx, jy), 46) / (Math.hypot(jx, jy) || 1);
+    fx.fillStyle = 'rgba(255,255,255,.8)'; fx.beginPath(); fx.arc(joy.bx + jx * jd, joy.by + jy * jd, 22, 0, 7); fx.fill();
+  }
+}
+
+/* ================= 반복 ================= */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (started && !document.querySelector('.ov.on')) update(dt);
+  render3D(dt);
+  requestAnimationFrame(loop);
+}
+function confetti(list){
+  for (let k = 0; k < 36; k++) { const e = document.createElement('div'); e.className = 'conf'; e.textContent = list[k % list.length];
+    e.style.left = Math.random() * 100 + 'vw'; e.style.animationDuration = (1.8 + Math.random() * 1.6) + 's'; e.style.animationDelay = Math.random() * .5 + 's';
+    document.body.appendChild(e); setTimeout(() => e.remove(), 4000); }
+}
+if (!window.THREE) $('loading').textContent = '인터넷 연결이 필요해요 (3D 그림을 불러오지 못했어요)';
+else { init3D(); $('loading').remove(); requestAnimationFrame(loop); }
+if (S.unlocked.length || S.money) $('startBtn').textContent = '이어서 하기!';
+$('startBtn').onclick = () => { ac(); started = true; $('startOv').classList.remove('on'); sfx('sell'); moneyUI(); };
+$('sndBtn').textContent = mute ? '🔇' : '🔊';
+$('sndBtn').onclick = () => { mute = !mute; localStorage.setItem('corn-farm-mute', mute ? '1' : '0'); $('sndBtn').textContent = mute ? '🔇' : '🔊'; ac(); sfx('sell'); };
+$('setBtn').onclick = () => {
+  $('stat').innerHTML = `지금까지 번 돈: <b>${won(S.earned)}</b><br>산 것: ${S.unlocked.map(id => PADS.find(p => p.id === id).icon).join(' ') || '아직 없어요'}<br>농사지은 시간: 약 ${Math.floor(S.played / 60)}분`;
+  $('setOv').classList.add('on');
+};
+$('setClose').onclick = () => $('setOv').classList.remove('on');
+$('resetBtn').onclick = () => { if (confirm('농장을 처음부터 다시 시작할까요? 모은 돈과 산 것이 모두 없어져요.')) { started = false; save = () => {}; localStorage.removeItem(SAVE_KEY); location.reload(); } };
+$('winClose').onclick = () => $('winOv').classList.remove('on');
+document.addEventListener('visibilitychange', () => { if (document.hidden && started) save(); });
+moneyUI();
+</script>
+</body>
+</html>
