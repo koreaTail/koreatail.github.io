@@ -5,16 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>꼬마 솔로 체스</title>
 <style>
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{font-family:system-ui,"Malgun Gothic",sans-serif;background:#fff7e0;margin:0;color:#333;display:flex;flex-direction:column;align-items:center;padding:16px;min-height:100vh}
   h1{margin:6px 0;font-size:28px}
   .sub{color:#8a6d3b;margin:0 0 14px;text-align:center;font-size:16px;line-height:1.5}
-  #map{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(92vw,440px)}
-  .lv{aspect-ratio:1;border:0;border-radius:16px;font-size:22px;font-weight:700;background:#ffd36b;color:#5a3d00;box-shadow:0 4px 0 #d9a520;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
-  .lv small{font-size:13px;font-weight:400}
+  .homeTop{display:flex;align-items:center;justify-content:space-between;width:min(92vw,440px)}
+  .stat{display:flex;gap:10px;justify-content:center;margin:0 0 10px;flex-wrap:wrap}
+  .stat span{background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 2px 0 #0001}
+  #map{position:relative;width:min(92vw,440px);margin-bottom:30px}
+  #map svg{position:absolute;inset:0;pointer-events:none}
+  .lv{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border:0;border-radius:50%;font-size:22px;font-weight:800;background:#ffd36b;color:#5a3d00;box-shadow:0 4px 0 #d9a520;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:0}
+  .lv small{font-size:11px;letter-spacing:-1px;color:#e0a100}
   .lv.done{background:#8ee08e;box-shadow:0 4px 0 #4caf50;color:#1b5e20}
-  .lv.lock{background:#e5e1d6;box-shadow:0 4px 0 #c9c3b3;color:#aaa;cursor:default}
+  .lv.done small{color:#f5a300}
+  .lv.lock{background:#e5e1d6;box-shadow:0 4px 0 #c9c3b3;color:#aaa;cursor:default;font-size:20px}
   .lv.crown{background:#ffb3c7;box-shadow:0 4px 0 #e57391}
+  .lv.now{animation:glow 1.2s infinite}
+  @keyframes glow{50%{box-shadow:0 4px 0 #d9a520,0 0 0 8px #ffe65c99}}
+  .me{position:absolute;font-size:30px;margin:-70px 0 0 -15px;animation:hop .9s infinite;pointer-events:none}
+  @keyframes hop{50%{transform:translateY(-8px)}}
+  .tag{position:absolute;transform:translate(-50%,0);margin-top:36px;background:#fff;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 0 #0001;color:#7a4f00;pointer-events:none}
   #game{display:none;flex-direction:column;align-items:center;width:100%}
   .top{display:flex;justify-content:space-between;align-items:center;width:min(92vw,440px);margin-bottom:8px}
   .top b{font-size:22px}
@@ -23,32 +33,39 @@
   .light{background:#f6e3b4}.dark{background:#c69a5b}
   .sel{background:#ffe65c !important}
   .tgt::after{content:"";position:absolute;inset:8%;border:6px solid #ff4d4d;border-radius:50%;animation:pulse 1s infinite}
+  .land{animation:land .3s}
+  @keyframes land{0%{transform:scale(1.4)}100%{transform:scale(1)}}
   @keyframes pulse{50%{transform:scale(.88)}}
   #msg{margin:12px 0;font-size:22px;font-weight:700;min-height:30px;text-align:center}
+  #liveStars{font-size:22px;margin-top:-4px;min-height:28px;letter-spacing:2px}
   .btn{font-size:18px;padding:10px 18px;margin:4px;border:0;border-radius:14px;background:#5b8def;color:#fff;box-shadow:0 4px 0 #3a63b8;cursor:pointer}
   .btn.gray{background:#999;box-shadow:0 4px 0 #666}
+  .btn.snd{background:#fff;color:#333;box-shadow:0 3px 0 #0002;padding:8px 12px}
   .btn:active{transform:translateY(3px);box-shadow:none}
   #pop{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:9}
   #pop .box{background:#fff;border-radius:20px;padding:24px;width:min(88vw,380px);text-align:center;font-size:19px;line-height:1.6}
   #pop .big{font-size:64px;line-height:1.1}
+  .popStars span{display:inline-block;font-size:48px;opacity:0;transform:scale(0);animation:starIn .35s forwards}
+  @keyframes starIn{to{opacity:1;transform:scale(1)}}
   .confetti{position:fixed;top:-40px;font-size:28px;animation:fall 2.2s linear forwards;z-index:10;pointer-events:none}
   @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 </style>
 </head>
 <body>
 <div id="home" style="display:flex;flex-direction:column;align-items:center">
-  <h1>♞ 꼬마 솔로 체스</h1>
+  <div class="homeTop"><span style="width:52px"></span><h1>♞ 꼬마 솔로 체스</h1><button class="btn snd" id="sndHome" onclick="toggleSound()">🔊</button></div>
   <p class="sub">꼭 <b>잡으면서</b> 움직여요!<br>마지막에 <b>하나만</b> 남기면 성공 🎉</p>
+  <div class="stat" id="prog"></div>
   <div id="map"></div>
-  <p class="sub" id="prog" style="margin-top:14px"></p>
 </div>
 
 <div id="game">
   <div class="top">
-    <button class="btn gray" onclick="goHome()">🏠</button>
+    <button class="btn gray" onclick="goHome()">🗺️</button>
     <b id="title"></b>
-    <span style="width:52px"></span>
+    <button class="btn snd" id="sndGame" onclick="toggleSound()">🔊</button>
   </div>
+  <div id="liveStars"></div>
   <div id="board"></div>
   <div id="msg"></div>
   <div>
@@ -71,9 +88,58 @@ const HOW = {
 };
 const KEY = "kidSoloChess1";
 let D = JSON.parse(localStorage.getItem(KEY) || "null") || {done:{}, tries:{}, seen:[]};
+D.stars = D.stars || {};
 const save = () => localStorage.setItem(KEY, JSON.stringify(D));
-let L, b, hist, sel, over;
+let L, b, hist, sel, over, miss = 0;
 
+/* ---------- 소리 ---------- */
+let AC, OUT;
+function ac(){
+  if (!AC) {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e) {}
+    const comp = AC.createDynamicsCompressor(); OUT = AC.createGain(); OUT.gain.value = 1.1;
+    OUT.connect(comp); comp.connect(AC.destination);
+  }
+  if (AC.state === "suspended") AC.resume();
+  return AC;
+}
+function tone(type, f1, f2, dur, vol, when = 0){
+  const a = ac(), t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(OUT); o.start(t); o.stop(t + dur + .05);
+}
+function knock(vol, when = 0){ // 나무 말 '톡'
+  const a = ac(), t = a.currentTime + when, len = Math.floor(a.sampleRate * .05), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = buf; f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 2; g.gain.value = vol;
+  s.connect(f); f.connect(g); g.connect(OUT); s.start(t);
+}
+const SCALE = [523, 587, 659, 698, 784, 880, 988, 1047];
+function sfx(kind, k = 0){
+  if (D.mute) return;
+  try {
+    switch (kind) {
+      case "pick": knock(.6); tone("sine", 700, 900, .08, .15); break;
+      case "cap": knock(1); tone("triangle", SCALE[Math.min(k, 7)], 0, .22, .32, .02); break;
+      case "no": tone("square", 220, 160, .18, .08); break;
+      case "undo": tone("sine", 700, 350, .18, .22); break;
+      case "stuck": [440, 392, 330].forEach((f, i) => tone("triangle", f, 0, .22, .22, i * .16)); break;
+      case "win": [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone("triangle", f, 0, i === 5 ? .5 : .16, .3, i * .11)); break;
+      case "star": tone("sine", 1047 + k * 220, 0, .25, .25); tone("sine", 1568 + k * 220, 0, .2, .12, .04); break;
+      case "map": knock(.5); break;
+    }
+  } catch (e) {}
+}
+function toggleSound(){
+  D.mute = !D.mute; save(); showSnd(); if (!D.mute) sfx("pick");
+}
+function showSnd(){ ["sndHome", "sndGame"].forEach(id => document.getElementById(id).textContent = D.mute ? "🔇" : "🔊"); }
+document.addEventListener("pointerdown", () => { if (!D.mute) ac(); }, {once:true});
+
+/* ---------- 규칙 ---------- */
 function targets(bd, k){
   const [r,c] = k.split(",").map(Number), p = bd[k], out = [];
   const add = (rr,cc) => { const kk = rr+","+cc; if (bd[kk]) out.push(kk); };
@@ -92,28 +158,71 @@ function targets(bd, k){
   return out;
 }
 const anyMove = bd => Object.keys(bd).some(k => targets(bd,k).length);
+const starsFor = m => m === 0 ? 3 : m <= 2 ? 2 : 1;
+const starStr = n => "★".repeat(n) + "☆".repeat(3 - n);
 
+/* ---------- 지도 ---------- */
+// 단계마다 처음 나오는 기물
+const NEWP = LEVELS.map((lv, i) => {
+  const before = new Set(LEVELS.slice(0, i).flatMap(x => Object.values(x.b)));
+  return [...new Set(Object.values(lv.b))].filter(p => !before.has(p));
+});
 function drawMap(){
   const m = document.getElementById("map"); m.innerHTML = "";
-  LEVELS.forEach((lv, i) => {
-    const n = i+1, open = n === 1 || D.done[n-1] || D.done[n];
-    const last = n === LEVELS.length;
-    const el = document.createElement("button");
-    el.className = "lv" + (D.done[n] ? " done" : open ? (last ? " crown" : "") : " lock");
-    el.innerHTML = open ? `${last ? "👑" : n}<small>${D.done[n] ? "⭐" : Object.keys(lv.b).length + "개"}</small>` : "🔒";
-    if (open) el.onclick = () => start(n);
-    m.appendChild(el);
+  const W = m.clientWidth || 360, COLS = 4, ROWH = 104, padX = 44;
+  const rows = Math.ceil(LEVELS.length / COLS);
+  m.style.height = (rows * ROWH + 40) + "px";
+  const pos = LEVELS.map((_, i) => {
+    const r = Math.floor(i / COLS), c0 = i % COLS, c = r % 2 ? COLS - 1 - c0 : c0;
+    return [padX + c * (W - 2 * padX) / (COLS - 1), 50 + r * ROWH];
   });
-  const cnt = Object.keys(D.done).length;
-  document.getElementById("prog").innerHTML = `⭐ ${cnt} / ${LEVELS.length}` + (cnt === LEVELS.length ? "<br>👑 모든 단계 성공! 정말 대단해요!" : "");
+  // 길
+  let path = `M${pos[0][0]},${pos[0][1]}`, donePath = path;
+  for (let i = 1; i < pos.length; i++) {
+    const [x0, y0] = pos[i - 1], [x, y] = pos[i];
+    const seg = y === y0 ? ` L${x},${y}` : ` C${x0 + (x0 > W / 2 ? 46 : -46)},${y0} ${x + (x > W / 2 ? 46 : -46)},${y} ${x},${y}`;
+    path += seg; donePath += D.done[i] ? seg : ` M${x},${y}`;
+  }
+  m.innerHTML = `<svg width="${W}" height="${rows * ROWH + 40}"><path d="${path}" fill="none" stroke="#e5d3a8" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 18"/><path d="${donePath}" fill="none" stroke="#8ee08e" stroke-width="14" stroke-linecap="round"/></svg>`;
+  let nowLv = 0;
+  LEVELS.forEach((lv, i) => {
+    const n = i + 1, open = n === 1 || D.done[n - 1] || D.done[n], last = n === LEVELS.length;
+    if (open && !D.done[n] && !nowLv) nowLv = n;
+    const el = document.createElement("button"), [x, y] = pos[i];
+    el.style.left = x + "px"; el.style.top = y + "px";
+    el.className = "lv" + (D.done[n] ? " done" : open ? (last ? " crown" : "") : " lock");
+    el.innerHTML = open ? `${last ? "👑" : n}<small>${D.done[n] ? starStr(D.stars[n] || 1) : ""}</small>` : "🔒";
+    if (open) el.onclick = () => { sfx("map"); start(n); };
+    m.appendChild(el);
+    if (NEWP[i].length && n > 1) {
+      const t = document.createElement("div"); t.className = "tag";
+      t.style.left = x + "px"; t.style.top = y + "px";
+      t.textContent = NEWP[i].map(p => ICON[p] + " " + NAME[p]).join(" ") + " 등장!";
+      m.appendChild(t);
+    }
+  });
+  if (nowLv) {
+    const me = document.createElement("div"); me.className = "me"; me.textContent = "🐣";
+    const [x, y] = pos[nowLv - 1]; me.style.left = x + "px"; me.style.top = y + "px"; m.appendChild(me);
+    [...m.querySelectorAll(".lv")][nowLv - 1].classList.add("now");
+  }
+  const cnt = Object.keys(D.done).length, st = Object.keys(D.done).reduce((s, k) => s + (D.stars[k] || 1), 0);
+  document.getElementById("prog").innerHTML =
+    `<span>🏁 ${cnt} / ${LEVELS.length} 단계</span><span>⭐ ${st} / ${LEVELS.length * 3}</span>` +
+    (cnt === LEVELS.length ? `<span>👑 모든 단계 성공!</span>` : "");
+  return nowLv;
 }
-function goHome(){ document.getElementById("game").style.display = "none"; document.getElementById("home").style.display = "flex"; drawMap(); }
+function goHome(){
+  document.getElementById("game").style.display = "none"; document.getElementById("home").style.display = "flex";
+  const now = drawMap();
+  if (now) setTimeout(() => [...document.querySelectorAll(".lv")][now - 1]?.scrollIntoView({block:"center", behavior:"smooth"}), 50);
+}
 
+/* ---------- 게임 ---------- */
 function start(n){
-  L = n; document.getElementById("home").style.display = "none"; document.getElementById("game").style.display = "flex";
+  L = n; miss = 0; document.getElementById("home").style.display = "none"; document.getElementById("game").style.display = "flex";
   document.getElementById("title").textContent = n === LEVELS.length ? "👑 왕관 문제" : `${n}단계`;
   restart(true);
-  // 처음 보는 기물이면 소개
   const fresh = [...new Set(Object.values(LEVELS[n-1].b))].filter(p => !D.seen.includes(p));
   if (fresh.length) {
     D.seen.push(...fresh); save();
@@ -123,10 +232,10 @@ function start(n){
   }
 }
 function restart(fresh){
-  if (!fresh && hist && hist.length && !over) { D.tries[L] = (D.tries[L]||0) + 1; save(); }
+  if (!fresh && hist && hist.length && !over) { D.tries[L] = (D.tries[L]||0) + 1; save(); miss++; sfx("undo"); }
   b = {...LEVELS[L-1].b}; hist = []; sel = null; over = false; render();
 }
-function render(){
+function render(landed){
   const el = document.getElementById("board"); el.innerHTML = "";
   const tg = sel ? targets(b, sel) : [];
   for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
@@ -134,6 +243,7 @@ function render(){
     d.className = "sq " + ((r+c)%2 ? "dark" : "light");
     if (k === sel) d.classList.add("sel");
     if (tg.includes(k)) d.classList.add("tgt");
+    if (k === landed) d.classList.add("land");
     d.textContent = b[k] ? ICON[b[k]] : "";
     d.onclick = () => click(k);
     el.appendChild(d);
@@ -142,26 +252,31 @@ function render(){
   if (n === 1) msg.textContent = "🎉 성공!";
   else if (!anyMove(b)) msg.textContent = "앗, 막혔어요! 되돌려 볼까요? 🤔";
   else msg.textContent = sel ? "빨간 동그라미를 잡아요!" : `기물을 눌러 보세요 (남은 ${n}개)`;
+  document.getElementById("liveStars").textContent = over ? "" : starStr(starsFor(miss));
 }
 function click(k){
   if (over) return;
   if (sel && targets(b, sel).includes(k)) {
     hist.push({...b}); b[k] = b[sel]; delete b[sel]; sel = null;
+    const start0 = Object.keys(LEVELS[L-1].b).length;
+    sfx("cap", start0 - Object.keys(b).length);
     if (Object.keys(b).length === 1) win();
-    else if (!anyMove(b)) { D.tries[L] = (D.tries[L]||0) + 1; save(); }
-  } else if (b[k] && targets(b, k).length) sel = (sel === k ? null : k);
-  else if (b[k]) { sel = null; render(); document.getElementById("msg").textContent = `${NAME[b[k]]}는 지금 잡을 게 없어요`; return; }
+    else if (!anyMove(b)) { D.tries[L] = (D.tries[L]||0) + 1; save(); setTimeout(() => sfx("stuck"), 250); }
+    render(k); return;
+  } else if (b[k] && targets(b, k).length) { sel = (sel === k ? null : k); if (sel) sfx("pick"); }
+  else if (b[k]) { sel = null; render(); sfx("no"); document.getElementById("msg").textContent = `${NAME[b[k]]}는 지금 잡을 게 없어요`; return; }
   else sel = null;
   render();
 }
 function undo(){
   if (over || !hist.length) return;
-  b = hist.pop(); sel = null; render();
+  b = hist.pop(); sel = null; miss++; sfx("undo"); render();
 }
 function win(){
   over = true;
-  const first = !D.done[L], tries = (D.tries[L]||0) + 1;
-  D.done[L] = true; save();
+  const first = !D.done[L], tries = (D.tries[L]||0) + 1, st = starsFor(miss), prev = D.stars[L] || 0;
+  D.done[L] = true; if (st > prev) D.stars[L] = st; save();
+  setTimeout(() => sfx("win"), 150);
   for (let i=0;i<24;i++) {
     const s = document.createElement("div"); s.className = "confetti";
     s.textContent = ["⭐","🎉","✨","🎈"][i%4]; s.style.left = Math.random()*100 + "vw";
@@ -169,16 +284,22 @@ function win(){
     setTimeout(() => s.remove(), 3200);
   }
   const last = L === LEVELS.length;
-  setTimeout(() => popup(
-    `<div class="big">${last ? "👑" : "🎉"}</div><b>${last ? "왕관 문제 성공!! 최고예요!" : L + "단계 성공!"}</b><br>` +
-    (first ? `${tries}번째 도전에 해냈어요!` : "또 성공했어요!") + "<br><br>" +
-    (last ? `<button class="btn" onclick="closePop();goHome()">🏠 처음으로</button>`
-          : `<button class="btn gray" onclick="closePop();goHome()">🏠</button><button class="btn" onclick="closePop();start(${L+1})">다음 단계 ▶</button>`)
-  ), 700);
+  const why = st === 3 ? "되돌리기 없이 한 번에 했어요!" : st === 2 ? "조금 되돌렸지만 잘했어요!<br><small>되돌리기 없이 하면 별 3개!</small>" : "끝까지 해냈어요!<br><small>되돌리기를 줄이면 별이 늘어요</small>";
+  setTimeout(() => {
+    popup(
+      `<div class="big">${last ? "👑" : "🎉"}</div><b>${last ? "왕관 문제 성공!! 최고예요!" : L + "단계 성공!"}</b>` +
+      `<div class="popStars">${[0,1,2].map(i => `<span style="animation-delay:${.2 + i * .3}s;${i < st ? "" : "filter:grayscale(1);opacity:.25"}">⭐</span>`).join("")}</div>` +
+      why + (st > prev && prev ? "<br>🏆 별 기록이 늘었어요!" : "") +
+      (first ? `<br><small>${tries}번째 도전에 해냈어요</small>` : "") + "<br><br>" +
+      (last ? `<button class="btn" onclick="closePop();goHome()">🗺️ 지도로</button>`
+            : `<button class="btn gray" onclick="closePop();goHome()">🗺️</button><button class="btn" onclick="closePop();start(${L+1})">다음 단계 ▶</button>`));
+    for (let i = 0; i < st; i++) setTimeout(() => sfx("star", i), 350 + i * 300);
+  }, 700);
 }
 function popup(h){ document.getElementById("popbox").innerHTML = h; document.getElementById("pop").style.display = "flex"; }
 function closePop(){ document.getElementById("pop").style.display = "none"; }
-drawMap();
+showSnd(); goHome();
+addEventListener("resize", () => { if (document.getElementById("home").style.display !== "none") drawMap(); });
 </script>
 </body>
 </html>
