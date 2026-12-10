@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>마크 박사 시험</title>
+<style>
+:root{--stone:#6f6f6f;--dark:#3d3d3d;--panel:#c6c6c6;--hi:#ffffff;--lo:#555;--grass:#5cb83f;--dirt:#8b5e34}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;min-height:100%}
+html{background:#7a5534}
+body{font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#222;touch-action:manipulation;
+  background:#7a5534 repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 8px,transparent 8px 16px),#7a5534;
+  background-image:linear-gradient(#5cb83f 0 70px,#4c9c33 70px 82px,transparent 82px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 16px,transparent 16px 32px),repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 16px,transparent 16px 32px)}
+button{font:inherit;color:inherit;cursor:pointer}
+img.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.screen{display:none;flex-direction:column;align-items:center;min-height:100vh;padding:12px 10px 30px}
+.screen.on{display:flex}
+h1{margin:6px 0 2px;font-size:34px;color:#fff;text-shadow:3px 3px 0 #2d5c1f;letter-spacing:-1px}
+.sub{color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.4);margin:0 0 18px;text-align:center;font-weight:700}
+.panel{background:var(--panel);border:4px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:0 0 0 3px #222;border-radius:4px}
+.mcbtn{background:#8a8a8a;border:3px solid;border-color:#c8c8c8 #3f3f3f #3f3f3f #c8c8c8;box-shadow:0 0 0 3px #111;color:#fff;font-weight:900;text-shadow:2px 2px 0 #3a3a3a;padding:12px 18px;font-size:19px;border-radius:2px}
+.mcbtn:active{background:#6d6d6d;border-color:#3f3f3f #c8c8c8 #c8c8c8 #3f3f3f}
+.mcbtn.green{background:#4fa33a;border-color:#8fe070 #2b5e1f #2b5e1f #8fe070}
+.mcbtn:disabled{opacity:.45}
+.levels{display:grid;gap:14px;width:min(94vw,460px)}
+.lv{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px}
+.lv .em{font-size:40px}
+.lv b{display:block;font-size:22px}
+.lv small{font-weight:700;opacity:.9}
+.lv .best{margin-left:auto;font-size:15px;text-align:right}
+.note{color:#fff;font-size:13px;opacity:.85;margin-top:18px;text-align:center;text-shadow:1px 1px 0 #000;max-width:440px;line-height:1.5}
+/* 시험 */
+.top{width:min(96vw,640px);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dots{display:flex;gap:4px;flex:1;justify-content:center}
+.dot{width:20px;height:20px;background:#555;border:2px solid #222}
+.dot.ok{background:#4fe3d6}.dot.half{background:linear-gradient(90deg,#4fe3d6 50%,#555 50%)}.dot.no{background:#d83a2b}.dot.cur{outline:3px solid #fff}
+.qcard{width:min(96vw,640px);padding:16px 16px 18px}
+.qtop{display:flex;gap:10px;align-items:flex-start}
+.qtag{display:inline-block;background:#3d3d3d;color:#fff;font-size:13px;font-weight:800;padding:3px 8px;margin-bottom:6px}
+.qtext{font-size:23px;font-weight:900;line-height:1.4;flex:1}
+.say{border:0;background:#fff;border-radius:50%;width:44px;height:44px;font-size:22px;box-shadow:0 3px 0 #777;flex:none}
+.pics{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 2px;align-items:center;font-size:30px;font-weight:900}
+.pics .row{display:flex;gap:6px;width:100%;justify-content:center}
+.ans{margin-top:14px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{display:flex;align-items:center;gap:8px;justify-content:center;text-align:center;min-height:64px;font-size:19px}
+.choice .k{font-size:12px;opacity:.75;margin-right:2px}
+.choice.right{background:#4fa33a}.choice.wrong{background:#b23a2b}
+/* 조합대 */
+.craft{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(3,64px);gap:4px}
+.slot{width:64px;height:64px;background:#8b8b8b;border:3px solid;border-color:#373737 #fff #fff #373737;display:flex;align-items:center;justify-content:center;position:relative}
+.slot img{width:46px;height:46px}
+.slot .ghost{opacity:.28;position:absolute}
+.slot.hov{background:#a9a9a9}
+.arrow{font-size:40px;color:#555;font-weight:900}
+.result{width:84px;height:84px}
+.result img{width:60px;height:60px}
+.cnt{position:absolute;right:3px;bottom:0;color:#fff;font-weight:900;font-size:18px;text-shadow:2px 2px 0 #3f3f3f}
+.inv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.item{width:64px;height:76px;background:#8b8b8b;border:3px solid;border-color:#373737 #fff #fff #373737;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;touch-action:none}
+.item img{width:40px;height:40px;pointer-events:none}
+.item.sel{background:#e9d36b;border-color:#8a6d00 #fff3a8 #fff3a8 #8a6d00}
+.crow{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.dragghost{position:fixed;pointer-events:none;z-index:50;width:52px;height:52px;transform:translate(-50%,-50%)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+/* 키보드 */
+.kb{display:flex;flex-direction:column;gap:5px;align-items:center}
+.kr{display:flex;gap:5px}
+.key{min-width:40px;height:44px;padding:0 6px;background:#e8e8e8;border:2px solid #222;border-bottom-width:5px;border-radius:6px;font-weight:900;font-size:16px}
+.key.wide{min-width:84px}.key.space{min-width:240px}
+.key.right{background:#7fe36a}.key.wrong{background:#ff8a7a}.key.show{background:#7fe36a;outline:3px solid #fff}
+/* 숫자 */
+.numwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.numshow{min-width:160px;height:62px;background:#222;color:#4fe3d6;font-size:40px;font-weight:900;display:flex;align-items:center;justify-content:center;border:3px solid #555;font-variant-numeric:tabular-nums}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px}
+.pad .mcbtn{padding:12px 0;font-size:24px}
+/* 해설 */
+.fb{width:min(96vw,640px);margin-top:12px;padding:14px 16px;display:none}
+.fb.on{display:block}
+.fb h3{margin:0 0 6px;font-size:22px}
+.fb p{margin:0 0 10px;font-size:17px;line-height:1.5;font-weight:600}
+/* 결과 */
+.res{width:min(94vw,480px);padding:20px;text-align:center}
+.res .big{font-size:60px;font-weight:900}
+.res .rank{display:flex;align-items:center;justify-content:center;gap:10px;font-size:24px;font-weight:900;margin:8px 0}
+.res .rank img{width:48px;height:48px}
+.review{text-align:left;font-size:15px;margin:12px 0;max-height:40vh;overflow:auto;background:#b5b5b5;padding:8px 10px}
+.review div{padding:4px 0;border-bottom:1px solid #999}
+.conf{position:fixed;top:-50px;font-size:28px;pointer-events:none;z-index:60;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+
+<section id="menu" class="screen on">
+  <h1>⛏️ 마크 박사 시험</h1>
+  <p class="sub">마크 지식 + 마크로 푸는 수학, 10문제!</p>
+  <div class="levels" id="levels"></div>
+  <p class="note">조합은 재료를 끌어다 놓고, 키 문제는 진짜 키보드를 눌러요(화면 키보드도 돼요).<br>키 문제는 자바 에디션 기본 키 기준이에요.<br>이 게임은 팬이 만든 놀이예요. 마인크래프트 공식 게임이 아니에요.</p>
+</section>
+
+<section id="quiz" class="screen">
+  <div class="top">
+    <button class="mcbtn" id="quitBtn" style="padding:8px 12px;font-size:15px">✕</button>
+    <div class="dots" id="dots"></div>
+    <button class="mcbtn" id="sndBtn" style="padding:8px 12px;font-size:15px">🔊</button>
+  </div>
+  <div class="qcard panel" id="qcard">
+    <div class="qtag" id="qtag"></div>
+    <div class="qtop"><div class="qtext" id="qtext"></div><button class="say" id="sayBtn">🗣️</button></div>
+    <div class="pics" id="pics"></div>
+    <div class="ans" id="ans"></div>
+  </div>
+  <div class="fb panel" id="fb"><h3 id="fbTitle"></h3><p id="fbText"></p><button class="mcbtn green" id="nextBtn">다음 ▶</button></div>
+</section>
+
+<section id="result" class="screen">
+  <h1>📜 시험 결과</h1>
+  <div class="res panel">
+    <div class="big" id="rScore"></div>
+    <div class="rank" id="rRank"></div>
+    <div id="rMsg" style="font-weight:700"></div>
+    <div class="review" id="rReview"></div>
+    <div class="crow"><button class="mcbtn" id="rMenu">처음으로</button><button class="mcbtn green" id="rAgain">한 번 더!</button></div>
+  </div>
+</section>
+
+<script>
+/* ================= 픽셀 아이콘 (직접 그린 8×8) ================= */
+const PAL = {b:'#6b4a2b',B:'#8b5e34',y:'#c69c5d',Y:'#dcb36d',g:'#8a8a8a',G:'#5e5e5e',l:'#b9b9b9',w:'#f4f4f4',k:'#262626',c:'#58e6da',C:'#1f9e93',
+  o:'#f5c518',O:'#b8890a',F:'#fff27a',r:'#d83a2b',R:'#8f1f16',s:'#a0703f',S:'#6b4a2b',f:'#ffa51f',e:'#5cb83f',E:'#3a7d27',n:'#e8d79c',N:'#cdb874',h:'#e6c15a',H:'#b88a2a',p:'#e9a3c9'};
+const SPR = {
+  L:["BbBBbBBb","BbBBbBBb","BBbBBbBB","BBbBBbBB","BbBBbBBb","BbBBbBBb","BBbBBbBB","BBbBBbBB"],
+  P:["YYYYYYYY","yYYYyYYY","bbbbbbbb","YYYyYYYY","YYYYYYyY","bbbbbbbb","YyYYYYYY","YYYYYyYY"],
+  S:["........","......sS",".....sS..","....sS...","...sS....","..sS.....",".sS......","........"].map(r => r.slice(0, 8)),
+  C:["gglGggGl","lgGgglgg","GglggGgG","gGgglggl","glgGgGlg","ggGlgglG","lGgggGgg","ggglGglg"],
+  K:["........","..kGk...",".kGkkk..",".kkkGkk.","..kkkkk.","..kGkk..","...kk...","........"],
+  I:["........","........","...wwww.","..wlllgg",".wlllgg.","gggggg..","........","........"],
+  A:["........","........","...FFFF.","..FoooOO",".FoooOO.","OOOOOO..","........","........"],
+  D:["........","..cccc..",".cwcccC.","cwccccCC",".cccCCC.","..cCCC..","...CC...","........"],
+  W:["wwlwwwww","wwwwwlww","wlwwwwww","wwwwlwww","wwwwwwlw","lwwwwwww","wwwlwwww","wwwwwwlw"],
+  H:["........","....h.h.","...hHhH.","..hHhH..",".hHhH...","..eE....",".eE.....","eE......"],
+  G:["........","........","...g....","..gGg.l.",".gGgGg..","gGgGgGg.","........","........"],
+  N:["nnNnnnnn","nnnnnNnn","nNnnnnnn","nnnnNnnn","nnnnnnNn","Nnnnnnnn","nnnNnnnn","nnnnnnNn"],
+  T:["........",".ww.....","..w.....","...ww...",".....w..","......w.",".....w..","........"],
+  table:["bbbbbbbb","bYYbbYYb","bYYbbYYb","bbbbbbbb","ByyByyBB","ByGBylBy","ByGByyBy","BBBBBBBB"],
+  torch:["........","...FF...","...fF...","...ff...","...sS...","...sS...","...sS...","...sS..."],
+  furnace:["gggggggg","glllllgg","gggggggg","gGkkkkGg","gGkfFkGg","gGkkkkGg","gggggggg","GGGGGGGG"],
+  chest:["BBBBBBBB","ByyyyyyB","ByyyyyyB","BBBllBBB","ByyGlyyB","ByyyyyyB","ByyyyyyB","BBBBBBBB"],
+  bread:["........","........","..BBBBB.",".BYBYBYB","BYYYYYYB","BBBBBBB.","........","........"],
+  tnt:["rRrrRrrR","rRrrRrrR","rRrrRrrR","wwwwwwww","wkwkkwkw","rRrrRrrR","rRrrRrrR","rRrrRrrR"],
+  bucket:["........",".GGGGGG.",".gllllg.",".gllllg.","..glgg..","..gggg..","........","........"],
+  ladder:["s......s","ssssssss","s......s","s......s","ssssssss","s......s","s......s","ssssssss"],
+  bed:["........","........","wwrrrrrr","wwrrrrrr","BBBBBBBB","B......B","........","........"],
+  door:["..YYYY..","..YbbY..","..YbbY..","..YYYY..","..YYYY..","..YYGY..","..YYYY..","..YYYY.."],
+  rod:[".......s","......s.",".....s.w","....s..w","...s...w","..s....w",".s.....G","s......."],
+  pick:["........",".HHHHh..","....sHh.","...s..H.","..s...h.",".s......","s.......","........"],
+  sword:["......hH",".....hHh","....hHh.","...hHh..",".s.Hh...","..ss....",".s.s....","s......."],
+  axe:["........","..HHh...",".HhHs...",".HH.s...","....s...","...s....","..s.....",".s......"],
+  shovel:["......Hh",".....HHh","....sHh.","...s....","..s.....",".s......","s.......","........"],
+  pearl:["........","..eEEe..",".eCeeEe.",".EeeeeE.",".EeekeE.",".eEeeEe.","..eEEe..","........"],
+  emerald:["........","...ee...","..eEEe..",".eEwEEe.",".eEEEEe.","..eEEe..","...ee...","........"],
+  netherite:["........","........","...GGGG.","..GkkkGG",".GkkkGG.","GGGGGG..","........","........"]
+};
+const TOOLHEAD = {P:['Y','y'], C:['l','g'], I:['w','l'], D:['c','C']};
+const ICACHE = {};
+function icon(name){
+  if (ICACHE[name]) return ICACHE[name];
+  let rows, swap = null;
+  const m = name.match(/^(pick|sword|axe|shovel)_([PCID])$/);
+  if (m) { rows = SPR[m[1]]; swap = TOOLHEAD[m[2]]; } else rows = SPR[name];
+  const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, x) => {
+    if (ch === '.') return;
+    let col = PAL[ch];
+    if (swap && ch === 'H') col = PAL[swap[0]]; else if (swap && ch === 'h') col = PAL[swap[1]];
+    g.fillStyle = col; g.fillRect(x, y, 1, 1);
+  }));
+  return ICACHE[name] = c.toDataURL();
+}
+const img = (name, size = 40) => `<img class="px" src="${icon(name)}" width="${size}" height="${size}" alt="">`;
+
+/* ================= 조합법 (자바 기본, 오래 바뀌지 않은 것만) ================= */
+const NAMES = {L:'원목',P:'나무 판자',S:'막대기',C:'조약돌',K:'석탄',I:'철 주괴',A:'금 주괴',D:'다이아몬드',W:'양털',H:'밀',G:'화약',N:'모래',T:'실'};
+const RECIPES = [
+  {id:'table', name:'작업대', pat:['PP','PP'], out:1, lv:1, ex:'나무 판자 4개를 네모로 놓으면 작업대!'},
+  {id:'P', name:'나무 판자', pat:['L'], out:4, lv:1, ex:'원목 1개를 아무 칸에 놓으면 판자 4개가 나와요.'},
+  {id:'S', name:'막대기', pat:['P','P'], out:4, lv:1, ex:'판자 2개를 위아래로 놓으면 막대기 4개!'},
+  {id:'torch', name:'횃불', pat:['K','S'], out:4, lv:1, ex:'석탄을 위에, 막대기를 아래에 놓으면 횃불 4개!'},
+  {id:'pick_P', name:'나무 곡괭이', pat:['PPP',' S ',' S '], out:1, lv:2, ex:'윗줄에 재료 3개, 가운데 아래로 막대기 2개.'},
+  {id:'pick_C', name:'돌 곡괭이', pat:['CCC',' S ',' S '], out:1, lv:2, ex:'윗줄에 조약돌 3개, 가운데 아래로 막대기 2개.'},
+  {id:'pick_I', name:'철 곡괭이', pat:['III',' S ',' S '], out:1, lv:2, ex:'윗줄에 철 3개, 가운데 아래로 막대기 2개.'},
+  {id:'pick_D', name:'다이아몬드 곡괭이', pat:['DDD',' S ',' S '], out:1, lv:3, ex:'윗줄에 다이아 3개, 가운데 아래로 막대기 2개.'},
+  {id:'sword_P', name:'나무 검', pat:['P','P','S'], out:1, lv:2, ex:'재료 2개를 세로로, 맨 아래 막대기 1개.'},
+  {id:'sword_D', name:'다이아몬드 검', pat:['D','D','S'], out:1, lv:2, ex:'다이아 2개를 세로로, 맨 아래 막대기 1개.'},
+  {id:'shovel_I', name:'철 삽', pat:['I','S','S'], out:1, lv:2, ex:'철 1개 아래에 막대기 2개를 세로로.'},
+  {id:'axe_C', name:'돌 도끼', pat:['CC','CS',' S'], out:1, lv:3, mirror:true, ex:'조약돌 3개로 ㄱ자 머리, 막대기 2개로 손잡이.'},
+  {id:'furnace', name:'화로', pat:['CCC','C C','CCC'], out:1, lv:2, ex:'가운데만 비우고 조약돌 8개로 빙 둘러요.'},
+  {id:'chest', name:'상자', pat:['PPP','P P','PPP'], out:1, lv:2, ex:'가운데만 비우고 판자 8개로 빙 둘러요.'},
+  {id:'bread', name:'빵', pat:['HHH'], out:1, lv:2, ex:'밀 3개를 가로 한 줄로!'},
+  {id:'tnt', name:'TNT', pat:['GNG','NGN','GNG'], out:1, lv:3, ex:'화약 5개(네 모서리와 가운데), 모래 4개(그 사이).'},
+  {id:'bucket', name:'양동이', pat:['I I',' I '], out:1, lv:3, ex:'철 3개로 V자 모양!'},
+  {id:'ladder', name:'사다리', pat:['S S','SSS','S S'], out:3, lv:3, ex:'막대기 7개로 H자 모양, 사다리 3개!'},
+  {id:'bed', name:'침대', pat:['WWW','PPP'], out:1, lv:3, ex:'양털 3개 아래에 판자 3개.'},
+  {id:'door', name:'문', pat:['PP','PP','PP'], out:3, lv:3, ex:'판자 6개를 2줄×3칸으로, 문 3개!'},
+  {id:'rod', name:'낚싯대', pat:['  S',' ST','S T'], out:1, lv:3, mirror:true, ex:'막대기 3개를 대각선으로, 실 2개를 늘어뜨려요.'}
+];
+
+/* ================= 마크 지식 문제 ================= */
+const CHOICE = [
+  {lv:1, q:'털(양털)을 얻을 수 있는 동물은?', a:['🐑 양','🐄 소','🐷 돼지','🐔 닭'], ex:'양털은 양한테서 얻어요. 가위로 깎으면 양이 다치지 않아요.'},
+  {lv:1, q:'양동이로 우유를 받을 수 있는 동물은?', a:['🐄 소','🐑 양','🐔 닭','🐷 돼지'], ex:'소에게 빈 양동이를 쓰면 우유가 담겨요.'},
+  {lv:1, q:'달걀을 낳는 동물은?', a:['🐔 닭','🐄 소','🐷 돼지','🐺 늑대'], ex:'닭이 가끔 달걀을 톡 떨어뜨려요.'},
+  {lv:1, q:'햇빛을 받으면 불이 붙는 몹은?', a:['🧟 좀비','🐄 소','🐔 닭','🐑 양'], ex:'좀비와 스켈레톤은 햇빛을 받으면 불타요.'},
+  {lv:1, q:'쉬익~ 소리를 내고 펑 터지는 초록색 몹은?', a:['💥 크리퍼','🧟 좀비','🕷️ 거미','💀 스켈레톤'], ex:'크리퍼는 가까이 와서 쉬익 하고 터져요. 얼른 도망가요!'},
+  {lv:1, q:'밤을 건너뛰고 아침이 되게 하려면 어디서 자요?', a:['🛏️ 침대','📦 상자','🔥 화로','🪵 작업대'], ex:'밤에 침대에서 자면 아침이 돼요.'},
+  {lv:1, q:'나무를 캐면 무엇이 나와요?', a:['🪵 원목','🪨 조약돌','⏳ 모래','⚙️ 철'], ex:'나무를 캐면 원목이 나와요. 원목으로 판자를 만들어요.'},
+  {lv:1, q:'다이아몬드는 무슨 색일까요?', a:['🩵 하늘색','❤️ 빨간색','💛 노란색','🖤 검은색'], ex:'다이아몬드는 반짝이는 하늘색이에요.'},
+  {lv:1, q:'물건을 넣어 두는 블록은?', a:['📦 상자','🔥 화로','🛏️ 침대','🔦 횃불'], ex:'상자에 물건을 넣어 보관해요.'},
+  {lv:1, q:'고기를 굽거나 광석을 녹이는 블록은?', a:['🔥 화로','📦 상자','🛏️ 침대','🪜 사다리'], ex:'화로에 연료(석탄 등)를 넣고 굽거나 녹여요.'},
+  {lv:1, q:'어두운 동굴을 밝히는 것은?', a:['🔦 횃불','🪵 원목','🍞 빵','⏳ 모래'], ex:'횃불을 꽂으면 주변이 밝아져요. 밝으면 몹이 잘 안 생겨요.'},
+  {lv:2, q:'크리퍼가 무서워해서 도망가는 동물은?', a:['🐱 고양이','🐄 소','🐷 돼지','🐔 닭'], ex:'크리퍼는 고양이(와 오셀롯)를 무서워해요.'},
+  {lv:2, q:'엔더맨이 아주 싫어하는 것은?', a:['💧 물','🔥 불','⏳ 모래','🌙 밤'], ex:'엔더맨은 물에 닿으면 다쳐요. 비 오는 날도 싫어해요.'},
+  {lv:2, q:'엔더맨이 화를 내는 때는?', a:['👀 눈을 마주쳤을 때','🍞 빵을 먹을 때','🛏️ 잘 때','🪵 나무를 캘 때'], ex:'엔더맨 눈을 똑바로 쳐다보면 화가 나서 다가와요.'},
+  {lv:2, q:'철광석을 캐려면 적어도 어떤 곡괭이가 필요해요?', a:['돌 곡괭이','나무 곡괭이','금 곡괭이','맨손'], ex:'철광석은 돌 곡괭이부터 캘 수 있어요.'},
+  {lv:2, q:'다이아몬드 광석을 캐려면 적어도 어떤 곡괭이?', a:['철 곡괭이','돌 곡괭이','나무 곡괭이','금 곡괭이'], ex:'다이아몬드 광석은 철 곡괭이부터 캘 수 있어요.'},
+  {lv:2, q:'흑요석은 어떻게 생길까요?', a:['💧 물이 용암에 닿아서','⏳ 모래에 불을 붙여서','🪨 돌을 물에 넣어서','🧊 얼음을 녹여서'], ex:'흐르는 물이 고인 용암(원천)에 닿으면 흑요석이 돼요.'},
+  {lv:2, q:'네더 차원문의 테두리는 무엇으로 만들어요?', a:['흑요석','다이아몬드 블록','조약돌','금 블록'], ex:'흑요석으로 문틀을 만들고 불을 붙여요.'},
+  {lv:2, q:'네더에서 침대에 누우면 어떻게 될까요?', a:['💥 펑 터져요','😴 아침이 돼요','🧟 좀비가 나와요','아무 일 없어요'], ex:'네더와 엔드에서는 침대가 터져요. 조심!'},
+  {lv:2, q:'스켈레톤이 쓰는 무기는?', a:['🏹 활','🗡️ 검','🪓 도끼','💣 TNT'], ex:'스켈레톤은 멀리서 활을 쏴요.'},
+  {lv:2, q:'양털을 깎을 때 쓰는 도구는?', a:['✂️ 가위','⛏️ 곡괭이','🪓 도끼','🎣 낚싯대'], ex:'가위로 깎으면 양털이 1~3개 나와요.'},
+  {lv:2, q:'밝은 낮에 거미는 어떻게 행동해요?', a:['먼저 공격하지 않아요','무조건 공격해요','불에 타요','땅속에 숨어요'], ex:'거미는 밝은 곳에서는 먼저 때리지 않으면 공격하지 않아요.'},
+  {lv:3, q:'엔더 드래곤이 사는 곳은?', a:['🌌 엔드','🔥 네더','🌳 오버월드 숲','🌊 바다 신전'], ex:'엔더 드래곤은 엔드 차원에 살아요.'},
+  {lv:3, q:'엔더의 눈을 만드는 재료는?', a:['엔더 진주 + 블레이즈 가루','다이아몬드 + 막대기','금 + 사과','실 + 화약'], ex:'엔더 진주에 블레이즈 가루를 더하면 엔더의 눈!'},
+  {lv:3, q:'블레이즈 막대를 떨어뜨리는 몹은?', a:['블레이즈','가스트','엔더맨','크리퍼'], ex:'네더 요새에 사는 블레이즈가 블레이즈 막대를 떨어뜨려요.'},
+  {lv:3, q:'가스트(하얀 큰 유령 같은 몹)가 사는 곳은?', a:['🔥 네더','🌌 엔드','🌊 바다','🏜️ 사막'], ex:'가스트는 네더에서 불덩이를 쏴요.'},
+  {lv:3, q:'주민과 거래할 때 돈처럼 쓰는 것은?', a:['에메랄드','다이아몬드','금 주괴','석탄'], ex:'마을 주민과는 에메랄드로 거래해요.'},
+  {lv:3, q:'피글린이 좋아해서 주면 물건을 주는 것은?', a:['🟨 금','⚙️ 철','💎 다이아몬드','🟩 에메랄드'], ex:'피글린에게 금 주괴를 주면 물건을 하나 던져 줘요.'},
+  {lv:3, q:'흑요석을 캘 수 있는 곡괭이는?', a:['다이아몬드 곡괭이','철 곡괭이','돌 곡괭이','금 곡괭이'], ex:'흑요석은 다이아몬드(또는 네더라이트) 곡괭이로만 캘 수 있어요.'},
+  {lv:3, q:'우유를 마시면 어떻게 될까요?', a:['걸린 효과가 다 사라져요','배고픔이 다 차요','하늘을 날아요','투명해져요'], ex:'우유를 마시면 독, 이속 같은 효과가 전부 사라져요.'},
+  {lv:3, q:'엔드 차원문(요새)을 찾으려면 무엇을 던져요?', a:['엔더의 눈','눈덩이','달걀','엔더 진주만'], ex:'엔더의 눈을 던지면 요새가 있는 쪽으로 날아가요.'},
+  {lv:3, q:'위더를 소환할 때 쓰는 해골은?', a:['위더 스켈레톤 해골','좀비 머리','크리퍼 머리','그냥 스켈레톤 해골'], ex:'영혼 모래 4개를 T자로 놓고, 위더 스켈레톤 해골 3개를 올려요.'}
+];
+const NUMQ = [
+  {lv:1, q:'작업대를 만들려면 나무 판자가 몇 개 필요해요?', n:4, pic:'P', ex:'판자 4개를 네모로 놓아요.'},
+  {lv:1, q:'원목 1개로 나무 판자를 몇 개 만들 수 있어요?', n:4, pic:'L', ex:'원목 1개 → 판자 4개!'},
+  {lv:2, q:'블록은 한 칸(한 묶음)에 몇 개까지 쌓여요?', n:64, ex:'대부분의 블록은 64개까지 한 칸에 쌓여요.'},
+  {lv:2, q:'판자 2개로 막대기를 몇 개 만들어요?', n:4, pic:'S', ex:'판자 2개 → 막대기 4개.'},
+  {lv:2, q:'체력(하트)은 꽉 차면 몇 칸이에요?', n:10, ex:'하트는 10칸이에요. (반 칸씩 줄어서 20번 맞을 수 있어요)'},
+  {lv:2, q:'화로를 만들려면 조약돌이 몇 개 필요해요?', n:8, pic:'C', ex:'가운데를 비우고 8개로 빙 둘러요.'},
+  {lv:2, q:'철 곡괭이를 만들려면 철 주괴가 몇 개 필요해요?', n:3, pic:'I', ex:'윗줄에 철 3개!'},
+  {lv:3, q:'마크의 하루(낮+밤)는 실제 시간으로 약 몇 분이에요?', n:20, ex:'마크 하루는 실제 20분이에요.'},
+  {lv:3, q:'눈덩이나 달걀은 한 칸에 몇 개까지 쌓여요?', n:16, ex:'눈덩이, 달걀, 엔더 진주는 16개까지만 쌓여요.'},
+  {lv:3, q:'위더를 소환하려면 위더 스켈레톤 해골이 몇 개 필요해요?', n:3, ex:'해골 3개를 영혼 모래 위에 올려요.'},
+  {lv:3, q:'철 골렘을 만들려면 철 블록이 몇 개 필요해요?', n:4, ex:'철 블록 4개를 T자로 놓고, 조각된 호박을 머리에 올려요.'},
+  {lv:3, q:'네더라이트 주괴 1개에는 네더라이트 파편이 몇 개 들어가요?', n:4, pic:'netherite', ex:'네더라이트 파편 4개 + 금 주괴 4개 = 네더라이트 주괴 1개.'},
+  {lv:3, q:'사다리를 만들려면 막대기가 몇 개 필요해요?', n:7, pic:'S', ex:'막대기 7개로 H자 → 사다리 3개.'}
+];
+const KEYQ = [
+  {lv:1, q:'앞으로 걸어가는 키를 눌러 보세요!', k:'W', ex:'W는 앞으로! W A S D로 걸어 다녀요.'},
+  {lv:1, q:'뒤로 걸어가는 키를 눌러 보세요!', k:'S', ex:'S는 뒤로 가요.'},
+  {lv:1, q:'왼쪽으로 가는 키를 눌러 보세요!', k:'A', ex:'A는 왼쪽!'},
+  {lv:1, q:'오른쪽으로 가는 키를 눌러 보세요!', k:'D', ex:'D는 오른쪽!'},
+  {lv:1, q:'점프하는 키를 눌러 보세요!', k:'Space', ex:'스페이스 바(제일 긴 키)로 점프!'},
+  {lv:2, q:'인벤토리(가방)를 여는 키는?', k:'E', ex:'E를 누르면 인벤토리가 열려요.'},
+  {lv:2, q:'살금살금 웅크리는 키는?', k:'Shift', ex:'Shift를 누르고 있으면 웅크려서 블록 끝에서 안 떨어져요.'},
+  {lv:2, q:'손에 든 아이템을 버리는 키는?', k:'Q', ex:'Q를 누르면 들고 있는 아이템을 하나 던져요.'},
+  {lv:2, q:'채팅 창을 여는 키는?', k:'T', ex:'T를 누르면 채팅을 쓸 수 있어요.'},
+  {lv:2, q:'단축바 세 번째 칸을 고르는 키는?', k:'3', ex:'숫자 1~9가 단축바 1~9번째 칸이에요.'},
+  {lv:3, q:'빨리 달리는 키는? (자바 기본)', k:'Ctrl', ex:'Ctrl을 누르고 앞으로 가면 달려요. (W를 두 번 빠르게 눌러도 돼요)'},
+  {lv:3, q:'손에 든 것과 왼손(보조 손)을 바꾸는 키는?', k:'F', ex:'F를 누르면 주 손과 보조 손 아이템이 바뀌어요.'},
+  {lv:3, q:'단축바 아홉 번째(마지막) 칸을 고르는 키는?', k:'9', ex:'9번 칸은 숫자 9!'}
+];
+
+/* ================= 마크로 푸는 수학 (문제를 그때그때 만들어요) ================= */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function picRow(name, n, size = 34){ return `<div class="row">${Array.from({length:n}, () => img(name, size)).join('')}</div>`; }
+const MATH = {
+  1: [
+    () => { const it = pick(['D','A','K','torch','bread']), n = R(3, 9), nm = {D:'다이아몬드',A:'금 주괴',K:'석탄',torch:'횃불',bread:'빵'}[it];
+      return {q:`${nm}이(가) 모두 몇 개일까요?`, pics:picRow(it, n), n, ex:`하나, 둘, 셋… 모두 ${n}개!`}; },
+    () => { const a = R(1, 5), b = R(1, 5), it = pick(['D','I','bread']), nm = {D:'다이아몬드',I:'철 주괴',bread:'빵'}[it];
+      return {q:`${nm} ${a}개와 ${b}개를 합치면 몇 개?`, pics:`<div class="row">${Array.from({length:a}, () => img(it, 34)).join('')}<span>+</span>${Array.from({length:b}, () => img(it, 34)).join('')}</div>`, n:a + b, ex:`${a} + ${b} = ${a + b}`}; },
+    () => { const a = R(4, 9), b = R(1, a - 1);
+      return {q:`빵 ${a}개가 있었는데 ${b}개를 먹었어요. 남은 빵은?`, pics:picRow('bread', a), n:a - b, ex:`${a} - ${b} = ${a - b}`}; }
+  ],
+  2: [
+    () => { const a = R(2, 5), b = R(2, 5);
+      return {q:`다이아몬드가 ${a}개씩 ${b}줄 있어요. 모두 몇 개?`, pics:Array.from({length:b}, () => picRow('D', a, 30)).join(''), n:a * b, ex:`${a} × ${b} = ${a * b}`}; },
+    () => { const n = R(10, 30);
+      return {q:`조약돌 ${n}개로 화로를 1개 만들었어요. 화로에는 조약돌 8개가 들어가요. 남은 조약돌은?`, pics:img('furnace', 44), n:n - 8, ex:`${n} - 8 = ${n - 8}`}; },
+    () => { const k = R(2, 6);
+      return {q:`철 곡괭이 1개에 철 주괴 3개가 들어가요. 곡괭이 ${k}개를 만들려면 철 주괴는 몇 개?`, pics:img('pick_I', 44), n:3 * k, ex:`3 × ${k} = ${3 * k}`}; },
+    () => { const a = R(11, 40), b = R(5, 30);
+      return {q:`석탄을 ${a}개 캤고, 또 ${b}개를 더 캤어요. 모두 몇 개?`, pics:img('K', 44), n:a + b, ex:`${a} + ${b} = ${a + b}`}; }
+  ],
+  3: [
+    () => { const k = R(2, 4);
+      return {q:`블록 64개가 한 묶음이에요. ${k}묶음이면 모두 몇 개?`, pics:Array.from({length:k}, () => img('C', 40)).join('<span>+</span>'), n:64 * k, ex:`64 × ${k} = ${64 * k}`}; },
+    () => { const k = R(3, 9);
+      return {q:`작업대 1개에 판자 4개가 들어가요. 판자 ${4 * k}개로 작업대를 몇 개 만들 수 있어요?`, pics:img('table', 44), n:k, ex:`${4 * k} ÷ 4 = ${k}`}; },
+    () => { const k = R(3, 12);
+      return {q:`원목 1개로 판자 4개를 만들어요. 원목 ${k}개면 판자는 몇 개?`, pics:img('L', 44), n:4 * k, ex:`4 × ${k} = ${4 * k}`}; },
+    () => { const k = R(2, 6);
+      return {q:`마크 하루는 실제 20분이에요. ${k}일이 지나려면 몇 분?`, pics:'☀️🌙', n:20 * k, ex:`20 × ${k} = ${20 * k}`}; },
+    () => { const k = R(2, 5);
+      return {q:`나무 곡괭이 1개에 판자 3개와 막대기 2개가 들어가요. 곡괭이 ${k}개를 만들려면 판자와 막대기를 합쳐 몇 개?`, pics:img('pick_P', 44), n:5 * k, ex:`(3 + 2) × ${k} = ${5 * k}`}; },
+    () => { const a = R(20, 63);
+      return {q:`한 칸에 64개까지 들어가요. 조약돌이 ${a}개 있으면 한 칸을 꽉 채우려면 몇 개가 더 필요해요?`, pics:img('C', 44), n:64 - a, ex:`64 - ${a} = ${64 - a}`}; }
+  ]
+};
+
+/* ================= 상태·저장 ================= */
+const LEVELS = [
+  {lv:1, name:'쉬움', em:'🌱', desc:'그림 보고 고르기, 따라 놓는 조합, 걷기 키', ghost:true, speak:true},
+  {lv:2, name:'보통', em:'⛏️', desc:'광물·몹 상식, 곱셈, 곡괭이·화로 조합', ghost:false, speak:false},
+  {lv:3, name:'어려움', em:'💎', desc:'네더·엔드, 64개 묶음 계산, TNT·낚싯대 조합', ghost:false, speak:false}
+];
+const BEST_KEY = 'block-quiz-best';
+let best = {}; try { best = JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch(e) {}
+let mute = localStorage.getItem('block-quiz-mute') === '1';
+let Q = [], qi = 0, L = null, results = [], cur = null;
+const $ = id => document.getElementById(id);
+
+/* ================= 소리·읽어 주기 ================= */
+let AC;
+function tone(type, f, dur, vol, when = 0, f2){
+  if (mute) return;
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .05);
+  } catch(e) {}
+}
+const sfx = {
+  tap: () => tone('square', 520, .05, .06),
+  place: () => { tone('square', 180, .06, .12); tone('triangle', 120, .08, .12, .02); },
+  ok: () => [784, 988, 1319].forEach((f, i) => tone('triangle', f, .15, .22, i * .08)),
+  no: () => { tone('square', 200, .18, .1); tone('square', 150, .25, .1, .15); },
+  craft: () => [523, 784, 1047].forEach((f, i) => tone('square', f, .1, .09, i * .06)),
+  levelup: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone('triangle', f, .2, .25, i * .1))
+};
+function speak(text){
+  if (mute || !window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\s.,!?~+×÷=()\-]/gu, ' ').replace(/×/g, ' 곱하기 ').replace(/÷/g, ' 나누기 ').replace(/\+/g, ' 더하기 ').replace(/ - /g, ' 빼기 '));
+    u.lang = 'ko-KR'; u.rate = .95;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('ko')); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch(e) {}
+}
+
+/* ================= 메뉴 ================= */
+function renderMenu(){
+  $('levels').innerHTML = LEVELS.map(l => {
+    const b = best[l.lv];
+    return `<button class="mcbtn lv" data-lv="${l.lv}"><span class="em">${l.em}</span><span><b>${l.name}</b><small>${l.desc}</small></span><span class="best">${b !== undefined ? '최고<br>' + b + '점' : ''}</span></button>`;
+  }).join('');
+}
+$('levels').onclick = e => { const b = e.target.closest('[data-lv]'); if (b) { sfx.tap(); startTest(+b.dataset.lv); } };
+
+/* ================= 시험 만들기 ================= */
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fromBank(bank, lv, n){
+  const main = shuffle(bank.filter(x => x.lv === lv)), low = shuffle(bank.filter(x => x.lv < lv));
+  const out = [];
+  while (out.length < n && (main.length || low.length)) out.push((Math.random() < .75 && main.length) || !low.length ? main.pop() : low.pop());
+  return out;
+}
+function startTest(lv){
+  L = LEVELS.find(x => x.lv === lv);
+  const plan = lv === 1 ? {c:3, r:2, m:2, k:2, n:1} : {c:3, r:2, m:2, k:1, n:2};
+  Q = [
+    ...fromBank(CHOICE, lv, plan.c).map(x => ({type:'choice', ...x})),
+    ...fromBank(RECIPES, lv, plan.r).map(x => ({type:'craft', r:x})),
+    ...Array.from({length:plan.m}, (_, i) => ({type:'num', tag:'🧮 마크 수학', ...MATH[lv][(i + R(0, 9)) % MATH[lv].length]()})),
+    ...fromBank(KEYQ, lv, plan.k).map(x => ({type:'key', ...x})),
+    ...fromBank(NUMQ, lv, plan.n).map(x => ({type:'num', tag:'🔢 마크 숫자', ...x, pics:x.pic ? img(x.pic, 44) : ''}))
+  ];
+  shuffle(Q); qi = 0; results = [];
+  show('quiz'); showQ();
+}
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); }
+
+/* ================= 문제 보여 주기 ================= */
+function dots(){
+  $('dots').innerHTML = Q.map((_, i) => { const r = results[i]; return `<div class="dot ${r === undefined ? '' : r.pt === 1 ? 'ok' : r.pt ? 'half' : 'no'}${i === qi ? ' cur' : ''}"></div>`; }).join('');
+}
+function showQ(){
+  cur = Q[qi]; cur.tries = 0; cur.done = false;
+  $('fb').classList.remove('on'); dots();
+  $('pics').innerHTML = '';
+  const tag = {choice:'🧠 마크 상식', craft:'🛠️ 조합하기', key:'⌨️ 키 누르기', num:cur.tag}[cur.type];
+  $('qtag').textContent = `${qi + 1}번 · ${tag}`;
+  if (cur.type === 'choice') renderChoice();
+  if (cur.type === 'craft') renderCraft();
+  if (cur.type === 'key') renderKey();
+  if (cur.type === 'num') renderNum();
+  if (L.speak) setTimeout(() => speak($('qtext').textContent), 250);
+}
+$('sayBtn').onclick = () => speak($('qtext').textContent);
+
+function finishQ(pt, title, text){
+  cur.done = true; results[qi] = {pt, q:$('qtext').textContent, ans:text};
+  $('fbTitle').innerHTML = title; $('fbText').innerHTML = text; $('fb').classList.add('on'); dots();
+  (pt ? sfx.ok : sfx.no)();
+  if (L.speak) speak(title.replace(/<[^>]+>/g, '') + '. ' + text.replace(/<[^>]+>/g, ''));
+  setTimeout(() => $('fb').scrollIntoView({behavior:'smooth', block:'nearest'}), 50);
+}
+$('nextBtn').onclick = () => { sfx.tap(); speechSynthesis && speechSynthesis.cancel(); qi++; if (qi >= Q.length) showResult(); else showQ(); };
+
+/* ---- 4지선다 ---- */
+function renderChoice(){
+  $('qtext').textContent = cur.q;
+  const opts = shuffle(cur.a.map((t, i) => ({t, ok:i === 0})));
+  $('ans').innerHTML = `<div class="choices">${opts.map((o, i) => `<button class="mcbtn choice" data-i="${i}"><span class="k">${i + 1}</span>${o.t}</button>`).join('')}</div>`;
+  cur.opts = opts;
+  $('ans').querySelectorAll('.choice').forEach(b => b.onclick = () => answerChoice(+b.dataset.i));
+}
+function answerChoice(i){
+  if (cur.done) return;
+  const btns = $('ans').querySelectorAll('.choice');
+  btns.forEach((b, j) => { b.disabled = true; if (cur.opts[j].ok) b.classList.add('right'); });
+  const ok = cur.opts[i].ok;
+  if (!ok) btns[i].classList.add('wrong');
+  finishQ(ok ? 1 : 0, ok ? '✅ 정답!' : '❌ 아쉬워요', (ok ? '' : `정답은 <b>${cur.opts.find(o => o.ok).t}</b>. `) + cur.ex);
+}
+
+/* ---- 숫자 ---- */
+let numVal = '';
+function renderNum(){
+  $('qtext').textContent = cur.q; $('pics').innerHTML = cur.pics || '';
+  numVal = '';
+  $('ans').innerHTML = `<div class="numwrap"><div class="numshow" id="numShow">?</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n => `<button class="mcbtn" data-n="${n}">${n}</button>`).join('')}<button class="mcbtn" data-n="back">⌫</button><button class="mcbtn" data-n="0">0</button><button class="mcbtn green" data-n="ok">확인</button></div></div>`;
+  $('ans').querySelectorAll('[data-n]').forEach(b => b.onclick = () => numKey(b.dataset.n));
+}
+function numKey(k){
+  if (cur.done) return;
+  sfx.tap();
+  if (k === 'back') numVal = numVal.slice(0, -1);
+  else if (k === 'ok') { if (numVal !== '') checkNum(); return; }
+  else if (numVal.length < 4) numVal = (numVal + k).replace(/^0+(?=\d)/, '');
+  $('numShow').textContent = numVal || '?';
+}
+function checkNum(){
+  const v = +numVal;
+  if (v === cur.n) { finishQ(cur.tries ? .5 : 1, cur.tries ? '✅ 두 번 만에 정답!' : '✅ 정답!', `답은 <b>${cur.n}</b>. ${cur.ex}`); return; }
+  cur.tries++;
+  if (cur.tries < 2) { sfx.no(); $('numShow').classList.add('shake'); setTimeout(() => $('numShow').classList.remove('shake'), 400);
+    $('numShow').textContent = v > cur.n ? '더 작아요 ⬇' : '더 커요 ⬆'; numVal = ''; if (L.speak) speak(v > cur.n ? '더 작아요' : '더 커요'); return; }
+  finishQ(0, '❌ 아쉬워요', `답은 <b>${cur.n}</b>이에요. ${cur.ex}`);
+}
+
+/* ---- 키 누르기 ---- */
+const KB = [['1','2','3','4','5','6','7','8','9','0'], ['Q','W','E','R','T','Y','U','I','O','P'], ['A','S','D','F','G','H','J','K','L'], ['Shift','Z','X','C','V','B','N','M'], ['Ctrl','Space']];
+function renderKey(){
+  $('qtext').textContent = cur.q;
+  $('ans').innerHTML = `<div class="kb">${KB.map(r => `<div class="kr">${r.map(k => `<button class="key${k.length > 1 ? (k === 'Space' ? ' space' : ' wide') : ''}" data-k="${k}">${k === 'Space' ? '스페이스' : k}</button>`).join('')}</div>`).join('')}</div><p style="text-align:center;font-weight:700;margin:10px 0 0;font-size:14px">⌨️ 진짜 키보드를 눌러도 되고, 화면 키를 눌러도 돼요</p>`;
+  $('ans').querySelectorAll('[data-k]').forEach(b => b.onclick = () => answerKey(b.dataset.k));
+}
+function answerKey(k){
+  if (cur.done) return;
+  const btn = $('ans').querySelector(`[data-k="${k}"]`);
+  if (k === cur.k) { if (btn) btn.classList.add('right'); finishQ(cur.tries ? .5 : 1, cur.tries ? '✅ 두 번 만에 정답!' : '✅ 정답!', cur.ex); return; }
+  cur.tries++;
+  if (btn) { btn.classList.add('wrong'); setTimeout(() => btn.classList.remove('wrong'), 600); }
+  if (cur.tries < 2) { sfx.no(); return; }
+  const r = $('ans').querySelector(`[data-k="${cur.k}"]`); if (r) r.classList.add('show');
+  finishQ(0, '❌ 아쉬워요', `정답은 <b>${cur.k === 'Space' ? '스페이스 바' : cur.k}</b> 키. ${cur.ex}`);
+}
+
+/* ---- 조합하기 ---- */
+let grid = Array(9).fill(null), selItem = null, drag = null;
+function renderCraft(){
+  const r = cur.r;
+  $('qtext').textContent = `${r.name}을(를) 만들어 보세요!` + (L.ghost ? ' (흐린 그림을 따라 놓아요)' : '');
+  grid = Array(9).fill(null); selItem = null;
+  const need = [...new Set(r.pat.join('').replace(/ /g, ''))];
+  const others = shuffle(Object.keys(NAMES).filter(k => !need.includes(k))).slice(0, L.lv === 1 ? 1 : 3);
+  cur.inv = shuffle([...need, ...others]);
+  cur.ghost = L.ghost;
+  $('ans').innerHTML = `
+    <div class="craft">
+      <div class="grid" id="cgrid">${grid.map((_, i) => `<div class="slot" data-s="${i}"></div>`).join('')}</div>
+      <div class="arrow">➜</div>
+      <div class="slot result" id="cres"><span style="font-size:30px;color:#555;font-weight:900">?</span></div>
+    </div>
+    <div class="inv" id="cinv">${cur.inv.map(k => `<div class="item" data-it="${k}">${img(k, 40)}<span>${NAMES[k]}</span></div>`).join('')}</div>
+    <div class="crow"><button class="mcbtn" id="clrBtn">비우기</button><button class="mcbtn green" id="mkBtn">만들기!</button></div>
+    <p style="text-align:center;font-weight:700;margin:8px 0 0;font-size:14px">재료를 끌어다 놓거나, 재료를 누르고 칸을 눌러요. 놓인 칸을 다시 누르면 빠져요.</p>`;
+  drawGrid();
+  $('cinv').querySelectorAll('.item').forEach(el => {
+    el.onpointerdown = e => startDrag(e, el.dataset.it, null);
+    el.onclick = () => { if (drag && drag.moved) return; selItem = selItem === el.dataset.it ? null : el.dataset.it; sfx.tap(); markSel(); };
+  });
+  $('cgrid').querySelectorAll('.slot').forEach(el => {
+    el.onpointerdown = e => { const i = +el.dataset.s; if (grid[i] && !selItem) startDrag(e, grid[i], i); };
+    el.onclick = () => {
+      if (drag && drag.moved) return;
+      const i = +el.dataset.s;
+      if (selItem && grid[i] !== selItem) { grid[i] = selItem; sfx.place(); } else if (grid[i]) { grid[i] = null; sfx.tap(); }
+      drawGrid();
+    };
+  });
+  $('clrBtn').onclick = () => { grid = Array(9).fill(null); sfx.tap(); drawGrid(); };
+  $('mkBtn').onclick = checkCraft;
+}
+function markSel(){ $('cinv').querySelectorAll('.item').forEach(el => el.classList.toggle('sel', el.dataset.it === selItem)); }
+function ghostCells(){
+  const p = cur.r.pat, h = p.length, w = Math.max(...p.map(r => r.length)), oc = w === 1 ? 1 : 0, out = Array(9).fill(null);
+  p.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== ' ') out[y * 3 + x + oc] = ch; }));
+  return out;
+}
+function drawGrid(){
+  const gh = cur.ghost ? ghostCells() : [];
+  $('cgrid').querySelectorAll('.slot').forEach((el, i) => {
+    el.innerHTML = (gh[i] && !grid[i] ? `<span class="ghost">${img(gh[i], 46)}</span>` : '') + (grid[i] ? img(grid[i], 46) : '');
+  });
+}
+function startDrag(e, it, fromSlot){
+  if (cur.done) return;
+  drag = {it, fromSlot, x:e.clientX, y:e.clientY, moved:false, el:null, id:e.pointerId};
+  const move = ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    if (!drag.moved && Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 8) {
+      drag.moved = true; drag.el = document.createElement('img'); drag.el.className = 'px dragghost'; drag.el.src = icon(it); document.body.appendChild(drag.el);
+      if (fromSlot !== null) { grid[fromSlot] = null; drawGrid(); }
+    }
+    if (drag.moved) {
+      drag.el.style.left = ev.clientX + 'px'; drag.el.style.top = ev.clientY + 'px';
+      const t = document.elementFromPoint(ev.clientX, ev.clientY), s = t && t.closest('#cgrid .slot');
+      $('cgrid').querySelectorAll('.slot').forEach(x => x.classList.toggle('hov', x === s));
+    }
+  };
+  const up = ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    if (drag.moved) {
+      const t = document.elementFromPoint(ev.clientX, ev.clientY), s = t && t.closest('#cgrid .slot');
+      if (s) { grid[+s.dataset.s] = drag.it; sfx.place(); }
+      drag.el.remove(); $('cgrid').querySelectorAll('.slot').forEach(x => x.classList.remove('hov')); drawGrid();
+      const d = drag; setTimeout(() => { if (drag === d) drag = null; }, 0);
+    } else drag = null;
+  };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
+function trim(rows){
+  let r = rows.map(x => x.padEnd(3, ' '));
+  while (r.length && !r[0].trim()) r.shift();
+  while (r.length && !r[r.length - 1].trim()) r.pop();
+  if (!r.length) return [];
+  let l = 0, rr = 3;
+  while (l < 3 && r.every(x => x[l] === ' ')) l++;
+  while (rr > l && r.every(x => x[rr - 1] === ' ')) rr--;
+  return r.map(x => x.slice(l, rr));
+}
+function checkCraft(){
+  if (cur.done) return;
+  const rows = [0, 1, 2].map(y => grid.slice(y * 3, y * 3 + 3).map(v => v || ' ').join(''));
+  const got = trim(rows).join('|'), want = trim(cur.r.pat).join('|'), mir = trim(cur.r.pat.map(x => [...x.padEnd(3, ' ')].reverse().join(''))).join('|');
+  if (!got) { $('cgrid').classList.add('shake'); setTimeout(() => $('cgrid').classList.remove('shake'), 400); return; }
+  const ok = got === want || (cur.r.mirror && got === mir);
+  if (ok) {
+    sfx.craft();
+    $('cres').innerHTML = img(cur.r.id, 60) + (cur.r.out > 1 ? `<span class="cnt">${cur.r.out}</span>` : '');
+    finishQ(cur.tries ? .5 : 1, cur.tries ? '✅ 두 번 만에 성공!' : '✅ 만들었어요!', `${cur.r.name}${cur.r.out > 1 ? ' ' + cur.r.out + '개' : ''} 완성! ${cur.r.ex}`);
+    return;
+  }
+  cur.tries++;
+  $('cgrid').classList.add('shake'); setTimeout(() => $('cgrid').classList.remove('shake'), 400);
+  if (cur.tries < 2) {
+    sfx.no(); cur.ghost = true; drawGrid();
+    $('qtext').textContent = `앗, 모양이 달라요! 흐린 그림을 보고 다시 놓아 보세요.`;
+    if (L.speak) speak($('qtext').textContent);
+    return;
+  }
+  grid = ghostCells(); drawGrid();
+  $('cres').innerHTML = img(cur.r.id, 60);
+  finishQ(0, '❌ 아쉬워요', `이렇게 놓아야 해요. ${cur.r.ex}`);
+}
+
+/* ---- 진짜 키보드 ---- */
+addEventListener('keydown', e => {
+  if (!$('quiz').classList.contains('on') || !cur) return;
+  if (cur.done) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('nextBtn').click(); } return; }
+  if (cur.type === 'key') {
+    e.preventDefault();
+    let k = null;
+    if (/^Key[A-Z]$/.test(e.code)) k = e.code.slice(3);
+    else if (/^Digit\d$/.test(e.code)) k = e.code.slice(5);
+    else if (e.code === 'Space') k = 'Space';
+    else if (e.key === 'Shift') k = 'Shift';
+    else if (e.key === 'Control') k = 'Ctrl';
+    if (k) answerKey(k);
+  } else if (cur.type === 'num') {
+    if (/^\d$/.test(e.key)) numKey(e.key);
+    else if (e.key === 'Backspace') numKey('back');
+    else if (e.key === 'Enter') numKey('ok');
+  } else if (cur.type === 'choice' && /^[1-4]$/.test(e.key)) answerChoice(+e.key - 1);
+});
+
+/* ================= 결과 ================= */
+const RANKS = [[10, 'netherite', '네더라이트 박사! 완벽해요!'], [8, 'D', '다이아몬드 등급!'], [6, 'I', '철 등급!'], [4, 'C', '돌 등급!'], [0, 'L', '나무 등급! 다음엔 더 잘할 수 있어요']];
+function showResult(){
+  const sc = results.reduce((a, r) => a + r.pt, 0), score = Math.round(sc * 10) / 10;
+  const [_, ic, msg] = RANKS.find(r => score >= r[0]);
+  $('rScore').textContent = `${score} / ${Q.length}`;
+  $('rRank').innerHTML = img(ic, 48) + msg;
+  const prev = best[L.lv];
+  if (prev === undefined || score > prev) { best[L.lv] = score; try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); } catch(e) {} }
+  $('rMsg').textContent = prev === undefined ? `${L.name} 첫 기록!` : score > prev ? `🏆 새 기록! (전에는 ${prev}점)` : `최고 기록 ${prev}점`;
+  $('rReview').innerHTML = results.map((r, i) => `<div>${r.pt === 1 ? '✅' : r.pt ? '🟨' : '❌'} ${i + 1}. ${r.q}${r.pt === 1 ? '' : `<br><small>${r.ans}</small>`}</div>`).join('');
+  show('result'); sfx.levelup();
+  if (score >= 8) confetti(['💎', '⭐', '⛏️', '✨']);
+  if (L.speak) speak(`${score}점! ${msg}`);
+}
+function confetti(list){
+  for (let k = 0; k < 36; k++) { const e = document.createElement('div'); e.className = 'conf'; e.textContent = list[k % list.length];
+    e.style.left = Math.random() * 100 + 'vw'; e.style.animationDuration = (1.8 + Math.random() * 1.6) + 's'; e.style.animationDelay = Math.random() * .5 + 's';
+    document.body.appendChild(e); setTimeout(() => e.remove(), 4000); }
+}
+$('rMenu').onclick = () => { renderMenu(); show('menu'); };
+$('rAgain').onclick = () => startTest(L.lv);
+$('quitBtn').onclick = () => { if (confirm('시험을 그만할까요?')) { speechSynthesis && speechSynthesis.cancel(); renderMenu(); show('menu'); } };
+$('sndBtn').textContent = mute ? '🔇' : '🔊';
+$('sndBtn').onclick = () => { mute = !mute; localStorage.setItem('block-quiz-mute', mute ? '1' : '0'); $('sndBtn').textContent = mute ? '🔇' : '🔊'; if (mute && window.speechSynthesis) speechSynthesis.cancel(); };
+renderMenu();
+</script>
+</body>
+</html>
