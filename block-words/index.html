@@ -47,6 +47,11 @@ h1{margin:4px 0 14px;font-size:38px;color:#fff;text-shadow:3px 3px 0 #2d5c1f}
 .pic.right{background:#4fa33a}.pic.wrong{background:#b23a2b;opacity:.6}
 .pic .cap{position:absolute;bottom:4px;left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:22px;text-shadow:2px 2px 0 #000;display:none}
 .pic.right .cap{display:block}
+/* Listen: 그림마다 단어를 늘 보여 줘서 글자 모양에 익숙해지게 */
+.pics.labels .pic{flex-direction:column;padding:8px 8px 6px;gap:4px}
+.pics.labels .pic img{max-height:72%}
+.pics.labels .cap{display:block;position:static;background:#fff;color:#222;text-shadow:none;border:2px solid #222;border-radius:6px;padding:0 10px;font-size:clamp(22px,5vw,34px);font-family:"Trebuchet MS",Arial,sans-serif;line-height:1.25}
+.pics.labels .pic.right .cap{background:#ffe14d}
 .big{width:min(60vw,240px);height:min(60vw,240px);background:#8b8b8b;border:3px solid;border-color:#373737 #fff #fff #373737;display:flex;align-items:center;justify-content:center}
 .big img{max-width:82%;max-height:82%;object-fit:contain;image-rendering:pixelated}
 .slots{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap;justify-content:center}
@@ -239,7 +244,7 @@ function renderPick(){
   const prompt = M.id === 'listen'
     ? `<button class="say" id="sayBtn">🔊</button>`
     : `<div class="word" id="word">${wordTiles(x.w)}</div><button class="say small" id="sayBtn" title="hint">🔊</button>`;
-  $('card').innerHTML = `<div class="prompt">${prompt}</div><div class="pics">${cur.opts.map((o, i) => `<button class="pic" data-i="${i}">${pic(o)}<span class="cap">${o.w}</span></button>`).join('')}</div>`;
+  $('card').innerHTML = `<div class="prompt">${prompt}</div><div class="pics${M.id === 'listen' ? ' labels' : ''}">${cur.opts.map((o, i) => `<button class="pic" data-i="${i}">${pic(o)}<span class="cap">${o.w}</span></button>`).join('')}</div>`;
   $('sayBtn').onclick = () => { if (M.id === 'read' && !cur.done) cur.hinted = true; play([W(x.w)]); };
   if (M.id === 'listen') play([W(x.w)]);   // 클릭 안에서 바로 말해야 아이패드에서 소리가 남
   else $('word').onclick = e => { const l = e.target.closest('.lt'); if (l) { l.classList.add('hl'); setTimeout(() => l.classList.remove('hl'), 500); play([L(x.w[+l.dataset.l])]); } };
