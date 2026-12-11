@@ -71,6 +71,8 @@ h1{margin:4px 0 14px;font-size:38px;color:#fff;text-shadow:3px 3px 0 #2d5c1f}
 .wopt{background:#fff;color:#222;border:3px solid #222;border-bottom-width:8px;border-radius:10px;padding:18px 8px;font-size:clamp(28px,7vw,48px);font-weight:900;font-family:"Trebuchet MS",Arial,sans-serif;cursor:pointer}
 .wopt:active{transform:translateY(3px);border-bottom-width:5px}
 .wopt.right{background:#ffe14d}.wopt.wrong{background:#e8a19a;opacity:.6}
+.wopt.showpic{display:flex;align-items:center;justify-content:center;gap:10px;opacity:.85}
+.wopt.showpic img{height:1.5em;width:auto;image-rendering:pixelated}
 .pics.n6{grid-template-columns:repeat(3,1fr)}
 .pics.n8{grid-template-columns:repeat(4,1fr);gap:8px}
 .pics.n6 .pic,.pics.n8 .pic{aspect-ratio:1}
@@ -191,7 +193,7 @@ h1{margin:4px 0 14px;font-size:38px;color:#fff;text-shadow:3px 3px 0 #2d5c1f}
   <div class="loading" id="loading">Loading pictures…</div>
   <div class="foot">
     Pictures: <a href="https://minecraft.wiki" target="_blank" rel="noopener">Minecraft Wiki</a> · Minecraft © Mojang · fan-made game, not official · Voice: Qwen3-TTS<br>
-    <span lang="ko">📖 그림과 소리로 먼저 익히고 → 👂 듣고 고르기 → 👀 읽고 고르기. 문제 전에도 이번 판 단어를 먼저 보여 줘요.</span>
+    <span lang="ko">📖 그림과 소리로 먼저 익히고 → 👂 듣고 고르기 → 👀 읽고 고르기 → 🖼️ 그림 보고 단어 고르기. 문제 전에도 이번 판 단어를 먼저 보여 줘요.</span>
   </div>
 </section>
 
@@ -216,7 +218,7 @@ h1{margin:4px 0 14px;font-size:38px;color:#fff;text-shadow:3px 3px 0 #2d5c1f}
     <div class="score" id="rScore"></div>
     <div class="lvup" id="rLv"></div>
     <div class="got" id="rGot"></div>
-    <div class="crow"><button class="mc" id="rHome">🏠</button><button class="mc green" id="rAgain">▶ Again</button></div>
+    <div class="crow"><button class="mc" id="rHome">🏠</button><button class="mc" id="rReview" style="background:#c9772f">🔁 Review</button><button class="mc green" id="rAgain">▶ Again</button></div>
   </div>
 </section>
 
@@ -257,7 +259,7 @@ const STAGES = [
   {n:6, pool:x => x.orig || T2X.includes(x.w)},
   {n:6, pool:x => true, same:true},
   {n:8, pool:x => true, same:true},
-  {n:2, pool:x => true, same:true, pic:true}   // 그림 하나 → 단어 둘 중 고르기
+  {n:6, pool:x => true, same:true, two:true}
 ];
 // Spell 단계: 흐린 글자 따라 놓기 → 한 글자 채우기 → 두 글자 → 첫 글자만 → 혼자 다
 const SPELL_ST = [
@@ -267,7 +269,13 @@ const SPELL_ST = [
   {first:true, extra:2},
   {extra:3}
 ];
-const STG = {listen:STAGES, spell:SPELL_ST};
+// Word 단계: 그림 하나 → 단어 둘 중 고르기 (같은 종류끼리), 쉬운 단어부터
+const WORD_ST = [
+  {n:2, pool:x => T1.includes(x.w), same:true, pic:true},
+  {n:2, pool:x => x.orig || T2X.includes(x.w), same:true, pic:true},
+  {n:2, pool:x => true, same:true, pic:true}
+];
+const STG = {listen:STAGES, word:WORD_ST, spell:SPELL_ST};
 let LV = {}; try { LV = JSON.parse(localStorage.getItem('block-words-lv2') || '{}'); } catch(e) {}
 for (const k in STG) { LV[k] = LV[k] || {max:1}; LV[k].max = Math.min(STG[k].length, LV[k].max); LV[k].cur = LV[k].max; }
 const old = +localStorage.getItem('block-words-lv'); if (old > LV.listen.max) LV.listen.max = LV.listen.cur = Math.min(old, STAGES.length);
@@ -277,7 +285,8 @@ const EASY = ['pig','cow','cat','fox','bee','egg','bed','axe','bow','map','hoe',
 
 const MODES = [
   {id:'listen', ic:'👂', name:'Listen', sub:'Hear it. Tap the picture.', words:() => WORDS},
-  {id:'read', ic:'👀', name:'Read', sub:'Read it. Tap the picture.', words:() => WORDS.filter(x => EASY.includes(x.w))}
+  {id:'read', ic:'👀', name:'Read', sub:'Read it. Tap the picture.', words:() => WORDS.filter(x => EASY.includes(x.w))},
+  {id:'word', ic:'🖼️', name:'Word', sub:'See it. Hear it. Pick the word.', words:() => WORDS}
 ];
 const ROUND = 10;
 const $ = id => document.getElementById(id);
@@ -371,9 +380,9 @@ const CHEER = ['c_0','c_1','c_2','c_3','c_4','c_5'];
 
 /* ===== Menu ===== */
 function renderMenu(){
-  $('modes').innerHTML = `<button class="mc mode green" data-learn="1"><span class="ic">📖${['Pig','Diamond'].map(t => IMG[t] ? `<img src="${IMG[t]}" alt="">` : '').join('')}</span><span><b>Learn</b><small>See it. Hear it. Tap it.</small></span></button>` + (typeof ENCH !== 'undefined' ? `<button class="mc mode" data-ench="1" style="background:#7b4fc9"><span class="ic">✨${SIMG.book ? `<img src="${SIMG.book}" alt="">` : ''}</span><span><b>Enchant</b><small>Read it. Know what it does.</small></span><span class="st">Lv ${LV.enchant.cur}</span></button><div class="lvrow">${STG.enchant.map((_, k) => `<button class="lvb${k + 1 === LV.enchant.cur ? ' on' : ''}" data-md="enchant" data-lv="${k + 1}" ${k + 1 > LV.enchant.max ? 'disabled' : ''}>${k + 1 > LV.enchant.max ? '🔒' : k + 1}</button>`).join('')}</div>` : '') + MODES.map((m, i) => {
+  $('modes').innerHTML = `<button class="mc mode green" data-learn="1"><span class="ic">📖${['Pig','Diamond'].map(t => IMG[t] ? `<img src="${IMG[t]}" alt="">` : '').join('')}</span><span><b>Learn</b><small>See it. Hear it. Tap it.</small></span></button>` + (savedItems().length ? `<button class="mc mode" data-rev="1" style="background:#c9772f"><span class="ic">🔁</span><span><b>Review</b><small>Try the tricky ones again.</small></span><span class="st">${savedItems().length}</span></button>` : '') + (typeof ENCH !== 'undefined' ? `<button class="mc mode" data-ench="1" style="background:#7b4fc9"><span class="ic">✨${SIMG.book ? `<img src="${SIMG.book}" alt="">` : ''}</span><span><b>Enchant</b><small>Read it. Know what it does.</small></span><span class="st">Lv ${LV.enchant.cur}</span></button><div class="lvrow">${STG.enchant.map((_, k) => `<button class="lvb${k + 1 === LV.enchant.cur ? ' on' : ''}" data-md="enchant" data-lv="${k + 1}" ${k + 1 > LV.enchant.max ? 'disabled' : ''}>${k + 1 > LV.enchant.max ? '🔒' : k + 1}</button>`).join('')}</div>` : '') + MODES.map((m, i) => {
     const b = best[m.id];
-    const demo = [['Pig','Cow'], ['Apple','Bread'], ['Diamond','Emerald']][i].map(t => IMG[t] ? `<img src="${IMG[t]}" alt="">` : '').join('');
+    const demo = [['Pig','Cow'], ['Apple','Bread'], ['Diamond','Emerald'], ['Sheep','Carrot']][i].map(t => IMG[t] ? `<img src="${IMG[t]}" alt="">` : '').join('');
     const g = STG[m.id], v = LV[m.id];
     const st = g ? `Lv ${v.cur}` : b !== undefined ? '⭐'.repeat(b) + '☆'.repeat(3 - b) : '';
     const row = !g ? '' : `<div class="lvrow">${g.map((_, k) => `<button class="lvb${k + 1 === v.cur ? ' on' : ''}" data-md="${m.id}" data-lv="${k + 1}" ${k + 1 > v.max ? 'disabled' : ''}>${k + 1 > v.max ? '🔒' : k + 1}</button>`).join('')}</div>`;
@@ -382,6 +391,7 @@ function renderMenu(){
 }
 $('modes').onclick = e => {
   const l = e.target.closest('[data-lv]'); if (l) { LV[l.dataset.md].cur = +l.dataset.lv; sfx.tap(); renderMenu(); return; }
+  if (e.target.closest('[data-rev]')) { sfx.tap(); startReview(shuffle(savedItems()).slice(0, ROUND)); return; }
   if (e.target.closest('[data-ench]')) { if (Object.keys(IMG).length) { sfx.tap(); enchLearn(); } return; }
   if (e.target.closest('[data-learn]')) { if (Object.keys(IMG).length) { sfx.tap(); openBrowse(); } return; }
   const b = e.target.closest('[data-m]'); if (b) { sfx.tap(); start(b.dataset.m); }
@@ -393,6 +403,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); }
 function start(id){
   if (!Object.keys(IMG).length) return;
+  REV = false; roundMiss = [];
   M = MODES.find(m => m.id === id);
   S = STG[M.id] ? STG[M.id][LV[M.id].cur - 1] : null;
   const words = (S && S.pool ? WORDS.filter(S.pool) : M.words()).filter(x => IMG[x.t]);
@@ -446,11 +457,22 @@ function next(){
   clearLater();
   if (qi >= Q.length) return finish();
   const q = Q[qi];
-  cur = Array.isArray(q) ? {x:q[0], seq:q, step:0, miss:0, done:false} : {x:q, miss:0, done:false}; dots();
+  if (q.rev) {   // 복습 문제: 그때 나온 단어들 그대로, 자리만 바꿔서
+    M = MODES.find(m => m.id === q.m);
+    S = {n:q.o.length, pic:q.m === 'word', two:!!q.s, review:true};
+    cur = q.s ? {x:q.s[0], seq:q.s, step:0, miss:0, done:false} : {x:q.x, miss:0, done:false};
+    cur.item = q; cur.fixed = q.o;
+  } else cur = Array.isArray(q) ? {x:q[0], seq:q, step:0, miss:0, done:false} : {x:q, miss:0, done:false};
+  dots();
   if (M.id === 'spell') renderSpell(); else renderPick();
 }
 async function solved(){
   cur.done = true; res[qi] = cur.miss ? .5 : 1; dots(); sfx.ok();
+  if (cur.miss) {
+    markMiss(cur);
+    if (REV) { if (!cur.item.again) Q.push({...cur.item, again:true}); }   // 복습에서 또 틀리면 맨 뒤에서 한 번 더
+    else roundMiss.push({m:M.id, x:cur.x, s:cur.seq || null, o:cur.opts.slice()});
+  } else markOk(cur);
   clearLater();
   const my = cur, t0 = Date.now();
   await sleep(250);
@@ -465,17 +487,24 @@ function wordTiles(w, cls = 'lt'){ return [...w].map((ch, i) => `<span class="${
 /* listen + read */
 function renderPick(){
   const x = cur.x, must = cur.seq || [x], n = S ? S.n : 4;
-  const pool = (M.id === 'read' ? M.words() : WORDS.filter(S.pool)).filter(y => IMG[y.t] && !must.includes(y));
-  let others = S && S.same ? shuffle(pool.filter(y => y.cat === x.cat)).slice(0, n - must.length) : [];
-  others = others.concat(shuffle(pool.filter(y => !others.includes(y))).slice(0, n - must.length - others.length));
-  cur.opts = shuffle([...must, ...others]);
+  if (cur.fixed) {
+    const o = shuffle(cur.fixed.slice());
+    if (o.length > 1 && o.every((y, i) => y === cur.fixed[i])) o.push(o.shift());   // 자리는 꼭 바뀌게
+    cur.opts = o;
+  } else {
+    const pool = (M.id === 'read' ? M.words() : WORDS.filter(S.pool)).filter(y => IMG[y.t] && !must.includes(y));
+    let others = S && S.same ? shuffle(pool.filter(y => y.cat === x.cat)).slice(0, n - must.length) : [];
+    others = others.concat(shuffle(pool.filter(y => !others.includes(y))).slice(0, n - must.length - others.length));
+    cur.opts = shuffle([...must, ...others]);
+  }
+  const tag = S && S.review ? `🔁 Review${S.two ? ' · 1 ➜ 2' : ''}` : S ? `Lv ${LV[M.id].cur}${S.two ? ' · 1 ➜ 2' : ''}` : '';
   const sayIt = () => play(must.map(y => W(y.w)));
   const prompt = M.id === 'listen'
     ? `<button class="say" id="sayBtn">🔊</button>`
     : `<div class="word" id="word">${wordTiles(x.w)}</div>`;   // Read: 소리 없이 글자만, 맞히면 소리
-  if (S && S.pic) $('card').innerHTML = `<div class="stage">Lv ${LV.listen.cur}</div><div class="prompt"><div class="big">${pic(x)}</div><button class="say" id="sayBtn">🔊</button></div><div class="wopts">${cur.opts.map((o, i) => `<button class="wopt" data-i="${i}">${o.w}</button>`).join('')}</div>`;
-  else $('card').innerHTML = `${S ? `<div class="stage">Lv ${LV.listen.cur}${S.two ? ' · 1 ➜ 2' : ''}</div>` : ''}<div class="prompt">${prompt}</div><div class="pics${M.id === 'listen' ? ' labels' : ''} n${n}">${cur.opts.map((o, i) => `<button class="pic" data-i="${i}">${pic(o)}<span class="cap">${o.w}</span><span class="num"></span></button>`).join('')}</div>`;
-  if (M.id === 'listen') { $('sayBtn').onclick = sayIt; sayIt(); }   // 클릭 안에서 바로 말해야 아이패드에서 소리가 남
+  if (S && S.pic) $('card').innerHTML = `<div class="stage">${tag}</div><div class="prompt"><div class="big">${pic(x)}</div><button class="say" id="sayBtn">🔊</button></div><div class="wopts">${cur.opts.map((o, i) => `<button class="wopt" data-i="${i}">${o.w}</button>`).join('')}</div>`;
+  else $('card').innerHTML = `${tag ? `<div class="stage">${tag}</div>` : ''}<div class="prompt">${prompt}</div><div class="pics${M.id === 'listen' ? ' labels' : ''} n${n}">${cur.opts.map((o, i) => `<button class="pic" data-i="${i}">${pic(o)}<span class="cap">${o.w}</span><span class="num"></span></button>`).join('')}</div>`;
+  if (M.id !== 'read') { $('sayBtn').onclick = sayIt; sayIt(); }   // 클릭 안에서 바로 말해야 아이패드에서 소리가 남
   $('card').querySelectorAll('.pic,.wopt').forEach(b => b.onclick = () => choose(+b.dataset.i, b));
 }
 function choose(i, b){
@@ -493,7 +522,12 @@ function choose(i, b){
   }
   if (o === cur.x) { b.classList.add('right', 'pop'); if (cur.hinted) cur.miss = Math.max(cur.miss, 1); solved(); return; }
   cur.miss++; b.classList.add('wrong', 'shake'); b.disabled = true; sfx.no();
-  later(() => play(M.id === 'listen' ? ['listen', W(cur.x.w)] : ['try']), 200);
+  if (b.classList.contains('wopt')) {   // Word: 고른 단어의 그림을 보여 주며 그 단어를 읽어 줌
+    b.innerHTML = `${pic(o)}<span>${o.w}</span>`; b.classList.add('showpic');
+    later(() => play([W(o.w), 'try']), 200);
+    return;
+  }
+  later(() => play(M.id === 'read' ? ['try'] : ['listen', W(cur.x.w)]), 200);
 }
 
 /* spell */
@@ -534,26 +568,63 @@ function tapTile(t){
   else solved();
 }
 
+/* ===== Review: 틀린 문제 다시 =====
+   판이 끝나면 이번 판에서 틀린 것만, 메뉴에서는 저장해 둔 것 (복습에서 두 번 맞히면 빠짐) */
+const RKEY = 'block-words-review';
+let SAVED = []; try { SAVED = JSON.parse(localStorage.getItem(RKEY) || '[]'); } catch(e) {}
+let REV = false, roundMiss = [];
+const saveSaved = () => localStorage.setItem(RKEY, JSON.stringify(SAVED));
+const WBY = w => WORDS.find(y => y.w === w);
+const ikey = it => it.m + '|' + (it.s ? it.s.join('+') : it.w);
+const itemOf = c => ({m:M.id, w:c.x.w, s:c.seq ? c.seq.map(y => y.w) : null, o:c.opts.map(y => y.w)});
+function markMiss(c){
+  if (!MODES.some(m => m.id === M.id)) return;
+  const it = itemOf(c), old = SAVED.find(s => ikey(s) === ikey(it));
+  if (old) { old.o = it.o; old.ok = 0; } else SAVED.push({...it, ok:0});
+  if (SAVED.length > 60) SAVED.shift();
+  saveSaved();
+}
+function markOk(c){
+  const s = SAVED.find(s => ikey(s) === ikey(itemOf(c))); if (!s) return;
+  s.ok = (s.ok || 0) + 1; if (s.ok >= 2) SAVED.splice(SAVED.indexOf(s), 1);
+  saveSaved();
+}
+function savedItems(){
+  return SAVED.map(it => ({m:it.m, x:WBY(it.w), s:it.s ? it.s.map(WBY) : null, o:it.o.map(WBY)}))
+    .filter(it => MODES.some(m => m.id === it.m) && it.x && it.o.every(Boolean) && (!it.s || it.s.every(Boolean)));
+}
+function startReview(items){
+  if (!items.length || !Object.keys(IMG).length) return;
+  REV = true; roundMiss = [];
+  Q = shuffle(items.map(it => ({...it, rev:true})));
+  ctx(); preload([...new Set(Q.flatMap(q => q.o))]); ['c_0','c_1','c_2','c_3','c_4','c_5','try','listen'].forEach(load);
+  qi = 0; res = []; show('play'); next();
+}
+
 /* result */
 function finish(){
   const sc = res.reduce((a, b) => a + b, 0), stars = sc >= 9.5 ? 3 : sc >= 7 ? 2 : 1;
   $('rStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
   $('rScore').textContent = `${Math.round(sc * 10) / 10} / ${Q.length}`;
-  $('rGot').innerHTML = Q.map(q => Array.isArray(q) ? q[0] : q).map((x, i) => IMG[x.t] ? `<img src="${IMG[x.t]}" class="${res[i] === 1 ? '' : 'miss'}" title="${x.w}" alt="">` : '').join('');
+  $('rGot').innerHTML = Q.map(q => q.rev ? q.x : Array.isArray(q) ? q[0] : q).map((x, i) => IMG[x.t] ? `<img src="${IMG[x.t]}" class="${res[i] === 1 ? '' : 'miss'}" title="${x.w}" alt="">` : '').join('');
   $('rLv').textContent = '';
-  if (S) {
+  $('rReview').style.display = !REV && roundMiss.length ? '' : 'none';
+  $('rAgain').style.display = REV ? 'none' : '';
+  if (REV) $('rLv').textContent = '🔁 Review done!';
+  else if (S) {
     const v = LV[M.id], g = STG[M.id];
     if (sc >= 9 && v.cur === v.max && v.max < g.length) { v.max++; $('rLv').textContent = `🎉 Level up! Lv ${v.max}`; }
     if (sc >= 9 && v.cur < v.max) v.cur++;
     saveLV();
   }
-  if (best[M.id] === undefined || stars > best[M.id]) { best[M.id] = stars; localStorage.setItem('block-words-best', JSON.stringify(best)); }
+  if (!REV && (best[M.id] === undefined || stars > best[M.id])) { best[M.id] = stars; localStorage.setItem('block-words-best', JSON.stringify(best)); }
   show('result'); sfx.win();
   later(() => play(['r' + stars]), 600);
   if (stars === 3) for (let k = 0; k < 30; k++) { const e = document.createElement('div'); e.className = 'conf'; e.textContent = pick(['⭐','💎','✨']);
     e.style.left = Math.random() * 100 + 'vw'; e.style.animationDuration = (1.8 + Math.random() * 1.5) + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 4000); }
 }
 $('rHome').onclick = () => { renderMenu(); show('menu'); };
+$('rReview').onclick = () => { sfx.tap(); startReview(roundMiss.slice()); };
 $('rAgain').onclick = () => M.id === 'enchant' ? enchStart() : start(M.id);
 $('homeBtn').onclick = () => { clearLater(); play.token = null; stopVoice(); renderMenu(); show('menu'); };
 $('muteBtn').textContent = mute ? '🔇' : '🔊';
