@@ -68,6 +68,34 @@ const RX = {
     t:'물이 부글부글 끓어서 수증기가 됐어요. 물 분자는 그대로이고 모양만 바뀌었어요. 이것도 화학 반응이 아니에요.',
     w:'물 → 수증기 (화학 반응 아님)'}
 };
+/* 📺 진짜 실험 영상 (대학·과학관·EBS 등, 아이용 과장 영상은 빼고 골랐어요) */
+const VID = {
+  boom:[['qOTgeeTB_kA','수소 폭발 슬로모션','노팅엄대 Periodic Videos'], ['nLuOM9aOWvk','수소 풍선 폭발','영국 왕립연구소']],
+  squeak:[['0VonvhSzhR4','수소 퐁 시험','ChemJungle'], ['d49TzVF1gmY','터지는 수소 거품','노팅엄대 Periodic Videos']],
+  volcano:[['E4ba9X9IY_s','식초+베이킹소다: 뜨거워질까 차가워질까?','Vernier'], ['v0SbfVnCcx0','식초와 베이킹소다 반응 설명','Chemistry NOW']],
+  candleOut:[['gwo2n_TkYE0','이산화탄소를 부어서 촛불 끄기','위스콘신대 샤카시리 교수']],
+  milky:[['bkiJ3xzYnY8','석회수로 이산화탄소 찾기','Wayne Breslyn']],
+  foam:[['Kou7ur5xt_4','세상에서 가장 큰 코끼리 치약','Mark Rober (전 NASA 엔지니어)']],
+  relight:[['eVPNtO1ojk8','불씨로 산소 찾기','ChemJungle'], ['WuG5WTId-IY','산소 이야기','노팅엄대 Periodic Videos']],
+  electro:[['38ULHoKWZag','물을 전기로 나눠 수소 만들기','OMV'], ['Vbg787i7i0k','수소 만들기 (그리고 엉망진창)','노팅엄대 Periodic Videos']],
+  zinc:[['Wj4_pe5E8Y8','아연과 염산 반응','Wayne Breslyn']],
+  sodium:[['mzEOL-N2cbw','나트륨 vs 물 슬로모션','노팅엄대 Periodic Videos']],
+  rust:[['8uaoCPxJa3Q','금속은 왜 녹슬까?','PBS Terra'], ['B_em0quwuSw','녹은 왜 생길까?','미국화학회 Reactions']],
+  methane:[['J6Xn_ycdhEo','메탄 거품에 불 붙이기','FLIR'], ['Nl0bipxyuyk','완전 연소와 불완전 연소','FuseSchool']],
+  dissolve:[['xdedxfhcpWo','물이 소금을 녹이는 모습','캐나다 자연사박물관']],
+  boil:[['Py0GEByCke4','끓는다는 건 뭘까?','Wayne Breslyn']]
+};
+const DEEP = [
+  ['rDpjPAEwsU0','주기율표의 쓸모','EBS 지식', true],
+  ['dDte4j_lyww','원소, 주기율표를 알면 뭐가 좋아요? (48분)','EBS 취미는 과학', true],
+  ['azhQOJ4zceg','원자들의 화학 결합 원리','EBS 클립뱅크', true],
+  ['7-8wag_524g','원소의 탄생','EBS 클립뱅크', true],
+  ['6rdmpx39PRk','수소 이야기','노팅엄대 Periodic Videos'],
+  ['uswf_8Ch39s','폭발적인 화학 (강연, 1시간)','영국 왕립연구소'],
+  ['1o8ktldjcog','빛을 빨아들이는 불꽃','Steve Mould']
+];
+const vidHTML = list => `<div class="vids">${list.map(([id, t, c, ko]) => `<a class="vid" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">
+  <img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt=""><span class="vt"><b>${t}</b><small>${c} · ${ko ? '🇰🇷 한국어' : '🌏 영어 (화면만 봐도 OK)'}</small></span></a>`).join('')}</div>`;
 const RX_IDS = Object.keys(RX).filter(k => !RX[k].phys), PHYS_IDS = Object.keys(RX).filter(k => RX[k].phys);
 SAVE.lab = SAVE.lab || [];
 
@@ -185,6 +213,7 @@ function rxCard(id, isNew){
     <div class="weq">${r.w}</div>${r.f ? `<div class="fm" style="font-size:18px;margin-top:4px">${r.f.replace(/([A-Za-z)])(\d+)/g, '$1<sub>$2</sub>')}</div>` : ''}
     ${r.eq ? eqHTML(r.eq) : ''}
     ${r.danger ? `<div class="danger">${r.danger}</div>` : ''}
+    ${VID[id] ? `<div class="vh">📺 진짜 실험 영상</div>${vidHTML(VID[id])}` : ''}
     ${isNew ? `<div style="font-weight:900;color:#e86b3f;margin:8px 0">🆕 실험 노트에 적었어요!</div>` : ''}
     <button class="big go" id="popBtn">확인 ▶</button>`;
   $('pop').classList.add('on');
@@ -196,7 +225,8 @@ function openNotes(){
   const card = id => { const r = RX[id], got = SAVE.lab.includes(id);
     return `<button class="bk${got ? '' : ' lock'}" data-r="${id}"><div class="ce">${r.e}</div><b>${got ? r.ko : '???'}</b><span style="font-size:13px">${r.hint}</span></button>`; };
   $('noteBox').innerHTML = `<h3 class="nh">⚗️ 화학 반응 (새 물질이 생겨요)</h3><div class="book">${RX_IDS.map(card).join('')}</div>
-    <h3 class="nh">💧 모양만 바뀌는 변화 (반응 아님)</h3><div class="book">${PHYS_IDS.map(card).join('')}</div>`;
+    <h3 class="nh">💧 모양만 바뀌는 변화 (반응 아님)</h3><div class="book">${PHYS_IDS.map(card).join('')}</div>
+    <h3 class="nh">📺 더 깊이 보기 (아빠·엄마랑 같이)</h3>${vidHTML(DEEP)}`;
   $('noteCount').textContent = `${SAVE.lab.filter(i => RX_IDS.includes(i)).length} / ${RX_IDS.length}`;
   show('notes');
 }
