@@ -67,6 +67,10 @@ h1{margin:4px 0 14px;font-size:38px;color:#fff;text-shadow:3px 3px 0 #2d5c1f}
 .lvb.on{background:#4fe3d6}.lvb:disabled{opacity:.6}
 .stage{font-weight:900;font-size:18px;color:#3d3d3d;margin-bottom:2px}
 .lvup{font-size:26px;font-weight:900;color:#2b7a1f;margin-bottom:10px}
+.wopts{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;margin-top:16px}
+.wopt{background:#fff;color:#222;border:3px solid #222;border-bottom-width:8px;border-radius:10px;padding:18px 8px;font-size:clamp(28px,7vw,48px);font-weight:900;font-family:"Trebuchet MS",Arial,sans-serif;cursor:pointer}
+.wopt:active{transform:translateY(3px);border-bottom-width:5px}
+.wopt.right{background:#ffe14d}.wopt.wrong{background:#e8a19a;opacity:.6}
 .pics.n6{grid-template-columns:repeat(3,1fr)}
 .pics.n8{grid-template-columns:repeat(4,1fr);gap:8px}
 .pics.n6 .pic,.pics.n8 .pic{aspect-ratio:1}
@@ -187,7 +191,7 @@ h1{margin:4px 0 14px;font-size:38px;color:#fff;text-shadow:3px 3px 0 #2d5c1f}
   <div class="loading" id="loading">Loading pictures…</div>
   <div class="foot">
     Pictures: <a href="https://minecraft.wiki" target="_blank" rel="noopener">Minecraft Wiki</a> · Minecraft © Mojang · fan-made game, not official · Voice: Qwen3-TTS<br>
-    <span lang="ko">📖 그림과 소리로 먼저 익히고 → 👂 듣고 고르기 → 👀 읽고 고르기 → 🧱 글자 맞추기. 문제 전에도 이번 판 단어를 먼저 보여 줘요.</span>
+    <span lang="ko">📖 그림과 소리로 먼저 익히고 → 👂 듣고 고르기 → 👀 읽고 고르기. 문제 전에도 이번 판 단어를 먼저 보여 줘요.</span>
   </div>
 </section>
 
@@ -253,7 +257,7 @@ const STAGES = [
   {n:6, pool:x => x.orig || T2X.includes(x.w)},
   {n:6, pool:x => true, same:true},
   {n:8, pool:x => true, same:true},
-  {n:6, pool:x => true, same:true, two:true}
+  {n:2, pool:x => true, same:true, pic:true}   // 그림 하나 → 단어 둘 중 고르기
 ];
 // Spell 단계: 흐린 글자 따라 놓기 → 한 글자 채우기 → 두 글자 → 첫 글자만 → 혼자 다
 const SPELL_ST = [
@@ -273,8 +277,7 @@ const EASY = ['pig','cow','cat','fox','bee','egg','bed','axe','bow','map','hoe',
 
 const MODES = [
   {id:'listen', ic:'👂', name:'Listen', sub:'Hear it. Tap the picture.', words:() => WORDS},
-  {id:'read', ic:'👀', name:'Read', sub:'Read it. Tap the picture.', words:() => WORDS.filter(x => EASY.includes(x.w))},
-  {id:'spell', ic:'🧱', name:'Spell', sub:'Hear it. Build the word.', words:() => WORDS.filter(x => EASY.includes(x.w) && x.w.length <= 5)}
+  {id:'read', ic:'👀', name:'Read', sub:'Read it. Tap the picture.', words:() => WORDS.filter(x => EASY.includes(x.w))}
 ];
 const ROUND = 10;
 const $ = id => document.getElementById(id);
@@ -469,12 +472,11 @@ function renderPick(){
   const sayIt = () => play(must.map(y => W(y.w)));
   const prompt = M.id === 'listen'
     ? `<button class="say" id="sayBtn">🔊</button>`
-    : `<div class="word" id="word">${wordTiles(x.w)}</div><button class="say small" id="sayBtn" title="hint">🔊</button>`;
-  $('card').innerHTML = `${S ? `<div class="stage">Lv ${LV.listen.cur}${S.two ? ' · 1 ➜ 2' : ''}</div>` : ''}<div class="prompt">${prompt}</div><div class="pics${M.id === 'listen' ? ' labels' : ''} n${n}">${cur.opts.map((o, i) => `<button class="pic" data-i="${i}">${pic(o)}<span class="cap">${o.w}</span><span class="num"></span></button>`).join('')}</div>`;
-  $('sayBtn').onclick = () => { if (M.id === 'read' && !cur.done) cur.hinted = true; sayIt(); };
-  if (M.id === 'listen') sayIt();   // 클릭 안에서 바로 말해야 아이패드에서 소리가 남
-  else $('word').onclick = e => { const l = e.target.closest('.lt'); if (l) { l.classList.add('hl'); setTimeout(() => l.classList.remove('hl'), 500); play([L(x.w[+l.dataset.l])]); } };
-  $('card').querySelectorAll('.pic').forEach(b => b.onclick = () => choose(+b.dataset.i, b));
+    : `<div class="word" id="word">${wordTiles(x.w)}</div>`;   // Read: 소리 없이 글자만, 맞히면 소리
+  if (S && S.pic) $('card').innerHTML = `<div class="stage">Lv ${LV.listen.cur}</div><div class="prompt"><div class="big">${pic(x)}</div><button class="say" id="sayBtn">🔊</button></div><div class="wopts">${cur.opts.map((o, i) => `<button class="wopt" data-i="${i}">${o.w}</button>`).join('')}</div>`;
+  else $('card').innerHTML = `${S ? `<div class="stage">Lv ${LV.listen.cur}${S.two ? ' · 1 ➜ 2' : ''}</div>` : ''}<div class="prompt">${prompt}</div><div class="pics${M.id === 'listen' ? ' labels' : ''} n${n}">${cur.opts.map((o, i) => `<button class="pic" data-i="${i}">${pic(o)}<span class="cap">${o.w}</span><span class="num"></span></button>`).join('')}</div>`;
+  if (M.id === 'listen') { $('sayBtn').onclick = sayIt; sayIt(); }   // 클릭 안에서 바로 말해야 아이패드에서 소리가 남
+  $('card').querySelectorAll('.pic,.wopt').forEach(b => b.onclick = () => choose(+b.dataset.i, b));
 }
 function choose(i, b){
   if (cur.done) return;
@@ -560,7 +562,7 @@ $('muteBtn').onclick = () => { mute = !mute; localStorage.setItem('block-words-m
 /* keyboard: 1-4 for pictures, letters for spelling */
 addEventListener('keydown', e => {
   if (!$('play').classList.contains('on') || !cur || cur.done) return;
-  if (M.id !== 'spell' && /^[1-4]$/.test(e.key)) { const b = $('card').querySelectorAll('.pic')[+e.key - 1]; if (b && !b.disabled) b.click(); }
+  if (M.id !== 'spell' && /^[1-4]$/.test(e.key)) { const b = $('card').querySelectorAll('.pic,.wopt')[+e.key - 1]; if (b && !b.disabled) b.click(); }
   if (M.id === 'spell' && /^[a-z]$/i.test(e.key)) {
     const t = [...$('tiles').children].find(t => !t.classList.contains('used') && cur.tiles[+t.dataset.i] === e.key.toLowerCase());
     if (t) tapTile(t); else { cur.miss++; sfx.no(); }
