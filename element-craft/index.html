@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>원소 블록 공방</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#1d2340;color:#fff;
+  background-image:radial-gradient(circle at 20% 10%,#2f3b78 0,transparent 45%),radial-gradient(circle at 90% 80%,#3b2a6e 0,transparent 40%)}
+button{font:inherit;color:inherit;cursor:pointer}
+.screen{display:none;max-width:860px;margin:0 auto;padding:12px 12px 40px}
+.screen.on{display:block}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top h2{margin:0;font-size:22px;flex:1}
+.ib{border:0;background:#ffffff22;border-radius:12px;width:48px;height:48px;font-size:24px}
+h1{text-align:center;font-size:clamp(30px,7vw,44px);margin:18px 0 4px;text-shadow:0 4px 0 #0005}
+.sub{text-align:center;opacity:.8;margin-bottom:18px}
+.menu{display:grid;gap:12px}
+.mbtn{display:flex;align-items:center;gap:14px;border:0;border-radius:18px;padding:16px 18px;text-align:left;box-shadow:0 6px 0 #0006;font-size:15px}
+.mbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #0006}
+.mbtn .e{font-size:42px}
+.mbtn b{display:block;font-size:24px}
+.mbtn small{opacity:.9}
+.mbtn .st{margin-left:auto;font-weight:900;font-size:18px}
+.lvrow{display:flex;gap:8px;justify-content:center;margin:-2px 0 4px}
+.lvb{border:0;border-radius:10px;padding:8px 16px;background:#ffffff22;font-weight:800}
+.lvb.on{background:#ffd84d;color:#222}
+.lvb:disabled{opacity:.4}
+/* atoms */
+.atom{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:900;font-family:Arial,sans-serif;
+  box-shadow:inset -6px -8px 0 #0003,inset 5px 6px 0 #fff5,0 4px 0 #0005;position:relative}
+.palette{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.pbtn{border:0;background:#ffffff14;border-radius:16px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pbtn:active{background:#ffffff30}
+.pbtn .atom{width:64px;height:64px;font-size:26px}
+.pbtn span{font-size:15px;font-weight:700}
+.pot{position:relative;min-height:190px;border-radius:24px;background:#0f1430;border:4px solid #ffffff30;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px;padding:16px}
+.pot .atom{width:56px;height:56px;font-size:22px;animation:drop .35s}
+.pot .atom.ghost{opacity:.28;box-shadow:none;outline:3px dashed #fff8;animation:none}
+.pot .hint{opacity:.6;font-size:17px}
+@keyframes drop{0%{transform:translateY(-40px) scale(.5);opacity:0}70%{transform:translateY(4px)}100%{transform:none}}
+.potlabel{position:absolute;left:14px;top:8px;font-size:13px;opacity:.6}
+.count{position:absolute;right:14px;top:8px;font-size:15px;opacity:.85;font-weight:800}
+.row{display:flex;gap:10px;margin-top:12px}
+.big{flex:1;border:0;border-radius:16px;padding:16px;font-size:22px;font-weight:900;box-shadow:0 5px 0 #0006}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #0006}
+.go{background:#3fbf5f}.go.ready{animation:glow 1s infinite}
+@keyframes glow{50%{box-shadow:0 5px 0 #0006,0 0 26px #7dff9b}}
+.clr{background:#6b6f8a;flex:0 0 96px}
+.msg{min-height:28px;text-align:center;font-size:19px;font-weight:700;margin-top:10px}
+.target{display:flex;align-items:center;justify-content:center;gap:14px;background:#ffffff14;border-radius:18px;padding:12px;margin-bottom:10px}
+.target .te{font-size:56px}
+.target b{font-size:28px;display:block}
+.target .fm{font-size:34px}
+.fm{font-family:Arial,sans-serif;font-weight:900;font-size:26px;letter-spacing:1px}
+.fm sub{font-size:.65em}
+.dots{display:flex;gap:4px;flex:1;justify-content:center}
+.dot{width:14px;height:14px;border-radius:4px;background:#ffffff30}
+.dot.ok{background:#4fdc6b}.dot.half{background:#ffcf3f}.dot.cur{outline:2px solid #fff}
+/* result card */
+.pop{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.pop.on{display:flex}
+.card{background:#fff;color:#222;border-radius:24px;padding:18px;width:min(460px,100%);text-align:center;animation:zoom .35s}
+@keyframes zoom{from{transform:scale(.6);opacity:0}}
+.card .ce{font-size:58px;line-height:1}
+.card h3{margin:6px 0 2px;font-size:32px}
+.card .where{font-size:18px;margin:8px 0 14px;line-height:1.45}
+.card .big{width:100%;color:#fff}
+.mol{width:100%;max-height:200px}
+.mol .a{animation:ain .5s backwards}
+.mol .b{animation:bin .4s backwards}
+.mol.still .a,.mol.still .b{animation:none}
+@keyframes ain{from{transform:scale(0);opacity:0}}
+@keyframes bin{from{opacity:0}}
+/* book */
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bk{border:0;background:#ffffff14;border-radius:16px;padding:10px;text-align:center}
+.bk .ce{font-size:40px}
+.bk b{display:block;font-size:18px;margin-top:2px}
+.bk.lock{opacity:.45}
+.bk.lock .ce{filter:grayscale(1) brightness(.4)}
+/* table */
+.ptwrap{overflow-x:auto;padding-bottom:6px}
+.pt{display:grid;grid-template-columns:repeat(18,minmax(38px,1fr));gap:3px;min-width:700px}
+.el{border:0;border-radius:6px;padding:3px 0;text-align:center;line-height:1.05;color:#222;min-height:48px;opacity:.55}
+.el.game{opacity:1;outline:3px solid #fff;box-shadow:0 0 12px #fff8}
+.el i{font-style:normal;font-size:10px;display:block}
+.el b{font-size:17px;font-family:Arial,sans-serif;display:block}
+.el s{text-decoration:none;font-size:10px;display:block}
+.k-metal{background:#ffb36b}.k-non{background:#8fe39a}.k-noble{background:#c7a6ff}.k-semi{background:#ffe07a}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:10px 0;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;background:var(--c)}
+.info{background:#ffffff14;border-radius:16px;padding:12px 14px;margin-top:10px;font-size:17px;min-height:60px;line-height:1.5}
+.res{text-align:center}
+.res .stars{font-size:52px}
+.res .score{font-size:30px;font-weight:900;margin:6px 0 16px}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.lens{position:relative;width:min(92vw,460px);aspect-ratio:1;margin:4px auto 0;border-radius:50%;border:10px solid #c8cbe0;box-shadow:0 0 0 6px #555b80,0 10px 30px #0008;overflow:hidden;background:#16213f}
+#zcv{width:100%;height:100%;display:block}
+.lens{transition:border-color .4s,box-shadow .4s}
+/* 돋보기 둘레 배경: 남극 / 화산 */
+.zstage{position:relative;border-radius:26px;padding:12px 8px 10px;overflow:hidden;transition:background .6s}
+.zstage>*:not(.deco){position:relative;z-index:1}
+.deco{position:absolute;inset:0;pointer-events:none;z-index:0}
+.zstage.cold{background:linear-gradient(#6b9fd4,#bfe0f8 62%,#f3fbff)}
+.zstage.cold .zstat{color:#123;text-shadow:0 1px 0 #fff8}
+.zstage.hot .zstat{text-shadow:0 1px 3px #000,0 0 6px #000}
+.zstage.hot{background:linear-gradient(#140302,#4a1005 55%,#9c2a06)}
+.deco .hill{position:absolute;bottom:-60px;border-radius:50%;background:#fff;box-shadow:inset 0 10px 20px #d6ecff}
+.deco .peng{position:absolute;bottom:14px;font-size:44px}
+.deco .flake{position:absolute;top:-20px;color:#fff;animation:flake linear infinite;opacity:.9}
+@keyframes flake{to{transform:translateY(110vh) translateX(30px)}}
+.deco .volc{position:absolute;bottom:0;width:46%;height:52%;background:linear-gradient(#2a120c,#120604);clip-path:polygon(0 100%,38% 8%,62% 8%,100% 100%)}
+.deco .volc::after{content:"";position:absolute;left:38%;right:38%;top:8%;height:14%;background:radial-gradient(#ffe14a,#ff6a00 60%,transparent 75%)}
+.deco .lava{position:absolute;left:0;right:0;bottom:0;height:42px;background:linear-gradient(#ffd23a,#ff6a1a 45%,#a81400);border-radius:50% 50% 0 0/18px 18px 0 0;animation:lavaw 2.4s ease-in-out infinite alternate;box-shadow:0 -10px 30px #ff6a1a}
+@keyframes lavaw{to{transform:scaleY(1.25) translateX(8px)}}
+.deco .ember{position:absolute;bottom:30px;width:6px;height:6px;border-radius:50%;background:#ffcf4a;box-shadow:0 0 8px #ff8a2a;animation:ember linear infinite}
+@keyframes ember{0%{transform:none;opacity:1}100%{transform:translate(20px,-420px);opacity:0}}
+.lens.cold{border-color:#eaf7ff;box-shadow:0 0 0 6px #8fc3ee,0 0 40px #bfe4ff}
+.lens.hot{border-color:#ffc58a;box-shadow:0 0 0 6px #d9602b,0 0 40px #ff7a2a}
+.zin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0}
+.zin.on{animation:zfade 1.7s forwards}
+.zin .zie{font-size:110px;animation:zgrow 1.7s forwards}
+.zin .zit{font-weight:900;font-size:22px;background:#000a;padding:4px 12px;border-radius:12px;margin-top:10px}
+@keyframes zfade{0%,55%{opacity:1;background:#16213f}100%{opacity:0;background:#16213f}}
+@keyframes zgrow{0%{transform:scale(.6)}100%{transform:scale(7)}}
+.zctl{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.zc{border:0;border-radius:14px;padding:12px 16px;font-size:19px;font-weight:900;background:#3f7de8;box-shadow:0 4px 0 #0006}
+.zc.on{background:#e86b3f}
+.zstat{text-align:center;min-height:24px;margin-top:8px;font-size:17px;line-height:1.5}
+.zfact{background:#ffd84d22;border:2px solid #ffd84d66;border-radius:14px;padding:8px 12px;margin-top:10px;font-size:16px;line-height:1.55}
+.zfact:empty{display:none}
+.zfact div+div{margin-top:4px}
+.zleg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.zl{display:flex;align-items:center;gap:10px;border:0;background:#ffffff14;border-radius:14px;padding:8px 10px;text-align:left}
+.zl.on{background:#ffd84d;color:#222}
+.zl .mol.lg{width:60px;height:38px;flex:none}
+.zl .atom{flex:none}
+.zl b{display:block;font-size:17px}.zl small{opacity:.85;font-size:13px}
+.lstage{position:relative;height:330px;display:flex;align-items:flex-end;justify-content:center;border-radius:22px;background:linear-gradient(#26305e,#1b2246);overflow:hidden}
+.lstage.quake{animation:quake .6s}
+@keyframes quake{10%,50%,90%{transform:translate(-9px,4px)}30%,70%{transform:translate(9px,-4px)}}
+.table{position:absolute;left:0;right:0;bottom:0;height:26px;background:linear-gradient(#8a6440,#5d4128)}
+.beaker{position:relative;width:200px;height:240px;margin-bottom:26px;border:6px solid rgba(220,235,255,.75);border-top:none;border-radius:0 0 28px 28px;z-index:1;
+  background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 40%,rgba(255,255,255,.1))}
+.beaker::before{content:"";position:absolute;left:-14px;right:-14px;top:0;height:6px;background:rgba(220,235,255,.75);border-radius:4px}
+.liq{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:0 0 22px 22px;transition:height .5s;box-shadow:inset 0 5px 0 rgba(255,255,255,.75),inset 0 -20px 30px rgba(0,40,120,.18)}
+.solids{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;flex-wrap:wrap;gap:2px;font-size:34px}
+.so{transition:filter 2s,opacity 1.4s}
+.so.rusty,.so.rusting{filter:sepia(1) saturate(4) hue-rotate(-30deg) brightness(.75)}
+.so.melt{opacity:0;transform:scale(.4);transition:opacity 1.4s,transform 1.4s}
+.so.faint{font-size:18px;opacity:.7}
+.candle{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:56px;line-height:1}
+.candle .flame{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:30px;display:none;animation:flick .4s infinite alternate}
+.candle.lit .flame{display:block}
+@keyframes flick{to{transform:translateX(-50%) scale(1.1,1.2)}}
+.gasbox{position:absolute;left:4px;right:4px;top:10px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.gchip{border-radius:20px;padding:2px 10px;font-size:14px;font-weight:800;color:#222;opacity:.9;animation:floaty 2s ease-in-out infinite alternate}
+@keyframes floaty{to{transform:translateY(-6px)}}
+.bub{position:absolute;bottom:8px;border-radius:50%;background:rgba(255,255,255,.75);border:1px solid #fff;animation:bub linear forwards}
+@keyframes bub{to{transform:translateY(var(--h));opacity:.2}}
+.foamx{position:absolute;left:-10px;right:-10px;bottom:20%;height:0;border-radius:50% 50% 30% 30%;animation:foamup 2.6s ease-out forwards;box-shadow:inset 0 -10px 20px #0002;z-index:2}
+.foamx.tall{animation-name:foamtall}
+@keyframes foamup{0%{height:0}50%{height:95%}80%{height:105%;opacity:1}100%{height:100%;opacity:0}}
+@keyframes foamtall{0%{height:0}45%{height:150%}80%{height:160%;transform:scaleX(1.25);opacity:1}100%{height:150%;opacity:0}}
+.labfx{position:absolute;inset:0;pointer-events:none;z-index:3}
+.flash{position:absolute;inset:0;background:#fff;animation:flashx .7s forwards}
+.flash.small{background:#ffe9a8;animation-duration:.4s}
+@keyframes flashx{from{opacity:1}to{opacity:0}}
+.ring{position:absolute;left:50%;top:55%;width:40px;height:40px;margin:-20px;border-radius:50%;border:8px solid #ffd84d;animation:ring .9s forwards}
+@keyframes ring{to{transform:scale(14);opacity:0}}
+.bigfx{position:absolute;left:0;right:0;top:28%;text-align:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 4px 0 #e8452e,0 0 20px #000;animation:bigx 1.6s forwards}
+.bigfx.huge{font-size:84px}.bigfx.mid{font-size:34px;text-shadow:0 3px 0 #3f7de8,0 0 14px #000}
+@keyframes bigx{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.15);opacity:1}70%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+.zip{position:absolute;top:40%;font-size:28px;animation:zip 1.5s linear forwards}
+@keyframes zip{0%{left:10%}20%{left:70%}40%{left:25%}60%{left:75%}80%{left:30%}100%{left:60%;opacity:.2;transform:scale(.4)}}
+.spark{position:absolute;top:36%;font-size:20px;animation:bigx .6s forwards}
+.smoke{position:absolute;left:44%;bottom:80px;font-size:36px;animation:smoke 1.5s forwards}
+@keyframes smoke{to{transform:translateY(-120px) scale(1.6);opacity:0}}
+.burst{position:absolute;left:50%;bottom:30%;font-size:40px;transform:translateX(-50%);animation:burst 1.6s forwards}
+@keyframes burst{30%{font-size:120px}100%{font-size:90px;opacity:0}}
+.blue{position:absolute;left:50%;bottom:20%;width:70px;height:120px;margin-left:-35px;border-radius:50% 50% 40% 40%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 80%,#e6f0ff,#3a7bff 45%,rgba(58,123,255,0) 72%);animation:blue 2.2s forwards}
+@keyframes blue{0%{transform:scaleY(.2);opacity:0}15%{transform:scaleY(1.1);opacity:1}85%{opacity:1}100%{opacity:0}}
+.steam{position:absolute;bottom:70%;font-size:30px;animation:smoke 1.6s forwards}
+.rods .rod{position:absolute;top:-30px;bottom:10px;width:8px;background:#555;border-radius:4px}
+.rods .rod i{position:absolute;top:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:13px;font-weight:900;background:#fff;color:#222;border-radius:8px;padding:0 6px}
+.rods .bat{position:absolute;top:-62px;left:50%;transform:translateX(-50%);font-size:28px}
+.contents{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px;min-height:30px}
+.cchip{background:#ffffff1c;border-radius:14px;padding:3px 10px;font-size:15px}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.tl{border:0;border-radius:14px;padding:8px 2px;background:#e86b3f;font-weight:800;font-size:15px;box-shadow:0 4px 0 #0006;display:flex;flex-direction:column;align-items:center}
+.tl b{font-size:28px}.tl.wash{background:#6b6f8a}
+.tl:active,.sh:active{transform:translateY(3px)}
+.shelf{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.sh{border:0;border-radius:14px;padding:8px 2px;background:#ffffff16;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700}
+.sh .se{font-size:32px;line-height:1.1}
+.tank{position:relative;display:block;width:24px;height:38px;border-radius:10px 10px 6px 6px;box-shadow:inset -4px 0 0 #0003}
+.tank i{position:absolute;left:8px;top:-7px;width:8px;height:8px;background:#777;border-radius:2px}
+.weq{font-weight:900;font-size:18px;background:#f3f0ff;border-radius:10px;padding:6px;color:#4a2ea0}
+.eq{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin-top:10px}
+.eqm{display:flex;flex-direction:column;align-items:center;position:relative}
+.eqm b{position:absolute;left:-4px;top:-2px;color:#e86b3f}
+.eqm svg{width:66px;height:46px}.eqm small{font-size:12px;color:#666}
+.eqp{font-size:24px;font-weight:900;color:#888}
+.cons{font-size:13px;color:#2a7a3a;margin-top:4px}
+.danger{background:#fff1e6;border:2px solid #ffb27a;border-radius:10px;padding:6px 8px;margin:10px 0 4px;font-size:14px;color:#8a3a00}
+.nh{margin:14px 4px 8px;font-size:18px}
+.card{max-height:92vh;overflow:auto}
+.foot{text-align:center;opacity:.55;font-size:12px;margin-top:22px}
+.conf{position:fixed;top:-40px;font-size:28px;animation:fall linear forwards;z-index:30;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<section id="menu" class="screen on">
+  <h1>⚗️ 원소 블록 공방</h1>
+  <div class="sub">원소 블록을 합쳐서 세상의 물질을 만들어 봐요</div>
+  <div class="menu" id="menuBox"></div>
+  <div class="foot">세상의 모든 것은 아주 작은 블록, 원자로 되어 있어요 · 공 색깔은 과학자들이 쓰는 원소 색이에요</div>
+</section>
+
+<section id="zoomList" class="screen">
+  <div class="top"><button class="ib" data-home>🏠</button><h2>🔍 들여다보기</h2></div>
+  <div class="sub">늘 보던 것을 아주아주 크게 확대해 봐요</div>
+  <div class="book" id="zlist"></div>
+</section>
+
+<section id="zoom" class="screen">
+  <div class="top"><button class="ib" id="zBack">⬅️</button><h2 id="zTitle"></h2><button class="ib" id="zSay">🔊</button></div>
+  <div class="zstage" id="zStage"><div class="deco" id="zDeco"></div>
+  <div class="lens"><canvas id="zcv"></canvas><div id="zin" class="zin"></div></div>
+  <div class="zctl" id="zCtl"></div>
+  <div class="zstat" id="zStat"></div>
+  </div>
+  <div class="zfact" id="zFact"></div>
+  <div class="zleg" id="zLeg"></div>
+  <div class="info" id="zText"></div>
+  <div class="foot">분자 크기와 개수는 보기 쉽게 고른 거예요. 실제 분자는 이것보다 훨씬 작고 훨씬 많아요.</div>
+</section>
+
+<section id="lab" class="screen">
+  <div class="top"><button class="ib" data-home>🏠</button><h2>⚗️ 가상 실험실</h2><button class="ib" id="labNote" style="width:auto;padding:0 12px;font-size:17px;font-weight:800"></button></div>
+  <div class="lstage" id="lstage">
+    <div class="beaker" id="beaker">
+      <div class="gasbox" id="gasBox"></div>
+      <div class="liq" id="liq"></div>
+      <div class="candle" id="candle">🕯️<span class="flame">🔥</span></div>
+      <div class="solids" id="solids"></div>
+    </div>
+    <div class="table"></div>
+    <div class="labfx" id="labFx"></div>
+  </div>
+  <div class="msg" id="labMsg"></div>
+  <div class="contents" id="contents"></div>
+  <div class="tools" id="tools"></div>
+  <div class="shelf" id="shelf"></div>
+  <div class="foot">화면 속 실험이에요. 진짜 화학 실험은 꼭 어른·선생님과 함께, 보호 장비를 쓰고 해요.</div>
+</section>
+
+<section id="notes" class="screen">
+  <div class="top"><button class="ib" id="notesBack">⬅️</button><h2>📓 실험 노트</h2><b id="noteCount"></b></div>
+  <div id="noteBox"></div>
+</section>
+
+<section id="craft" class="screen">
+  <div class="top"><button class="ib" data-home>🏠</button><h2 id="craftTitle">🧪 만들기</h2><div class="dots" id="dots"></div><button class="ib" id="sayBtn">🔊</button></div>
+  <div class="target" id="target" style="display:none"></div>
+  <div class="pot" id="pot"></div>
+  <div class="msg" id="msg"></div>
+  <div class="row"><button class="big clr" id="clrBtn">🧹</button><button class="big go" id="goBtn">✨ 합치기</button></div>
+  <div class="palette" id="palette"></div>
+</section>
+
+<section id="book" class="screen">
+  <div class="top"><button class="ib" data-home>🏠</button><h2>📒 물질 도감</h2><b id="bookCount"></b></div>
+  <div class="book" id="bookBox"></div>
+</section>
+
+<section id="table" class="screen">
+  <div class="top"><button class="ib" data-home>🏠</button><h2>🗺️ 원소 지도 (주기율표)</h2></div>
+  <div class="legend"><span style="--c:#ffb36b">금속</span><span style="--c:#ffe07a">준금속</span><span style="--c:#8fe39a">비금속</span><span style="--c:#c7a6ff">비활성 기체</span><span>⬜ 테두리 = 공방에서 쓰는 원소</span></div>
+  <div class="ptwrap"><div class="pt" id="pt"></div></div>
+  <div class="info" id="elInfo">원소를 눌러 보세요. 번호는 원자 속 양성자 개수예요. 오른쪽으로 갈수록, 아래로 갈수록 번호가 커져요.</div>
+</section>
+
+<section id="result" class="screen">
+  <div class="res">
+    <h1>잘했어요!</h1>
+    <div class="stars" id="rStars"></div>
+    <div class="score" id="rScore"></div>
+    <div class="row"><button class="big clr" style="flex:1" data-home>🏠</button><button class="big go" id="rAgain">▶ 한 번 더</button></div>
+  </div>
+</section>
+
+<div class="pop" id="pop"><div class="card" id="popCard"></div></div>
+
+<script>
+/* ===== 원소 ===== */
+const EL = {
+  H:{ko:'수소', c:'#f4f4f4', t:'#333', r:.32, n:1, ex:'우주에서 가장 많고, 가장 가벼운 원소예요. 물 속에도 들어 있어요.'},
+  C:{ko:'탄소', c:'#3a3a3a', t:'#fff', r:.42, n:6, ex:'연필심과 다이아몬드가 모두 탄소예요! 우리 몸에도 아주 많아요.'},
+  N:{ko:'질소', c:'#3b6cf0', t:'#fff', r:.42, n:7, ex:'우리가 숨 쉬는 공기의 대부분(10개 중 8개)이 질소예요.'},
+  O:{ko:'산소', c:'#e8352e', t:'#fff', r:.42, n:8, ex:'숨 쉴 때 꼭 필요하고, 불이 타려면 산소가 있어야 해요.'},
+  Na:{ko:'나트륨', c:'#9b59d6', t:'#fff', r:.5, n:11, ex:'물에 닿으면 펑 하고 반응하는 무른 금속이에요. 소금 속에 들어 있어요.'},
+  Cl:{ko:'염소', c:'#2fb84a', t:'#fff', r:.48, n:17, ex:'수영장 소독약 냄새의 주인공이에요. 소금 속에도 들어 있어요.'},
+  Ca:{ko:'칼슘', c:'#c9c9a3', t:'#333', r:.5, n:20, ex:'뼈와 이를 튼튼하게 하는 원소예요. 우유에 많아요.'},
+  Fe:{ko:'철', c:'#d9822b', t:'#fff', r:.5, n:26, ex:'못, 자동차, 다리를 만드는 금속이에요. 피 속에도 조금 있어요.'}
+};
+const ORDER = ['H','O','C','N','Na','Cl','Ca','Fe'];
+
+/* ===== 물질: 원자(위치)와 결합. 결합 숫자 0 = 이온(점선) ===== */
+const M = [
+  {id:'h2o', ko:'물', e:'💧', f:'H2O', at:[['O',0,0],['H',-.8,.6],['H',.8,.6]], b:[[0,1,1],[0,2,1]], w:'마시는 물, 비, 바다, 우리 몸의 절반 이상이 물이에요.'},
+  {id:'o2', ko:'산소 기체', e:'🫁', f:'O2', at:[['O',-.6,0],['O',.6,0]], b:[[0,1,2]], w:'숨 쉴 때 들이마시는 기체예요. 나무와 풀이 만들어 줘요.'},
+  {id:'h2', ko:'수소 기체', e:'🚀', f:'H2', at:[['H',-.45,0],['H',.45,0]], b:[[0,1,1]], w:'가장 가벼운 기체예요. 로켓 연료로도 써요.'},
+  {id:'n2', ko:'질소 기체', e:'🌬️', f:'N2', at:[['N',-.6,0],['N',.6,0]], b:[[0,1,3]], w:'공기의 대부분이에요. 과자 봉지를 빵빵하게 채우는 기체예요.'},
+  {id:'co2', ko:'이산화탄소', e:'🥤', f:'CO2', at:[['O',-1.2,0],['C',0,0],['O',1.2,0]], b:[[0,1,2],[1,2,2]], w:'숨을 내쉴 때 나와요. 콜라와 사이다의 톡 쏘는 거품이에요.'},
+  {id:'co', adv:'stove', ko:'일산화탄소', e:'⚠️', f:'CO', at:[['C',-.6,0],['O',.6,0]], b:[[0,1,3]], w:'보이지도 않고 냄새도 없는 위험한 가스예요. 불 피울 땐 꼭 창문을 열어요!'},
+  {id:'ch4', ko:'메탄', e:'🔥', f:'CH4', at:[['C',0,0],['H',0,-1],['H',0,1],['H',-1,0],['H',1,0]], b:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]], w:'가스레인지 불꽃의 연료예요. 소 방귀와 트림에도 들어 있어요!'},
+  {id:'nh3', ko:'암모니아', e:'🚽', f:'NH3', at:[['N',0,-.3],['H',-.95,.45],['H',0,.75],['H',.95,.45]], b:[[0,1,1],[0,2,1],[0,3,1]], w:'화장실 지린내의 주인공이에요. 식물 비료를 만들 때도 써요.'},
+  {id:'nacl', ko:'소금', e:'🧂', f:'NaCl', at:[['Na',-.6,0],['Cl',.6,0]], b:[[0,1,0]], w:'음식의 짠맛! 바닷물에 녹아 있어요. 작은 네모 알갱이 모양이에요.'},
+  {id:'hcl', adv:'lv', ko:'염산', e:'🫃', f:'HCl', at:[['H',-.55,0],['Cl',.6,0]], b:[[0,1,1]], w:'우리 배 속 위에서 음식을 녹이는 위산이 이거예요. 아주 시큼하고 강해요.'},
+  {id:'o3', adv:'lv', ko:'오존', e:'☀️', f:'O3', at:[['O',-1,.4],['O',0,-.2],['O',1,.4]], b:[[0,1,2],[1,2,1]], w:'하늘 높은 곳에서 햇빛의 해로운 자외선을 막아 주는 방패예요.'},
+  {id:'h2o2', ko:'과산화수소', e:'🩹', f:'H2O2', at:[['H',-1.3,-.5],['O',-.5,0],['O',.5,0],['H',1.3,.5]], b:[[0,1,1],[1,2,1],[2,3,1]], w:'상처 소독약이에요. 바르면 거품이 보글보글 나요.'},
+  {id:'fe2o3', ko:'녹', e:'🔩', f:'Fe2O3', at:[['O',-1.6,.45],['Fe',-.8,-.2],['O',0,.45],['Fe',.8,-.2],['O',1.6,.45]], b:[[0,1,1],[1,2,1],[2,3,1],[3,4,1]], w:'철이 물과 공기 속 산소를 만나면 빨갛게 녹이 슬어요.'},
+  {id:'caco3', ko:'탄산칼슘', e:'🐚', f:'CaCO3', at:[['C',.55,0],['O',.55,-.95],['O',1.35,.5],['O',-.25,.5],['Ca',-1.35,-.15]], b:[[0,1,2],[0,2,1],[0,3,1],[3,4,0]], w:'조개껍데기, 달걀 껍데기, 분필이 모두 이거예요.'},
+  {id:'nahco3', ko:'베이킹소다', e:'🧁', f:'NaHCO3', at:[['C',.4,0],['O',.4,-.95],['O',1.2,.5],['O',-.4,.5],['H',1.95,.15],['Na',-1.45,.1]], b:[[0,1,2],[0,2,1],[0,3,1],[2,4,1],[3,5,0]], w:'빵과 케이크를 부풀게 해요. 식초를 부으면 거품이 부글부글!'}
+];
+M.forEach(m => { m.cnt = {}; m.at.forEach(([s]) => m.cnt[s] = (m.cnt[s] || 0) + 1); m.n = m.at.length; });
+const eul = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c % 28 ? '을' : '를'); };   // 물을 / 소금을 / 오존을 / 베이킹소다를
+const fmHTML = f => f.replace(/(\d+)/g, '<sub>$1</sub>');
+const potKey = arr => { const c = {}; arr.forEach(s => c[s] = (c[s] || 0) + 1); return c; };
+const same = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every(k => a[k] === b[k]); };
+const fits = (pot, m) => Object.keys(pot).every(k => (m.cnt[k] || 0) >= pot[k]);   // 아직 더 넣으면 되는지
+
+/* ===== 저장 ===== */
+const KEY = 'element-craft-v1';
+let SAVE = {found:[], lv:{max:1, cur:1}, best:{}, unl:[]};
+try { Object.assign(SAVE, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) {}
+const unlocked = m => !m.adv || SAVE.lv.max >= 3 || SAVE.unl.includes(m.id);
+const lockMsg = m => m.adv === 'stove' ? '🔍 들여다보기의 가스레인지 불꽃을 보면 만들 수 있어요' : '🔒 이 물질은 미션 어려움 단계가 열리면 만날 수 있어요';
+const save = () => localStorage.setItem(KEY, JSON.stringify(SAVE));
+
+/* ===== 소리 ===== */
+let AC;
+const ac = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); try { navigator.audioSession.type = 'playback'; } catch(e) {} } if (AC.state === 'suspended') AC.resume(); return AC; };
+function tone(f, d = .12, type = 'sine', v = .2, at = 0){
+  const a = ac(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at;
+  o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02);
+}
+const sfx = {
+  pop: () => tone(520 + Math.random() * 200, .1, 'triangle', .25),
+  no: () => { tone(220, .18, 'square', .12); tone(180, .22, 'square', .1, .1); },
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .22, i * .09)),
+  tap: () => tone(700, .05, 'sine', .15)
+};
+let VOICE = null;
+function pickVoice(){ const v = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)); VOICE = v.find(v => /yuna|sora|google|heami|sunhi/i.test(v.name)) || v[0] || null; }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(t){
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; if (VOICE) u.voice = VOICE;
+  speechSynthesis.speak(u);
+}
+
+/* ===== 화면 ===== */
+const $ = id => document.getElementById(id);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); }
+const atomHTML = (s, extra = '') => `<span class="atom ${extra}" style="background:${EL[s].c};color:${EL[s].t}">${s}</span>`;
+
+const LEVELS = [
+  {name:'쉬움', tip:'빈 자리에 맞는 블록을 넣어요'},
+  {name:'보통', tip:'화학식을 보고 만들어요'},
+  {name:'어려움', tip:'이름만 보고 만들어요'}
+];
+function renderMenu(){
+  const L = SAVE.lv;
+  $('menuBox').innerHTML = `
+    <button class="mbtn" style="background:#2aa5a0" data-go="zoom"><span class="e">🔍</span><span><b>들여다보기</b><small>공기·물·우유 속을 아주 크게 확대해요</small></span></button>
+    <button class="mbtn" style="background:#c0396b" data-go="lab"><span class="e">⚗️</span><span><b>가상 실험실</b><small>섞고 불 붙이고 펑! 진짜 같은 실험</small></span><span class="st">📓 ${(SAVE.lab || []).filter(i => typeof RX === 'undefined' || !RX[i] || !RX[i].phys).length}</span></button>
+    <button class="mbtn" style="background:#3f7de8" data-go="free"><span class="e">🧪</span><span><b>만들기</b><small>블록을 마음대로 넣고 합쳐 봐요</small></span><span class="st">${SAVE.found.length} / ${M.length}</span></button>
+    <button class="mbtn" style="background:#e86b3f" data-go="mission"><span class="e">🎯</span><span><b>미션</b><small>${LEVELS[L.cur - 1].tip}</small></span><span class="st">${LEVELS[L.cur - 1].name}</span></button>
+    <div class="lvrow">${LEVELS.map((l, i) => `<button class="lvb${i + 1 === L.cur ? ' on' : ''}" data-lv="${i + 1}" ${i + 1 > L.max ? 'disabled' : ''}>${i + 1 > L.max ? '🔒' : l.name}</button>`).join('')}</div>
+    <button class="mbtn" style="background:#4aa35a" data-go="book"><span class="e">📒</span><span><b>물질 도감</b><small>만든 물질을 모아 봐요</small></span></button>
+    <button class="mbtn" style="background:#8a5cd6" data-go="table"><span class="e">🗺️</span><span><b>원소 지도</b><small>주기율표에서 원소들이 사는 곳</small></span></button>`;
+}
+$('menuBox').onclick = e => {
+  ac();
+  const l = e.target.closest('[data-lv]'); if (l) { SAVE.lv.cur = +l.dataset.lv; save(); sfx.tap(); renderMenu(); return; }
+  const b = e.target.closest('[data-go]'); if (!b) return; sfx.tap();
+  ({zoom:openZoomList, lab:openLab, free:startFree, mission:startMission, book:openBook, table:openTable})[b.dataset.go]();
+};
+document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { sfx.tap(); speechSynthesis && speechSynthesis.cancel(); renderMenu(); show('menu'); });
+
+/* ===== 만들기 / 미션 공통 ===== */
+let POT = [], MODE = 'free', Q = [], qi = 0, res = [], cur = null;
+$('palette').innerHTML = ORDER.map(s => `<button class="pbtn" data-s="${s}">${atomHTML(s)}<span>${EL[s].ko}</span></button>`).join('');
+$('palette').onclick = e => {
+  const b = e.target.closest('[data-s]'); if (!b) return;
+  if (POT.length >= 8) { msg('냄비가 꽉 찼어요! 🧹로 비워요'); sfx.no(); return; }
+  POT.push(b.dataset.s); sfx.pop(); say(EL[b.dataset.s].ko); drawPot();
+};
+$('pot').onclick = e => {   // 넣은 블록을 누르면 하나 빼기
+  const a = e.target.closest('.atom:not(.ghost)'); if (!a) return;
+  POT.splice(+a.dataset.i, 1); sfx.tap(); drawPot();
+};
+$('clrBtn').onclick = () => { POT = []; sfx.tap(); drawPot(); msg(''); };
+$('goBtn').onclick = combine;
+$('sayBtn').onclick = () => { if (MODE === 'mission' && cur) say(eul(cur.m.ko) + ' 만들어 봐요'); else say('원소 블록을 넣고 합치기를 눌러요'); };
+function msg(t){ $('msg').textContent = t; }
+
+function drawPot(){
+  const pc = potKey(POT);
+  let ghosts = [];
+  if (MODE === 'mission' && cur && (SAVE.lv.cur === 1 || cur.hint)) {   // 빈 자리 보여 주기
+    const left = {...cur.m.cnt}; POT.forEach(s => { if (left[s]) left[s]--; });
+    ghosts = Object.entries(left).flatMap(([s, k]) => Array(Math.max(0, k)).fill(s));
+  }
+  $('pot').innerHTML = `<span class="potlabel">공방 냄비</span>${POT.length ? `<span class="count">블록 ${POT.length}개</span>` : ''}` +
+    (POT.length || ghosts.length ? POT.map((s, i) => atomHTML(s).replace('<span class="atom ', `<span data-i="${i}" class="atom `)).join('') + ghosts.map(s => atomHTML(s, 'ghost')).join('')
+      : '<span class="hint">아래 원소 블록을 눌러 넣어요 👇</span>');
+  const ready = MODE === 'mission' ? cur && same(pc, cur.m.cnt) : M.some(m => unlocked(m) && same(pc, m.cnt));
+  $('goBtn').classList.toggle('ready', !!ready);
+}
+
+function combine(){
+  ac();
+  if (!POT.length) { msg('먼저 블록을 넣어요 👇'); sfx.no(); return; }
+  const pc = potKey(POT);
+  if (MODE === 'mission') {
+    if (same(pc, cur.m.cnt)) return success(cur.m);
+    cur.miss++; cur.hint = true; sfx.no(); $('pot').classList.add('shake'); setTimeout(() => $('pot').classList.remove('shake'), 400);
+    const over = Object.keys(pc).some(k => pc[k] > (cur.m.cnt[k] || 0));
+    msg(over ? '어떤 블록이 너무 많거나 필요 없어요. 눌러서 빼 봐요' : '조금 모자라요! 빈 자리를 채워 봐요');
+    say(over ? '필요 없는 블록이 있어요' : '조금 모자라요');
+    drawPot(); return;
+  }
+  const m = M.find(m => same(pc, m.cnt));
+  if (m && !unlocked(m)) { sfx.no(); msg(lockMsg(m)); say('아직 잠겨 있는 물질이에요'); return; }
+  if (m) return success(m);
+  sfx.no(); $('pot').classList.add('shake'); setTimeout(() => $('pot').classList.remove('shake'), 400);
+  const close = M.find(m => unlocked(m) && fits(pc, m));
+  msg(close ? '거의 다 왔어요! 블록을 더 넣어 봐요 🤔' : '이 조합은 공방에 아직 없는 물질이에요. 다르게 해 봐요');
+  say(close ? '거의 다 왔어요' : '다르게 해 봐요');
+}
+
+/* 분자 그림 (공과 막대) */
+function molSVG(m, anim = true){
+  const xs = m.at.map(a => a[1]), ys = m.at.map(a => a[2]), pad = .75;
+  const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+  const bonds = m.b.map(([i, j, k], n) => {
+    const [, ax, ay] = m.at[i], [, bx, by] = m.at[j];
+    if (k === 0) return `<line class="b" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#999" stroke-width=".07" stroke-dasharray=".12 .1" style="animation-delay:${.4 + n * .08}s"/>`;
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy), nx = -dy / L * .13, ny = dx / L * .13;
+    return Array.from({length:k}, (_, q) => { const o = q - (k - 1) / 2;
+      return `<line class="b" x1="${ax + nx * o}" y1="${ay + ny * o}" x2="${bx + nx * o}" y2="${by + ny * o}" stroke="#888" stroke-width=".1" stroke-linecap="round" style="animation-delay:${.4 + n * .08}s"/>`; }).join('');
+  }).join('');
+  const atoms = m.at.map(([s, x, y], n) => { const e = EL[s];
+    return `<g class="a" style="transform-origin:${x}px ${y}px;animation-delay:${n * .08}s"><circle cx="${x}" cy="${y}" r="${e.r}" fill="${e.c}" stroke="#0004" stroke-width=".04"/><circle cx="${x - e.r * .35}" cy="${y - e.r * .35}" r="${e.r * .28}" fill="#fff6"/><text x="${x}" y="${y + e.r * .3}" font-size="${e.r * .85}" text-anchor="middle" fill="${e.t}" font-family="Arial" font-weight="900">${s}</text></g>`; }).join('');
+  return `<svg class="mol${anim ? '' : ' still'}" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}">${bonds}${atoms}</svg>`;
+}
+function card(m, btn, isNew){
+  $('popCard').innerHTML = `<div class="ce">${m.e}</div>${molSVG(m)}<h3>${m.ko}</h3><div class="fm">${fmHTML(m.f)}</div>
+    <div style="font-size:15px;color:#666;margin-top:4px">${Object.entries(m.cnt).map(([s, k]) => `${EL[s].ko} ${k}개`).join(' + ')}</div>
+    <div class="where">${m.w}</div>${isNew ? '<div style="font-weight:900;color:#e86b3f;margin-bottom:10px">🆕 도감에 새로 모았어요!</div>' : ''}
+    <button class="big go" id="popBtn">${btn}</button>`;
+  $('pop').classList.add('on');
+  return new Promise(r => $('popBtn').onclick = () => { sfx.tap(); speechSynthesis && speechSynthesis.cancel(); $('pop').classList.remove('on'); r(); });
+}
+async function success(m){
+  sfx.win(); msg('');
+  const isNew = !SAVE.found.includes(m.id);
+  if (isNew) { SAVE.found.push(m.id); save(); }
+  setTimeout(() => say(`${m.ko}! ${m.w}`), 450);
+  if (MODE === 'mission') {
+    res[qi] = cur.miss ? .5 : 1; dots();
+    await card(m, qi + 1 < Q.length ? '다음 ▶' : '끝! 🎉', isNew);
+    qi++; nextMission();
+  } else {
+    await card(m, '계속 만들기 ▶', isNew);
+    POT = []; drawPot();
+  }
+}
+
+/* ===== 만들기 ===== */
+function startFree(){
+  MODE = 'free'; POT = []; $('craftTitle').textContent = '🧪 만들기'; $('target').style.display = 'none'; $('dots').innerHTML = '';
+  msg('블록을 넣고 ✨ 합치기를 눌러 봐요. 물(💧)부터 만들어 볼까요?'); drawPot(); show('craft');
+}
+
+/* ===== 미션 ===== */
+function startMission(){
+  MODE = 'mission';
+  const lv = SAVE.lv.cur;
+  const pool = lv === 1 ? M.filter(m => m.n <= 4 && !m.adv) : lv === 2 ? M.filter(m => !m.adv) : M;
+  Q = shuffle(pool.slice()).slice(0, 10); qi = 0; res = [];
+  $('craftTitle').textContent = `🎯 ${LEVELS[lv - 1].name}`;
+  show('craft'); nextMission();
+}
+function dots(){ $('dots').innerHTML = Q.map((_, i) => `<div class="dot ${res[i] === undefined ? '' : res[i] === 1 ? 'ok' : 'half'}${i === qi ? ' cur' : ''}"></div>`).join(''); }
+function nextMission(){
+  if (qi >= Q.length) return finish();
+  cur = {m:Q[qi], miss:0, hint:false}; POT = []; dots();
+  const lv = SAVE.lv.cur, m = cur.m;
+  $('target').style.display = 'flex';
+  $('target').innerHTML = `<span class="te">${m.e}</span><span><b>${m.ko}</b>${lv <= 2 ? `<span class="fm">${fmHTML(m.f)}</span>` : '<span style="opacity:.75">무엇으로 만들까요?</span>'}</span>`;
+  msg(lv === 1 ? '빈 자리에 맞는 블록을 넣어요' : lv === 2 ? '화학식의 작은 숫자는 그 블록의 개수예요' : '틀리면 빈 자리가 보여요');
+  drawPot(); say(`${eul(m.ko)} 만들어 봐요`);
+}
+function finish(){
+  const sc = res.reduce((a, b) => a + b, 0), stars = sc >= 9.5 ? 3 : sc >= 7 ? 2 : 1;
+  $('rStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  let lvup = '';
+  if (sc >= 9 && SAVE.lv.cur === SAVE.lv.max && SAVE.lv.max < LEVELS.length) { SAVE.lv.max++; SAVE.lv.cur = SAVE.lv.max; lvup = `<br>🎉 ${LEVELS[SAVE.lv.max - 1].name} 열림!`; }
+  save();
+  $('rScore').innerHTML = `${Math.round(sc * 10) / 10} / ${Q.length}${lvup}`;
+  show('result'); sfx.win(); say(stars === 3 ? '완벽해요!' : '잘했어요!');
+  if (stars === 3) for (let k = 0; k < 30; k++) { const e = document.createElement('div'); e.className = 'conf'; e.textContent = ['⚗️','✨','💧','🧂','⭐'][k % 5];
+    e.style.left = Math.random() * 100 + 'vw'; e.style.animationDuration = (1.8 + Math.random() * 1.5) + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 4000); }
+}
+$('rAgain').onclick = () => { sfx.tap(); startMission(); };
+
+/* ===== 도감 ===== */
+function openBook(){
+  $('bookCount').textContent = `${SAVE.found.length} / ${M.length}`;
+  $('bookBox').innerHTML = M.map(m => SAVE.found.includes(m.id)
+    ? `<button class="bk" data-id="${m.id}"><div class="ce">${m.e}</div><b>${m.ko}</b><span class="fm" style="font-size:18px">${fmHTML(m.f)}</span></button>`
+    : `<button class="bk lock" data-id="${m.id}"><div class="ce">${m.e}</div><b>???</b><span style="font-size:13px">${unlocked(m) ? `원소 ${m.n}개` : m.adv === 'stove' ? '🔥 불꽃을 들여다보면 열려요' : '🔒 어려움 단계'}</span></button>`).join('');
+  show('book');
+}
+$('bookBox').onclick = e => {
+  const b = e.target.closest('.bk'); if (!b) return; ac();
+  const m = M.find(m => m.id === b.dataset.id);
+  if (b.classList.contains('lock')) { sfx.no(); say(unlocked(m) ? `원소 ${m.n}개로 만드는 물질이에요. 만들기에서 찾아봐요` : '아직 잠겨 있어요'); return; }
+  sfx.tap(); say(`${m.ko}. ${m.w}`); card(m, '닫기');
+};
+
+/* ===== 원소 지도: 주기율표 1~4줄 ===== */
+const PT = [
+  [1,'H','수소',1,1,'non'],[2,'He','헬륨',1,18,'noble'],
+  [3,'Li','리튬',2,1,'metal'],[4,'Be','베릴륨',2,2,'metal'],[5,'B','붕소',2,13,'semi'],[6,'C','탄소',2,14,'non'],[7,'N','질소',2,15,'non'],[8,'O','산소',2,16,'non'],[9,'F','플루오린',2,17,'non'],[10,'Ne','네온',2,18,'noble'],
+  [11,'Na','나트륨',3,1,'metal'],[12,'Mg','마그네슘',3,2,'metal'],[13,'Al','알루미늄',3,13,'metal'],[14,'Si','규소',3,14,'semi'],[15,'P','인',3,15,'non'],[16,'S','황',3,16,'non'],[17,'Cl','염소',3,17,'non'],[18,'Ar','아르곤',3,18,'noble'],
+  [19,'K','칼륨',4,1,'metal'],[20,'Ca','칼슘',4,2,'metal'],[21,'Sc','스칸듐',4,3,'metal'],[22,'Ti','타이타늄',4,4,'metal'],[23,'V','바나듐',4,5,'metal'],[24,'Cr','크로뮴',4,6,'metal'],[25,'Mn','망가니즈',4,7,'metal'],[26,'Fe','철',4,8,'metal'],[27,'Co','코발트',4,9,'metal'],[28,'Ni','니켈',4,10,'metal'],[29,'Cu','구리',4,11,'metal'],[30,'Zn','아연',4,12,'metal'],[31,'Ga','갈륨',4,13,'metal'],[32,'Ge','저마늄',4,14,'semi'],[33,'As','비소',4,15,'semi'],[34,'Se','셀레늄',4,16,'non'],[35,'Br','브로민',4,17,'non'],[36,'Kr','크립톤',4,18,'noble']
+];
+const PT_EX = {He:'풍선을 둥둥 띄우는 기체예요. 마시면 목소리가 이상해져요.', Ne:'빨갛게 빛나는 네온사인 속 기체예요.', Li:'휴대폰·태블릿 배터리에 들어 있어요.', Mg:'불에 넣으면 눈부시게 하얗게 타요.', Al:'은박 호일과 음료수 캔이에요.', Si:'모래 속에 많고, 컴퓨터 칩을 만들어요.', P:'성냥 머리에 들어 있어요.', S:'달걀 썩은 냄새, 화산 근처 노란 돌이에요.', K:'바나나에 많이 들어 있어요.', Cu:'10원짜리 동전과 전선이에요. 오래되면 초록색이 돼요.', Zn:'철이 녹슬지 않게 겉에 입혀요.', Ti:'가볍고 튼튼해서 비행기와 안경테에 써요.', Ar:'공기 속에 조금 있는 조용한 기체예요.', F:'치약 속에서 이를 튼튼하게 해 줘요.', Ni:'동전과 자석에 쓰이는 금속이에요.', Cr:'반짝반짝 크롬 도금이에요.', Br:'상온에서 액체인 신기한 원소예요.', B:'붕사 슬라임을 만들 때 쓰여요.', Kr:'사진기 플래시 속 기체예요.'};
+function openTable(){
+  $('pt').innerHTML = PT.map(([n, s, ko, r, c, k]) => `<button class="el k-${k}${EL[s] ? ' game' : ''}" data-s="${s}" style="grid-row:${r};grid-column:${c}"><i>${n}</i><b>${s}</b><s>${ko}</s></button>`).join('');
+  show('table');
+}
+$('pt').onclick = e => {
+  const b = e.target.closest('.el'); if (!b) return; ac(); sfx.tap();
+  const p = PT.find(p => p[1] === b.dataset.s), [n, s, ko, , , k] = p;
+  const kind = {metal:'금속', semi:'준금속', non:'비금속', noble:'비활성 기체'}[k];
+  const ex = EL[s] ? EL[s].ex : PT_EX[s] || '';
+  $('elInfo').innerHTML = `<b style="font-size:22px">${s} · ${ko}</b> <span style="opacity:.75">${n}번 · ${kind}</span>${EL[s] ? ' · <b>공방에서 쓰는 원소!</b>' : ''}<br>${ex}`;
+  say(`${ko}. ${ex}`);
+};
+
+renderMenu();
+</script>
+<script src="zoom.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>
