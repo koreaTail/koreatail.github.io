@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Block Words</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html{background:#7a5534}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS",system-ui,"Apple SD Gothic Neo",sans-serif;color:#222;touch-action:manipulation;
+  background-image:linear-gradient(#5cb83f 0 64px,#4c9c33 64px 76px,transparent 76px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 16px,transparent 16px 32px),repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 16px,transparent 16px 32px)}
+button{font:inherit;color:inherit;cursor:pointer}
+.screen{display:none;flex-direction:column;align-items:center;min-height:100vh;padding:10px 10px 24px}
+.screen.on{display:flex}
+h1{margin:4px 0 14px;font-size:38px;color:#fff;text-shadow:3px 3px 0 #2d5c1f}
+.panel{background:#c6c6c6;border:4px solid;border-color:#fff #555 #555 #fff;box-shadow:0 0 0 3px #222;border-radius:4px}
+.mc{background:#8a8a8a;border:3px solid;border-color:#c8c8c8 #3f3f3f #3f3f3f #c8c8c8;box-shadow:0 0 0 3px #111;color:#fff;font-weight:900;text-shadow:2px 2px 0 #3a3a3a;padding:12px 18px;font-size:20px;border-radius:2px}
+.mc:active{background:#6d6d6d}
+.mc.green{background:#4fa33a;border-color:#8fe070 #2b5e1f #2b5e1f #8fe070}
+.modes{display:grid;gap:14px;width:min(94vw,480px)}
+.mode{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 16px}
+.mode .ic{display:flex;gap:4px;font-size:34px;align-items:center}
+.mode .ic img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}
+.mode b{font-size:26px;display:block}
+.mode small{font-size:15px;opacity:.9}
+.mode .st{margin-left:auto;font-size:18px;white-space:nowrap}
+.foot{color:#fff;font-size:12px;opacity:.85;margin-top:16px;text-align:center;text-shadow:1px 1px 0 #000;max-width:480px;line-height:1.6}
+.foot select{font-size:13px;max-width:260px}
+.foot a{color:#fff}
+/* play */
+.top{width:min(96vw,720px);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dots{display:flex;gap:4px;flex:1;justify-content:center}
+.dot{width:18px;height:18px;background:#555;border:2px solid #222}
+.dot.ok{background:#4fe3d6}.dot.half{background:#f5c518}.dot.cur{outline:3px solid #fff}
+.card{width:min(96vw,720px);padding:14px;display:flex;flex-direction:column;align-items:center}
+.prompt{display:flex;align-items:center;gap:12px;justify-content:center;min-height:90px;flex-wrap:wrap}
+.say{border:0;background:#fff;border-radius:50%;width:76px;height:76px;font-size:40px;box-shadow:0 5px 0 #777}
+.say:active{transform:translateY(3px);box-shadow:0 2px 0 #777}
+.say.small{width:54px;height:54px;font-size:28px}
+.word{display:flex;gap:4px}
+.lt{min-width:58px;height:72px;padding:0 6px;background:#fff;border:3px solid #222;border-bottom-width:7px;border-radius:8px;font-size:48px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:"Trebuchet MS",Arial,sans-serif;text-transform:lowercase}
+.lt.hl{background:#ffe14d}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:12px}
+.pic{background:#8b8b8b;border:3px solid;border-color:#373737 #fff #fff #373737;aspect-ratio:1.35;display:flex;align-items:center;justify-content:center;padding:8px;position:relative}
+.pic img{max-width:80%;max-height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.pic.right{background:#4fa33a}.pic.wrong{background:#b23a2b;opacity:.6}
+.pic .cap{position:absolute;bottom:4px;left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:22px;text-shadow:2px 2px 0 #000;display:none}
+.pic.right .cap{display:block}
+.big{width:min(60vw,240px);height:min(60vw,240px);background:#8b8b8b;border:3px solid;border-color:#373737 #fff #fff #373737;display:flex;align-items:center;justify-content:center}
+.big img{max-width:82%;max-height:82%;object-fit:contain;image-rendering:pixelated}
+.slots{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+.slot{width:58px;height:72px;border:3px dashed #555;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;background:rgba(255,255,255,.35);text-transform:lowercase}
+.slot.fill{border:3px solid #222;border-bottom-width:7px;background:#fff}
+.slot.next{border-color:#fff;background:rgba(255,255,255,.7)}
+.tiles{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.tile{width:62px;height:74px;font-size:44px;font-weight:900;background:#e9d36b;border:3px solid #222;border-bottom-width:7px;border-radius:8px;text-transform:lowercase}
+.tile.used{visibility:hidden}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.15)}}
+.res{width:min(94vw,460px);padding:20px;text-align:center}
+.stars{font-size:60px;letter-spacing:6px}
+.res .score{font-size:30px;font-weight:900;margin:6px 0 12px}
+.res .got{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:14px}
+.res .got img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;background:#8b8b8b;padding:3px}
+.res .got img.miss{opacity:.3}
+.crow{display:flex;gap:10px;justify-content:center}
+.loading{color:#fff;font-size:22px;font-weight:900;text-shadow:2px 2px 0 #000;margin-top:30px;text-align:center}
+.conf{position:fixed;top:-50px;font-size:30px;pointer-events:none;z-index:60;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+
+<section id="menu" class="screen on">
+  <h1>Block Words</h1>
+  <div class="modes" id="modes"></div>
+  <div class="loading" id="loading">Loading pictures…</div>
+  <div class="foot">
+    Pictures: <a href="https://minecraft.wiki" target="_blank" rel="noopener">Minecraft Wiki</a> · Minecraft © Mojang · fan-made game, not official · Voice: Qwen3-TTS<br>
+    <span lang="ko">👂 듣고 고르기 → 👀 읽고 고르기 → 🧱 글자 맞추기 순서로 해 보세요.</span>
+  </div>
+</section>
+
+<section id="play" class="screen">
+  <div class="top">
+    <button class="mc" id="homeBtn" style="padding:8px 12px;font-size:16px">🏠</button>
+    <div class="dots" id="dots"></div>
+    <button class="mc" id="muteBtn" style="padding:8px 12px;font-size:16px">🔊</button>
+  </div>
+  <div class="card panel" id="card"></div>
+</section>
+
+<section id="result" class="screen">
+  <h1>Great job!</h1>
+  <div class="res panel">
+    <div class="stars" id="rStars"></div>
+    <div class="score" id="rScore"></div>
+    <div class="got" id="rGot"></div>
+    <div class="crow"><button class="mc" id="rHome">🏠</button><button class="mc green" id="rAgain">▶ Again</button></div>
+  </div>
+</section>
+
+<script>
+/* ===== Words (title = Minecraft Wiki page) ===== */
+const WORDS = [
+  ['pig','Pig'],['cow','Cow'],['sheep','Sheep'],['chicken','Chicken'],['wolf','Wolf'],['cat','Cat'],['fox','Fox'],['bee','Bee'],
+  ['horse','Horse'],['frog','Frog'],['panda','Panda'],['rabbit','Rabbit'],['goat','Goat'],['turtle','Turtle'],['dolphin','Dolphin'],
+  ['squid','Squid'],['parrot','Parrot'],['villager','Villager'],['creeper','Creeper'],['zombie','Zombie'],['skeleton','Skeleton'],
+  ['spider','Spider'],['slime','Slime'],['apple','Apple'],['bread','Bread'],['egg','Egg'],['cake','Cake'],['carrot','Carrot'],
+  ['fish','Cod'],['cookie','Cookie'],['melon','Melon'],['pumpkin','Pumpkin'],['bed','Bed'],['bucket','Bucket'],['sword','Sword'],
+  ['axe','Axe'],['pickaxe','Pickaxe'],['shovel','Shovel'],['hoe','Hoe'],['bow','Bow'],['arrow','Arrow'],['diamond','Diamond'],
+  ['emerald','Emerald'],['gold','Gold Ingot'],['iron','Iron Ingot'],['coal','Coal'],['stick','Stick'],['bone','Bone'],
+  ['log','Oak Log'],['ladder','Ladder'],['chest','Chest'],['boat','Boat'],['minecart','Minecart'],['TNT','TNT'],['map','Map'],
+  ['clock','Clock'],['compass','Compass'],['book','Book'],['bell','Bell'],['cactus','Cactus'],['snowball','Snowball']
+].map(([w, t]) => ({w, t}));
+// 읽기·철자용: 짧고 소리 나는 대로 읽히는 단어
+const EASY = ['pig','cow','cat','fox','bee','egg','bed','axe','bow','map','hoe','log','bone','cake','frog','goat','bell','book','coal','gold','fish','wolf','slime','stick','chest','apple','melon'];
+
+const MODES = [
+  {id:'listen', ic:'👂', name:'Listen', sub:'Hear it. Tap the picture.', words:() => WORDS},
+  {id:'read', ic:'👀', name:'Read', sub:'Read it. Tap the picture.', words:() => WORDS.filter(x => EASY.includes(x.w))},
+  {id:'spell', ic:'🧱', name:'Spell', sub:'Hear it. Build the word.', words:() => WORDS.filter(x => EASY.includes(x.w) && x.w.length <= 5)}
+];
+const ROUND = 10;
+const $ = id => document.getElementById(id);
+let best = {}; try { best = JSON.parse(localStorage.getItem('block-words-best') || '{}'); } catch(e) {}
+let mute = localStorage.getItem('block-words-mute') === '1';
+
+/* ===== Pictures from Minecraft Wiki (cached a week) ===== */
+let IMG = {};
+async function loadImages(){
+  const KEY = 'block-words-img2';
+  try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.at < 7 * 864e5 && WORDS.every(x => c.map[x.t])) { IMG = c.map; return true; } } catch(e) {}
+  const titles = WORDS.map(x => x.t);
+  try {
+    for (let i = 0; i < titles.length; i += 45) {
+      const url = 'https://minecraft.wiki/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=200&format=json&origin=*&redirects=1&titles=' + encodeURIComponent(titles.slice(i, i + 45).join('|'));
+      const j = await (await fetch(url)).json();
+      const back = {}; (j.query.redirects || []).forEach(r => back[r.to] = r.from);
+      Object.values(j.query.pages).forEach(p => { if (p.thumbnail) IMG[back[p.title] || p.title] = p.thumbnail.source; });
+    }
+    localStorage.setItem(KEY, JSON.stringify({at:Date.now(), map:IMG}));
+    return true;
+  } catch(e) { return false; }
+}
+const pic = x => IMG[x.t] ? `<img src="${IMG[x.t]}" alt="">` : `<span style="font-size:30px;color:#fff">?</span>`;
+
+/* ===== Voice: 미리 녹음한 원어민 음성 파일 (audio/*.mp3) ===== */
+let AC = null;
+function ctx(){
+  if (!AC) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {} AC = new (window.AudioContext || window.webkitAudioContext)(); }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+const BUF = {}, LOADING = {};
+function load(id){
+  if (BUF[id] || LOADING[id]) return LOADING[id];
+  return LOADING[id] = fetch('audio/' + id + '.mp3').then(r => r.arrayBuffer()).then(ab => new Promise((ok, no) => ctx().decodeAudioData(ab, ok, no))).then(b => BUF[id] = b).catch(() => null);
+}
+let playing = [];
+function stopVoice(){ playing.forEach(s => { try { s.stop(); } catch(e) {} }); playing = []; }
+async function play(ids){
+  if (mute) return;
+  const c = ctx(); stopVoice();
+  const token = {}; play.token = token;
+  await Promise.all(ids.map(load));
+  if (play.token !== token) return;
+  let t = c.currentTime + .03;
+  for (const id of ids) {
+    const b = BUF[id]; if (!b) continue;
+    const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(t);
+    playing.push(s); t += b.duration + .12;
+  }
+}
+const W = w => 'w_' + w.toLowerCase();
+const L = ch => 'l_' + ch.toLowerCase();
+function preload(words){ words.forEach(x => load(W(x.w))); }
+/* ===== SFX ===== */
+function tone(type, f, dur, vol, when = 0){
+  if (mute) return;
+  try {
+    ctx();
+    const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .05);
+  } catch(e) {}
+}
+const sfx = {
+  tap: () => tone('square', 600, .05, .05),
+  ok: () => [784, 988, 1319].forEach((f, i) => tone('triangle', f, .15, .2, i * .08)),
+  no: () => { tone('square', 220, .15, .08); tone('square', 170, .2, .08, .12); },
+  win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone('triangle', f, .2, .22, i * .1))
+};
+const CHEER = ['c_0','c_1','c_2','c_3','c_4','c_5'];
+
+/* ===== Menu ===== */
+function renderMenu(){
+  $('modes').innerHTML = MODES.map((m, i) => {
+    const b = best[m.id];
+    const demo = [['Pig','Cow'], ['Apple','Bread'], ['Diamond','Emerald']][i].map(t => IMG[t] ? `<img src="${IMG[t]}" alt="">` : '').join('');
+    return `<button class="mc mode" data-m="${m.id}"><span class="ic">${m.ic}${demo}</span><span><b>${m.name}</b><small>${m.sub}</small></span><span class="st">${b !== undefined ? '⭐'.repeat(b) + '☆'.repeat(3 - b) : ''}</span></button>`;
+  }).join('');
+}
+$('modes').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { sfx.tap(); start(b.dataset.m); } };
+
+/* ===== Game ===== */
+let M, Q = [], qi = 0, res = [], cur = null;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); }
+function start(id){
+  if (!Object.keys(IMG).length) return;
+  M = MODES.find(m => m.id === id);
+  Q = shuffle(M.words().filter(x => IMG[x.t]).slice()).slice(0, ROUND); ctx(); preload(Q);
+  qi = 0; res = []; show('play'); next();
+}
+function dots(){ $('dots').innerHTML = Q.map((_, i) => `<div class="dot ${res[i] === undefined ? '' : res[i] === 1 ? 'ok' : 'half'}${i === qi ? ' cur' : ''}"></div>`).join(''); }
+function next(){
+  if (qi >= Q.length) return finish();
+  cur = {x:Q[qi], miss:0, done:false}; dots();
+  if (M.id === 'spell') renderSpell(); else renderPick();
+}
+function solved(){
+  cur.done = true; res[qi] = cur.miss ? .5 : 1; dots(); sfx.ok();
+  setTimeout(() => play([pick(CHEER), W(cur.x.w)]), 150);
+  setTimeout(() => { qi++; next(); }, 1900);
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function wordTiles(w, cls = 'lt'){ return [...w].map((ch, i) => `<span class="${cls}" data-l="${i}">${ch}</span>`).join(''); }
+
+/* listen + read */
+function renderPick(){
+  const x = cur.x, pool = M.id === 'read' ? M.words() : WORDS;
+  const others = shuffle(pool.filter(y => y !== x && IMG[y.t] && y.t !== x.t)).slice(0, 3);
+  cur.opts = shuffle([x, ...others]);
+  const prompt = M.id === 'listen'
+    ? `<button class="say" id="sayBtn">🔊</button>`
+    : `<div class="word" id="word">${wordTiles(x.w)}</div><button class="say small" id="sayBtn" title="hint">🔊</button>`;
+  $('card').innerHTML = `<div class="prompt">${prompt}</div><div class="pics">${cur.opts.map((o, i) => `<button class="pic" data-i="${i}">${pic(o)}<span class="cap">${o.w}</span></button>`).join('')}</div>`;
+  $('sayBtn').onclick = () => { if (M.id === 'read' && !cur.done) cur.hinted = true; play([W(x.w)]); };
+  if (M.id === 'listen') play([W(x.w)]);   // 클릭 안에서 바로 말해야 아이패드에서 소리가 남
+  else $('word').onclick = e => { const l = e.target.closest('.lt'); if (l) { l.classList.add('hl'); setTimeout(() => l.classList.remove('hl'), 500); play([L(x.w[+l.dataset.l])]); } };
+  $('card').querySelectorAll('.pic').forEach(b => b.onclick = () => choose(+b.dataset.i, b));
+}
+function choose(i, b){
+  if (cur.done) return;
+  const o = cur.opts[i];
+  if (o === cur.x) { b.classList.add('right', 'pop'); if (cur.hinted) cur.miss = Math.max(cur.miss, 1); solved(); return; }
+  cur.miss++; b.classList.add('wrong', 'shake'); b.disabled = true; sfx.no();
+  setTimeout(() => play(M.id === 'listen' ? ['listen', W(cur.x.w)] : ['try']), 200);
+}
+
+/* spell */
+function renderSpell(){
+  const w = cur.x.w.toLowerCase();
+  const extra = shuffle('abcdefghijklmnoprstuw'.split('').filter(c => !w.includes(c))).slice(0, w.length <= 3 ? 2 : 3);
+  cur.tiles = shuffle([...w, ...extra]); cur.pos = 0;
+  $('card').innerHTML = `
+    <div class="prompt"><div class="big">${pic(cur.x)}</div><button class="say" id="sayBtn">🔊</button></div>
+    <div class="slots" id="slots">${[...w].map((_, i) => `<div class="slot${i === 0 ? ' next' : ''}"></div>`).join('')}</div>
+    <div class="tiles" id="tiles">${cur.tiles.map((c, i) => `<button class="tile" data-i="${i}">${c}</button>`).join('')}</div>`;
+  $('sayBtn').onclick = () => play([W(cur.x.w)]);
+  play([W(cur.x.w)]);
+  $('tiles').onclick = e => { const t = e.target.closest('.tile'); if (t && !t.classList.contains('used')) tapTile(t); };
+}
+function tapTile(t){
+  if (cur.done) return;
+  const w = cur.x.w.toLowerCase(), c = cur.tiles[+t.dataset.i];
+  if (c !== w[cur.pos]) {
+    cur.miss++; sfx.no(); t.classList.add('shake'); setTimeout(() => t.classList.remove('shake'), 400);
+    play(['try', W(cur.x.w)]);
+    if (cur.miss >= 2) { const s = $('slots').children[cur.pos]; s.textContent = w[cur.pos]; s.style.color = 'rgba(0,0,0,.25)'; }
+    return;
+  }
+  sfx.tap(); t.classList.add('used');
+  const slots = $('slots').children, s = slots[cur.pos];
+  s.textContent = c; s.style.color = ''; s.className = 'slot fill pop';
+  if (cur.pos < w.length - 1) play([L(c)]);
+  cur.pos++;
+  if (cur.pos < w.length) slots[cur.pos].classList.add('next');
+  else solved();
+}
+
+/* result */
+function finish(){
+  const sc = res.reduce((a, b) => a + b, 0), stars = sc >= 9.5 ? 3 : sc >= 7 ? 2 : 1;
+  $('rStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  $('rScore').textContent = `${Math.round(sc * 10) / 10} / ${Q.length}`;
+  $('rGot').innerHTML = Q.map((x, i) => IMG[x.t] ? `<img src="${IMG[x.t]}" class="${res[i] === 1 ? '' : 'miss'}" title="${x.w}" alt="">` : '').join('');
+  if (best[M.id] === undefined || stars > best[M.id]) { best[M.id] = stars; localStorage.setItem('block-words-best', JSON.stringify(best)); }
+  show('result'); sfx.win();
+  setTimeout(() => play(['r' + stars]), 600);
+  if (stars === 3) for (let k = 0; k < 30; k++) { const e = document.createElement('div'); e.className = 'conf'; e.textContent = pick(['⭐','💎','✨']);
+    e.style.left = Math.random() * 100 + 'vw'; e.style.animationDuration = (1.8 + Math.random() * 1.5) + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 4000); }
+}
+$('rHome').onclick = () => { renderMenu(); show('menu'); };
+$('rAgain').onclick = () => start(M.id);
+$('homeBtn').onclick = () => { stopVoice(); renderMenu(); show('menu'); };
+$('muteBtn').textContent = mute ? '🔇' : '🔊';
+$('muteBtn').onclick = () => { mute = !mute; localStorage.setItem('block-words-mute', mute ? '1' : '0'); $('muteBtn').textContent = mute ? '🔇' : '🔊'; if (mute) stopVoice(); };
+
+/* keyboard: 1-4 for pictures, letters for spelling */
+addEventListener('keydown', e => {
+  if (!$('play').classList.contains('on') || !cur || cur.done) return;
+  if (M.id !== 'spell' && /^[1-4]$/.test(e.key)) { const b = $('card').querySelectorAll('.pic')[+e.key - 1]; if (b && !b.disabled) b.click(); }
+  if (M.id === 'spell' && /^[a-z]$/i.test(e.key)) {
+    const t = [...$('tiles').children].find(t => !t.classList.contains('used') && cur.tiles[+t.dataset.i] === e.key.toLowerCase());
+    if (t) tapTile(t); else { cur.miss++; sfx.no(); }
+  }
+  if (e.key === ' ') { e.preventDefault(); $('sayBtn') && $('sayBtn').click(); }
+});
+
+(async () => {
+  renderMenu();
+  const ok = await loadImages();
+  $('loading').textContent = ok ? '' : 'Pictures need the internet. Please try again.';
+  $('loading').style.display = ok ? 'none' : 'block';
+  renderMenu();
+})();
+</script>
+</body>
+</html>
