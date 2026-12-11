@@ -74,6 +74,10 @@
   .pkey.black{position:absolute;top:0;height:56%;width:6.4%;flex:none;border-radius:0 0 12px 12px;z-index:2;
     background:#2a2238;box-shadow:inset 0 -8px 0 rgba(255,255,255,.12),0 4px 8px rgba(0,0,0,.4);padding-bottom:10px}
   .pkey.black small{font-size:12px;line-height:1.3;text-align:center;opacity:.85}
+  .keys.many{gap:4px}
+  .keys.many .pkey{font-size:clamp(16px,2.3vw,28px);border-radius:0 0 12px 12px;padding-bottom:12px}
+  .keys.many .pkey small{font-size:12px}
+  .keys.many .pkey.black small{font-size:10px}
   .keys{position:absolute}
   .hud .rec{background:#ff4d6d!important}
   .hud .rec.on{animation:blink 1s infinite}
@@ -723,27 +727,54 @@ document.getElementById('quitBtn').onclick = ()=>{ G = null; ac.resume(); hideOv
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) pause(); });
 
 /* ───────── 마음대로 치기 ───────── */
-// 0~7: 흰 건반 도레미파솔라시도,  8~12: 검은 건반 도# 레# 파# 솔# 라#
-const FREE_NOTES = [60,62,64,65,67,69,71,72, 61,63,66,68,70];
-const FREE_KEYS  = ['a','s','d','f','j','k','l',';', 'w','e','y','i','o'];
-const BLACK_POS  = [1,2,4,5,6];      // 흰 건반 몇 번째 경계에 놓일지
+// 세로: 한 옥타브(도~높은 도) / 가로(넓은 화면): 두 옥타브(도~두 옥타브 위 도)
+// 노트 = {o: 가운데 도에서 몇 반음 위, black, label, key, color}
+const WHITE_ST = [0,2,4,5,7,9,11], BLACK_AFTER = {0:1,1:3,3:6,4:8,5:10};   // 흰 건반 순번 → 그 뒤 검은 건반 반음
+const KEYMAP = {
+  1: {w:['a','s','d','f','j','k','l',';'], b:{0:'w',1:'e',3:'y',4:'i',5:'o'}},
+  2: {w:['z','x','c','v','b','n','m','q','w','e','r','t','y','u','i'], b:{0:'s',1:'d',3:'g',4:'h',5:'j',7:'2',8:'3',10:'5',11:'6',12:'7'}}
+};
+let FREE = [], FREE_KEYS = [], freeOcts = 0;
 let freeOct = 0;
 const keysEl = document.getElementById('keys');
-FREE_NOTES.forEach((m, i)=>{
-  const k = document.createElement('div');
-  k.dataset.i = i;
-  if(i < 8){
-    k.className = 'pkey';
-    k.style.background = COLORS[8][i];
-    k.innerHTML = `${SOLFEGE[m%12]}${i===7?'′':''}<small>${FREE_KEYS[i].toUpperCase()}</small>`;
-  } else {
-    k.className = 'pkey black';
-    k.style.left = `calc(6px + (100% - 12px) * ${BLACK_POS[i-8]} / 8 - 3.2%)`;
-    k.innerHTML = `<small>${SOLFEGE[m%12]}<br>${FREE_KEYS[i].toUpperCase()}</small>`;
+const wideFree = () => innerWidth > innerHeight && innerWidth >= 640;
+function buildKeys(){
+  const octs = wideFree() ? 2 : 1;
+  if(octs === freeOcts) return;
+  freeOcts = octs;
+  const km = KEYMAP[octs], nW = octs*7 + 1, marks = ['', '′', '″'];
+  FREE = [];
+  for(let w = 0; w < nW; w++){
+    const oc = Math.floor(w/7), d = w % 7, o = oc*12 + WHITE_ST[d];
+    FREE.push({o, black:false, w, mark:marks[oc], key:km.w[w], color: w === nW-1 ? COLORS[8][7] : COLORS[8][d]});
   }
-  keysEl.appendChild(k);
-});
-const freeColor = i => i < 8 ? COLORS[8][i] : '#4a3f63';
+  for(let w = 0; w < nW-1; w++){
+    const d = w % 7; if(!(d in BLACK_AFTER)) continue;
+    const o = Math.floor(w/7)*12 + BLACK_AFTER[d];
+    FREE.push({o, black:true, w, mark:marks[Math.floor(w/7)], key:km.b[w], color:'#4a3f63'});
+  }
+  FREE_KEYS = FREE.map(n => n.key);
+  keysEl.innerHTML = ''; keysEl.classList.toggle('many', octs > 1);
+  FREE.forEach((n, i)=>{
+    const k = document.createElement('div');
+    k.dataset.i = i;
+    const nm = SOLFEGE[n.o % 12], kk = (n.key || '').toUpperCase();
+    if(!n.black){
+      k.className = 'pkey'; k.style.background = n.color;
+      k.innerHTML = `${nm}${n.mark}<small>${kk}</small>`;
+    } else {
+      k.className = 'pkey black';
+      const bw = 0.8 / nW;   // 흰 건반 폭의 80%
+      k.style.width = `calc((100% - 12px) * ${bw})`;
+      k.style.left = `calc(6px + (100% - 12px) * ${(n.w+1)/nW - bw/2})`;
+      k.innerHTML = `<small>${nm}<br>${kk}</small>`;
+    }
+    keysEl.appendChild(k);
+  });
+}
+buildKeys();
+addEventListener('resize', ()=>{ fingers.clear(); buildKeys(); });
+const freeColor = i => FREE[i].color;
 
 // 녹음
 let rec = null;            // {start, notes:[[midi, t]]}
@@ -760,7 +791,7 @@ recBtn.onclick = ()=>{
 };
 
 function freePlay(i){
-  const m = FREE_NOTES[i] + freeOct;
+  const m = 60 + FREE[i].o + freeOct;
   const now = audio().currentTime;
   tone(m, now, .6, .7, true);
   if(rec){
@@ -771,7 +802,7 @@ function freePlay(i){
   const k = keysEl.children[i];
   k.classList.add('down'); clearTimeout(k._t); k._t = setTimeout(()=>k.classList.remove('down'), 140);
   const r = k.getBoundingClientRect(), b = document.createElement('div');
-  b.className = 'bubble'; b.textContent = SOLFEGE[m%12];
+  b.className = 'bubble'; b.textContent = SOLFEGE[m%12] + FREE[i].mark;
   b.style.background = freeColor(i);
   b.style.left = (r.left + r.width/2 - 29 + (Math.random()-.5)*r.width*.4) + 'px';
   b.style.top = (Math.min(r.top, keysEl.getBoundingClientRect().top) - 70) + 'px';
