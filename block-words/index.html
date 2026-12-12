@@ -222,6 +222,8 @@ h1{margin:4px 0 14px;font-size:38px;color:#fff;text-shadow:3px 3px 0 #2d5c1f}
   </div>
 </section>
 
+<script src="../players.js"></script>
+<script>Players.start({site:'block-words', scope:['block-words-best','block-words-lv','block-words-lv2','block-words-review']});</script>
 <script>
 /* ===== Words (title = Minecraft Wiki page) ===== */
 const WORDS = [
@@ -468,6 +470,7 @@ function next(){
 }
 async function solved(){
   cur.done = true; res[qi] = cur.miss ? .5 : 1; dots(); sfx.ok();
+  Players.log('block-words', {kind:'quiz', mode:M.id, q:(cur.seq || [cur.x]).map(y => y.w).join(' '), ok:!cur.miss});
   if (cur.miss) {
     markMiss(cur);
     if (REV) { if (!cur.item.again) Q.push({...cur.item, again:true}); }   // 복습에서 또 틀리면 맨 뒤에서 한 번 더
@@ -618,6 +621,7 @@ function finish(){
     saveLV();
   }
   if (!REV && (best[M.id] === undefined || stars > best[M.id])) { best[M.id] = stars; localStorage.setItem('block-words-best', JSON.stringify(best)); }
+  Players.log('block-words', {kind:'round', mode:M.id, what:`${M.name || M.id} ${Math.round(sc * 10) / 10}/${Q.length}${REV ? ' (복습)' : ''}`});
   show('result'); sfx.win();
   later(() => play(['r' + stars]), 600);
   if (stars === 3) for (let k = 0; k < 30; k++) { const e = document.createElement('div'); e.className = 'conf'; e.textContent = pick(['⭐','💎','✨']);

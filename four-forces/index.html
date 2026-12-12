@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>네 가지 힘 탐험</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#141a33;color:#fff;line-height:1.55;
+  background-image:radial-gradient(circle at 15% 5%,#2a3770 0,transparent 45%),radial-gradient(circle at 90% 85%,#3a2468 0,transparent 42%);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+.screen{display:none;max-width:920px;margin:0 auto;padding:12px 14px 48px}
+.screen.on{display:block}
+h1{text-align:center;font-size:clamp(30px,6.5vw,46px);margin:20px 0 2px;text-shadow:0 4px 0 #0006}
+.sub{text-align:center;opacity:.85;margin:0 0 6px;font-size:17px}
+.orbit{text-align:center;font-size:44px;letter-spacing:10px;margin:4px 0 14px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.mbtn{display:flex;align-items:center;gap:14px;border:0;border-radius:20px;padding:16px 18px;text-align:left;box-shadow:0 6px 0 #0007;font-size:15px}
+.mbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #0007}
+.mbtn .e{font-size:46px;line-height:1}
+.mbtn b{display:block;font-size:24px}
+.mbtn small{opacity:.92;display:block}
+.mbtn .st{margin-left:auto;font-weight:900;font-size:15px;white-space:nowrap}
+.note{background:#ffffff12;border-radius:16px;padding:12px 16px;margin-top:16px;font-size:15px;opacity:.9}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top h2{margin:0;font-size:22px;flex:1}
+.ib{border:0;background:#ffffff22;border-radius:12px;width:48px;height:48px;font-size:24px;flex:0 0 auto}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.tab{border:0;border-radius:16px;padding:8px 4px;background:#ffffff14;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:15px;border-bottom:4px solid transparent}
+.tab .e{font-size:30px;line-height:1.1}
+.tab.on{background:#ffffff2a;border-bottom-color:var(--c)}
+.panel{background:#0d1229cc;border:2px solid #ffffff1c;border-radius:22px;padding:16px}
+.hero{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.hero .e{font-size:58px;line-height:1}
+.hero b{font-size:28px;display:block;color:var(--c)}
+.hero span{font-size:17px;opacity:.92}
+.kid{font-size:22px;font-weight:700;line-height:1.5;margin:6px 0 12px}
+h3{margin:22px 0 8px;font-size:20px;color:var(--c)}
+h3:first-child{margin-top:4px}
+p{margin:6px 0 10px}
+.say{border:0;background:#ffffff22;border-radius:12px;padding:6px 12px;font-size:16px;font-weight:800;margin-left:6px;vertical-align:middle}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+.chip{border:0;border-radius:14px;padding:10px 16px;background:#ffffff22;font-weight:800;font-size:18px}
+.chip.on{background:#ffd84d;color:#222}
+.big{border:0;border-radius:16px;padding:14px 22px;font-size:21px;font-weight:900;box-shadow:0 5px 0 #0007;background:#3fbf5f}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #0007}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#0a0f24;border:3px solid #ffffff2a;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{display:block;width:100%}
+.stage .hintc{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:800;opacity:.8;pointer-events:none;text-shadow:0 2px 3px #000}
+.msg{min-height:32px;text-align:center;font-size:21px;font-weight:800;margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.card{background:#ffffff12;border-radius:16px;padding:12px;font-size:16px}
+.card .ce{font-size:34px;line-height:1.1}
+.card b{display:block;font-size:17px;margin:4px 0 2px}
+.props{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.prop{background:#ffffff10;border-left:5px solid var(--c);border-radius:10px;padding:8px 12px}
+.prop small{display:block;opacity:.7;font-size:13px}
+/* bars */
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:8px;opacity:.55}
+.bar.hl{opacity:1}
+.bar .lab{font-weight:800;font-size:15px}
+.bar .tr{background:#ffffff12;border-radius:8px;height:30px;position:relative}
+.bar .fill{height:100%;border-radius:8px;display:flex;align-items:center;padding-left:8px;font-size:13px;font-weight:800;color:#111;white-space:nowrap}
+.bar.hl .tr{outline:2px solid #fff}
+.bar .out{position:absolute;top:5px;font-size:13px;font-weight:800}
+/* range */
+.rng{background:#ffffff10;border-radius:16px;padding:12px}
+.rng input{width:100%;height:36px}
+.rng .where{text-align:center;font-size:19px;font-weight:800}
+.lamps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.lamp{border-radius:12px;padding:8px 4px;text-align:center;font-size:14px;font-weight:800;background:#ffffff10;opacity:.45}
+.lamp.yes{opacity:1;background:#ffffff26;outline:2px solid var(--lc)}
+.lamp .e{font-size:24px;display:block}
+/* quiz */
+.q{background:#ffffff10;border-radius:16px;padding:12px;margin-bottom:10px}
+.q b{display:block;font-size:18px;margin-bottom:8px}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q .opt{border:0;border-radius:12px;padding:10px 14px;background:#ffffff22;font-size:16px;font-weight:700}
+.q .opt.ok{background:#3fbf5f}
+.q .opt.no{background:#d9534f;animation:shake .3s}
+.q .ex{margin-top:8px;font-size:15px;opacity:.9;display:none}
+.q.done .ex{display:block}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* college */
+.eq{font-family:"Cambria Math","Times New Roman",serif;font-size:24px;text-align:center;background:#ffffff10;border-radius:14px;padding:10px;margin:8px 0}
+.eq small{display:block;font-family:system-ui,sans-serif;font-size:14px;opacity:.8}
+.calc{background:#ffffff10;border-radius:16px;padding:12px}
+.calc .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.calc label{font-size:14px;opacity:.85;display:block}
+.calc input{width:100%;font:inherit;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid #ffffff30;background:#0a0f24;color:#fff}
+.calc .res{font-size:22px;font-weight:900;text-align:center;margin-top:10px}
+.calc .res small{display:block;font-size:14px;font-weight:600;opacity:.85}
+.pre{border:0;border-radius:10px;padding:6px 10px;background:#ffffff1e;font-size:14px;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid #ffffff22;padding:7px 6px;text-align:left;vertical-align:top}
+th{opacity:.75;font-weight:700}
+tr.hl td{background:#ffffff16;font-weight:700}
+.tw{overflow-x:auto}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.part{background:#ffffff10;border-radius:14px;padding:10px;text-align:center;font-size:14px;opacity:.6;border:2px solid transparent}
+.part.hl{opacity:1;border-color:var(--c)}
+.part.hyp{border-style:dashed}
+.part .sym{font-family:"Times New Roman",serif;font-size:30px;font-weight:700;display:block}
+.box{background:#ffffff10;border-radius:14px;padding:10px 14px;margin:8px 0}
+.box.warn{border-left:5px solid #ffcf3f}
+.plot{background:#0a0f24;border-radius:14px;border:2px solid #ffffff22}
+.plot canvas{display:block;width:100%}
+ul{margin:6px 0 10px;padding-left:22px}
+li{margin:4px 0}
+.nav{display:flex;gap:10px;margin-top:16px}
+.nav .big{flex:1}
+.nav .back{background:#6b6f8a}
+/* kid particles */
+.pt{position:absolute;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:28px;color:#fff;
+  box-shadow:inset -6px -8px 0 #0004,inset 5px 6px 0 #fff6,0 4px 0 #0006;touch-action:none;cursor:grab;transition:box-shadow .2s}
+.pt.p{background:#e2483f}.pt.n{background:#8c93a8}
+.pt.in{box-shadow:inset -6px -8px 0 #0004,inset 5px 6px 0 #fff6,0 0 18px #ffd84d}
+.pt.sm{width:34px;height:34px;font-size:22px}
+.pt.e{background:#3f7de8}
+.pt.nu{background:#ffffff22;box-shadow:none;border:2px dashed #fff9;font-family:"Times New Roman",serif;font-size:20px}
+.glue{position:absolute;border-radius:50%;border:4px dashed #ff6b6b;opacity:0;transition:opacity .4s;pointer-events:none}
+.glue.on{opacity:.9;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wob{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}50%{transform:translate(3px,-3px)}75%{transform:translate(-2px,-2px)}}
+.wob{animation:wob .15s infinite}
+.fly{transition:left 1.4s ease-out,top 1.4s ease-out,opacity 1.4s}
+/* 질문 사다리 */
+.banner{background:linear-gradient(90deg,#ffffff1c,#ffffff08);border-left:6px solid var(--c);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:18px;font-weight:800}
+.banner small{display:block;font-size:13px;opacity:.75;font-weight:600}
+details.qa{background:#ffffff10;border-radius:14px;padding:10px 14px;margin:8px 0}
+details.qa summary{cursor:pointer;font-weight:800;font-size:17px}
+details.qa p{margin:8px 0 2px}
+.nextq{width:100%;text-align:left;background:#3f7de8;margin-top:12px;line-height:1.35}
+.nextq small{display:block;font-size:14px;opacity:.9;font-weight:700;margin-top:4px}
+.mynote{display:flex;gap:8px;margin-top:14px}
+.mynote input{flex:1;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid #ffffff30;background:#0a0f24;color:#fff;min-width:0}
+.nl{display:flex;gap:10px;align-items:flex-start;background:#ffffff10;border-radius:14px;padding:10px 12px;margin:8px 0}
+.nl .t{flex:1;font-size:17px}
+.nl .t small{display:block;opacity:.7;font-size:13px}
+.nl.solved .t{opacity:.6}
+.nl button{border:0;background:#ffffff1e;border-radius:10px;padding:6px 10px;font-size:15px}
+.pred .opt.pick{outline:3px solid #ffd84d}
+/* 원자핵 퍼즐, 반감기 */
+.nuc{position:relative;height:230px}
+.nuc .pt{cursor:default;width:34px;height:34px;font-size:18px;transition:left .3s,top .3s}
+.ctl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.ctl div{background:#ffffff10;border-radius:14px;padding:8px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:18px}
+.ctl button{border:0;width:46px;height:46px;border-radius:12px;background:#ffffff26;font-size:24px;font-weight:900}
+.chal{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chal span{background:#ffffff12;border-radius:10px;padding:4px 10px;font-size:14px}
+.chal span.ok{background:#3fbf5f}
+.hgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:420px;margin:8px auto}
+.hgrid i{aspect-ratio:1;border-radius:50%;background:#6fe08a;box-shadow:inset -2px -3px 0 #0003;transition:background .4s,transform .4s}
+.hgrid i.d{background:#3a3f55;transform:scale(.8)}
+.sq{display:grid;gap:2px;margin:8px auto;width:min(240px,70%)}
+.sq i{aspect-ratio:1;background:#6ea8ff;border-radius:3px}
+/* 잠금·통과 */
+.mbtn.lock{filter:grayscale(.85) brightness(.7)}
+.tab.lock{opacity:.4}
+.gate{background:#ffffff10;border:2px dashed #ffffff40;border-radius:16px;padding:14px;text-align:center;font-size:18px;font-weight:800;margin-top:12px}
+.gate.ok{border:2px solid #3fbf5f;background:#3fbf5f22}
+.qwrap.wait{display:none}
+.mission{background:#ffd84d22;border:2px dashed #ffd84d;border-radius:14px;padding:10px 14px;text-align:center;font-weight:800;font-size:18px;margin-top:12px}
+.mission.ok{border-style:solid;border-color:#3fbf5f;background:#3fbf5f22}
+.q .retry{display:none;margin-top:6px;font-size:15px;color:#ffd84d;font-weight:700}
+.q.miss .retry{display:block}
+.prereq{background:#ffffff0e;border:2px solid #ffffff22;border-radius:16px;padding:10px 14px;margin-bottom:12px}
+.prereq>summary{cursor:pointer;font-weight:900;font-size:18px}
+.prereq>summary small{font-weight:600;opacity:.7;font-size:13px}
+.pq{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px}
+.pqi{background:#ffffff12;border-radius:12px;padding:8px 12px}
+.pqi summary{cursor:pointer;font-weight:800;font-size:16px}
+.pqi p{margin:6px 0 2px;font-size:15px}
+.pqn{font-size:13px;opacity:.75;margin:8px 0 0}
+.dadlink{display:block;margin:18px auto 0;border:0;background:none;color:#ffffff66;font-size:14px;text-decoration:underline}
+#plBadge{top:auto;bottom:10px}
+</style>
+</head>
+<body>
+
+<div class="screen on" id="menu">
+  <h1>네 가지 힘 탐험</h1>
+  <p class="sub">세상의 모든 일은 네 가지 기본 힘으로 일어나요</p>
+  <div class="orbit">🍎🧲⚛️☢️</div>
+  <div class="menu" id="menuBox"></div>
+  <button class="mbtn" id="notesBtn" style="background:#4a5275;width:100%;margin-top:12px"><span class="e">📓</span><span><b>우리 질문 공책</b><small>궁금한 것을 적어 두고, 답을 찾으면 ✅</small></span><span class="st" id="notesN"></span></button>
+  <div class="note">🪜 한 단계씩 올라가요. 놀이를 하고 문제를 다 맞히면 그 힘의 다음 단계가 열려요 🔓</div>
+  <a class="dadlink" href="journey.html">🔒 어른용</a>
+</div>
+
+<div class="screen" id="lvl">
+  <div class="top">
+    <button class="ib" id="home" title="처음으로">🏠</button>
+    <h2 id="lvTitle"></h2>
+    <button class="ib" id="readBtn" title="읽어 주기">🔊</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" id="content"></div>
+  <div class="nav" id="nav"></div>
+</div>
+
+<div class="screen" id="notes">
+  <div class="top"><button class="ib" id="notesHome" title="처음으로">🏠</button><h2>📓 우리 질문 공책</h2></div>
+  <div class="panel"><p style="opacity:.85">각 단계 끝에서 적은 질문이 여기 모여요. 이 기기 안에만 저장되고 어디에도 보내지 않아요.</p><div id="noteList"></div></div>
+</div>
+
+<script src="../players.js"></script>
+<script>
+/* ===== 소리 ===== */
+let AC = null;
+const ac = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); try { navigator.audioSession.type = 'playback'; } catch(e) {} } if (AC.state === 'suspended') AC.resume(); return AC; };
+function tone(f, d = .12, type = 'sine', v = .2, at = 0){
+  try {
+    const a = ac(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at;
+    o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02);
+  } catch(e) {}
+}
+const sfx = {
+  pop: () => tone(520 + Math.random() * 200, .1, 'triangle', .22),
+  bonk: () => tone(180 + Math.random() * 60, .08, 'sine', .25),
+  no: () => { tone(220, .18, 'square', .1); tone(180, .22, 'square', .08, .1); },
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .2, i * .09)),
+  tap: () => tone(700, .05, 'sine', .12)
+};
+let VOICE = null;
+function pickVoice(){ const v = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)); VOICE = v.find(v => /yuna|sora|google|heami|sunhi/i.test(v.name)) || v[0] || null; }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(t){
+  if (!('speechSynthesis' in window) || !t) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .92; if (VOICE) u.voice = VOICE;
+  speechSynthesis.speak(u);
+}
+const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+
+/* ===== 공통 ===== */
+const $ = id => document.getElementById(id);
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = n => String(n).split('').map(c => SUP[c] || c).join('');
+function sci(x, d = 3){
+  if (!isFinite(x)) return '—';
+  if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= -2 && e <= 5) return (+x.toPrecision(d)).toLocaleString('ko-KR');
+  const m = x / Math.pow(10, e);
+  return (+m.toFixed(d - 1)) + ' × 10' + sup(e);
+}
+
+const FORCES = [
+  {id:'grav',   e:'🍎', name:'중력',     c:'#6ea8ff'},
+  {id:'em',     e:'🧲', name:'전자기력', c:'#ffcf3f'},
+  {id:'strong', e:'⚛️', name:'강한 핵력', c:'#ff6b6b'},
+  {id:'weak',   e:'☢️', name:'약한 핵력', c:'#6fe08a'}
+];
+const FC = Object.fromEntries(FORCES.map(f => [f.id, f]));
+const LEVELS = [
+  {e:'🔍', name:'겪어 보기',   q:'무슨 일이 일어날까?',             bg:'#e8803f', tip:'떨어뜨리고, 붙이고, 변신! 만지며 놀아요'},
+  {e:'🚀', name:'우주로 가 보기', q:'우주에서는 어떻게 될까?',       bg:'#3f9de8', tip:'행성 점프, 로켓 쏘기, 오로라, 별의 부엌, 유령 알갱이'},
+  {e:'🔁', name:'규칙 찾기',   q:'어떤 규칙이 숨어 있을까?',         bg:'#2aa58a', tip:'예측하고 실험해요: 떨어지기, 원자, 원자핵 퍼즐, 반감기'},
+  {e:'🧮', name:'법칙과 입자', q:'식으로 쓰면? 힘은 무엇이 나를까?', bg:'#8a5cd6', tip:'뉴턴·쿨롱 법칙, 쿼크와 글루온, W·Z 보손'},
+  {e:'🧩', name:'왜 그럴까',   q:'왜 하필 이런 힘들이 있을까?',      bg:'#c0396b', tip:'대칭과 게이지 이론, 전약 통일, 양자 중력'}
+];
+const NL = LEVELS.length;
+
+/* 사람별 기록 (players.js): PASS[f] = 그 힘에서 통과한 단계 수. PASS[f] 단계까지 열려 있어요 */
+const SITE = 'four-forces';
+let PASS = {}, NOTES = [];
+function loadMe(){
+  PASS = Players.get(SITE, 'pass', {});
+  NOTES = Players.get(SITE, 'notes', []);
+  try {   // 예전(사람 구분 전) 공책은 처음 들어온 사람에게 옮겨요
+    const old = JSON.parse(localStorage.getItem('ff-notes') || 'null');
+    if (old && old.length && !NOTES.length) { NOTES = old; saveNotes(); }
+    localStorage.removeItem('ff-notes'); localStorage.removeItem('ff-seen2');
+  } catch(e) {}
+}
+const saveNotes = () => Players.set(SITE, 'notes', NOTES);
+const savePass = () => Players.set(SITE, 'pass', PASS);
+const passed = f => PASS[f] || 0;
+const canOpen = (lv, f) => lv <= passed(f);
+const lvOpen = lv => FORCES.some(f => canOpen(lv, f.id));
+
+let CUR = {lv:0, f:'grav'};
+let CLEAN = [];
+let READ = '';
+const cleanup = () => { CLEAN.forEach(fn => fn()); CLEAN = []; };
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); }
+
+function renderMenu(){
+  $('menuBox').innerHTML = LEVELS.map((l, i) => {
+    const n = FORCES.filter(f => passed(f.id) > i).length, open = lvOpen(i);
+    return `<button class="mbtn${open ? '' : ' lock'}" style="background:${l.bg}" data-lv="${i}"><span class="e">${open ? l.e : '🔒'}</span><span><small>${i + 1}단계</small><b>${l.name}</b><small>${open ? `“${l.q}”<br>${l.tip}` : '앞 단계를 통과하면 열려요'}${PREREQ[i] ? `<br>🎒 ${PREREQ[i].all.map(x => x[0].replace(/^\S+\s/, '')).join(', ')}` : ''}</small></span><span class="st">${open ? `${n === 4 ? '⭐' : ''} ${n}/4` : ''}</span></button>`;
+  }).join('');
+  $('notesN').textContent = NOTES.length ? `${NOTES.filter(n => n.ok).length} / ${NOTES.length}` : '';
+}
+function renderNotes(){
+  $('noteList').innerHTML = NOTES.length ? NOTES.map((n, i) => `<div class="nl${n.ok ? ' solved' : ''}"><span class="t">${n.ok ? '✅ ' : '❓ '}${n.t.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}<small>${FC[n.f].e} ${FC[n.f].name} · ${LEVELS[n.lv].e} ${LEVELS[n.lv].name} · ${n.d}</small></span><button data-ok="${i}">${n.ok ? '다시 ❓' : '풀었어요 ✅'}</button><button data-del="${i}">🗑</button></div>`).reverse().join('')
+    : '<p>아직 적은 질문이 없어요. 단계 끝의 ✏️ 칸에 궁금한 것을 적어 보세요.</p>';
+}
+$('notesBtn').onclick = () => { ac(); sfx.tap(); renderNotes(); show('notes'); };
+$('notesHome').onclick = () => { sfx.tap(); renderMenu(); show('menu'); };
+$('noteList').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; sfx.tap();
+  if (b.dataset.ok) NOTES[+b.dataset.ok].ok = !NOTES[+b.dataset.ok].ok;
+  if (b.dataset.del && confirm('이 질문을 지울까요?')) NOTES.splice(+b.dataset.del, 1);
+  saveNotes(); renderNotes();
+};
+$('menuBox').onclick = e => { const b = e.target.closest('[data-lv]'); if (!b) return; ac(); const lv = +b.dataset.lv;
+  if (!lvOpen(lv)) { sfx.no(); say('아직 잠겨 있어요. 앞 단계에서 문제를 다 맞히면 열려요.'); return; }
+  sfx.tap(); openLevel(lv, (FORCES.find(f => canOpen(lv, f.id) && passed(f.id) === lv) || FORCES.find(f => canOpen(lv, f.id))).id); };
+$('home').onclick = () => { sfx.tap(); hush(); cleanup(); renderMenu(); show('menu'); };
+$('readBtn').onclick = () => { ac(); say(READ); };
+
+function openLevel(lv, f){
+  CUR = {lv, f};
+  const L = LEVELS[lv];
+  $('lvTitle').textContent = `${L.e} ${lv + 1}단계 · ${L.name}`;
+  show('lvl');
+  renderTabs();
+  renderForce();
+}
+function renderTabs(){
+  $('tabs').innerHTML = FORCES.map(x => { const ok = canOpen(CUR.lv, x.id);
+    return `<button class="tab${x.id === CUR.f ? ' on' : ''}${ok ? '' : ' lock'}" style="--c:${x.c}" data-f="${x.id}"><span class="e">${ok ? (passed(x.id) > CUR.lv ? '⭐' : x.e) : '🔒'}</span>${x.name}</button>`; }).join('');
+  const lv = CUR.lv;
+  $('nav').innerHTML =
+    (lv > 0 ? `<button class="big back" data-to="${lv - 1}">⬇️ ${LEVELS[lv - 1].e} ${LEVELS[lv - 1].name}</button>` : '') +
+    (lv < NL - 1 && canOpen(lv + 1, CUR.f) ? `<button class="big" data-to="${lv + 1}">다음 단계 ⬆️ ${LEVELS[lv + 1].e} ${LEVELS[lv + 1].name}</button>` : `<button class="big back" data-home>🏠 처음으로</button>`);
+}
+$('tabs').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return;
+  if (!canOpen(CUR.lv, b.dataset.f)) { sfx.no(); say('아직 잠겨 있어요. 이 힘의 앞 단계를 먼저 통과해요.'); return; }
+  sfx.tap(); CUR.f = b.dataset.f; renderTabs(); renderForce(); };
+$('nav').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; sfx.tap();
+  if ('home' in b.dataset) { $('home').onclick(); return; }
+  if (!canOpen(+b.dataset.to, CUR.f)) return;
+  hush(); openLevel(+b.dataset.to, CUR.f);
+};
+
+function renderForce(silent){
+  cleanup(); hush();
+  const box = $('content'), f = FC[CUR.f];
+  box.style.setProperty('--c', f.c);
+  READ = '';
+  GATE = {total: 0, done: 0, mission: false};
+  [KID, ELEM, MID, UNI, PROF][CUR.lv][CUR.f](box);
+  box.insertAdjacentHTML('afterbegin', prereqHTML(CUR.lv, CUR.f));
+  if (CUR.lv > 0) box.insertAdjacentHTML('afterbegin', `<div class="banner"><small>🧭 지난 단계에서 남은 질문</small>“${BRIDGE[CUR.lv - 1][CUR.f].next}”</div>`);
+  const q2 = QUIZ2[CUR.lv] && QUIZ2[CUR.lv][CUR.f];
+  if (q2) {
+    box.insertAdjacentHTML('beforeend', `<h3>✅ ${CUR.lv < 2 ? '문제를 맞혀 봐요' : '이제 답할 수 있을까?'}</h3>${GATE.mission ? `<div class="mission" id="mis">🎯 미션: ${GATE.mission} — 성공하면 문제가 나와요!</div>` : ''}<div class="qwrap${GATE.mission ? ' wait' : ''}" id="qz2"></div>`);
+    quiz($('qz2'), q2);
+  }
+  bridgeBlock(box);
+  if (GATE.mission && passed(CUR.f) > CUR.lv) missionDone(true);
+  if (CUR.lv === 0 && READ && !silent) say(READ);
+}
+
+let rzT = 0, lastW = innerWidth;
+addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => {
+  if ($('lvl').classList.contains('on') && Math.abs(innerWidth - lastW) > 30) { lastW = innerWidth; renderForce(true); }
+}, 250); });
+
+function canvasIn(el, h){
+  const cv = el.querySelector('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
+  const w = el.clientWidth - 6;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {cv, ctx, w, h};
+}
+function loop(fn){
+  let id, last = performance.now();
+  const step = t => { const dt = Math.min(.033, (t - last) / 1000); last = t; fn(dt); id = requestAnimationFrame(step); };
+  id = requestAnimationFrame(step);
+  CLEAN.push(() => cancelAnimationFrame(id));
+}
+const hero = (f, line) => `<div class="hero"><span class="e">${f.e}</span><div><b>${f.name}</b><span>${line}</span></div></div>`;
+const sayBtn = t => `<button class="say" data-say="${t.replace(/"/g, '&quot;')}">🔊</button>`;
+$('content').addEventListener('click', e => {
+  const b = e.target.closest('[data-say]'); if (b) { ac(); say(b.dataset.say); }
+  if (e.target.closest('[data-next]') && canOpen(CUR.lv + 1, CUR.f)) { sfx.tap(); hush(); openLevel(CUR.lv + 1, CUR.f); }
+});
+function bridgeBlock(box){
+  const B = BRIDGE[CUR.lv][CUR.f], esc = t => t.replace(/"/g, '&quot;');
+  box.insertAdjacentHTML('beforeend', `<h3>🤔 궁금한 게 생겼나요?</h3>
+    ${B.side.map(([q, a]) => `<details class="qa"><summary>${q}</summary><p>${a}</p></details>`).join('')}
+    <div class="gate" id="gate"></div>
+    ${CUR.lv < NL - 1
+      ? `<button class="big nextq" id="nextBtn" data-next style="display:none">👉 “${B.next}”<small>이 질문을 따라 다음 단계(${LEVELS[CUR.lv + 1].e} ${LEVELS[CUR.lv + 1].name})로</small></button>`
+      : `<div class="box warn"><b>🌌 아직 아무도 답을 모르는 질문</b><ul>${B.open.map(q => `<li>${q}</li>`).join('')}</ul>과학자들이 지금도 이 질문들을 붙들고 있어요. 언젠가 여기에 답을 적는 사람이 될 수도 있어요.</div>`}
+    <div class="mynote"><input id="myq" maxlength="140" placeholder="✏️ 내가 궁금한 것을 적어 보세요"><button class="chip" id="myqBtn">공책에 적기</button></div>
+    <div class="msg" id="myqMsg" style="font-size:16px"></div>`);
+  const add = () => {
+    const t = $('myq').value.trim(); if (!t) return;
+    const d = new Date(), ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    NOTES.push({t, f: CUR.f, lv: CUR.lv, d: ds, ok: false}); saveNotes(); sfx.pop();
+    Players.log(SITE, {kind: 'note', f: CUR.f, lv: CUR.lv, q: t});
+    $('myq').value = ''; $('myqMsg').textContent = `📓 공책에 적었어요 (모두 ${NOTES.length}개). 좋은 질문이에요!`;
+  };
+  $('myqBtn').onclick = add;
+  gateCheck();
+  $('myq').onkeydown = e => { if (e.key === 'Enter') add(); };
+}
+
+/* =========================================================
+   🔍 1단계 겪어 보기
+   ========================================================= */
+const KID = {
+grav(box){
+  READ = '중력은 끌어당기는 힘이에요. 땅이 사과를 끌어당겨서 사과가 아래로 떨어져요. 화면을 톡 눌러서 떨어뜨려 보세요!';
+  GATE.mission = '지구에서도, 달에서도 하나씩 떨어뜨려 보기'; const tried = {};
+  box.innerHTML = hero(FC.grav, '땅이 모든 것을 끌어당겨요') +
+    `<div class="kid">화면을 톡! 누르면 떨어져요. 땅이 끌어당기니까요. ${sayBtn(READ)}</div>
+     <div class="stage" id="st"><canvas></canvas><div class="hintc" id="hint">👆 아무 데나 톡!</div></div>
+     <div class="row2"><button class="chip on" data-g="earth">🌍 지구에서</button><button class="chip" data-g="moon">🌙 달에서</button><button class="chip" id="clr">🧹 치우기</button></div>
+     <div class="msg" id="msg"></div>`;
+  const st = $('st'), {cv, ctx, w, h} = canvasIn(st, 320);
+  const ground = h - 34, ppm = (ground - 20) / 2.0;          // 화면 높이 약 2 m
+  let world = 'earth', objs = [];
+  const G = {earth: 9.81, moon: 1.62};                        // m/s²
+  const things = ['🍎','⚽','🧸','🍊','🏀','🎁'];
+  const stars = Array.from({length: 40}, () => [Math.random() * w, Math.random() * ground]);
+  cv.onpointerdown = e => {
+    ac();
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = Math.min(e.clientY - r.top, ground - 30);
+    objs.push({x, y, vy: 0, e: things[Math.floor(Math.random() * things.length)], b: 0});
+    if (objs.length > 14) objs.shift();
+    $('hint').style.display = 'none'; sfx.pop();
+    tried[world] = 1; if (tried.earth && tried.moon) missionDone();
+  };
+  box.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+    world = b.dataset.g; box.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); objs = [];
+    const t = world === 'moon' ? '달은 지구보다 작아서 중력이 약해요. 지구의 6분의 1쯤이에요. 그래서 천천히 떨어져요.' : '지구에서는 빨리 떨어져요. 지구가 세게 끌어당기니까요.';
+    $('msg').textContent = world === 'moon' ? '🌙 달에서는 천천히 떨어져요 (중력이 지구의 약 1/6)' : '🌍 지구에서는 빨리 떨어져요';
+    say(t);
+  });
+  $('clr').onclick = () => { objs = []; sfx.tap(); };
+  loop(dt => {
+    const moon = world === 'moon';
+    const sky = ctx.createLinearGradient(0, 0, 0, ground);
+    if (moon) { sky.addColorStop(0, '#05060f'); sky.addColorStop(1, '#1b1d2e'); } else { sky.addColorStop(0, '#5bb6ff'); sky.addColorStop(1, '#bfe6ff'); }
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, ground);
+    if (moon) { ctx.fillStyle = '#fff'; stars.forEach(([x, y]) => ctx.fillRect(x, y, 2, 2)); ctx.font = '40px serif'; ctx.fillText('🌍', w - 60, 50); }
+    else { ctx.font = '40px serif'; ctx.fillText('☀️', w - 60, 50); }
+    ctx.fillStyle = moon ? '#9a9aa6' : '#4caf50'; ctx.fillRect(0, ground, w, h - ground);
+    ctx.fillStyle = moon ? '#7d7d88' : '#3d8b40'; ctx.fillRect(0, ground, w, 6);
+    const g = G[world] * ppm, R = 22;
+    ctx.font = '44px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    objs.forEach(o => {
+      o.vy += g * dt; o.y += o.vy * dt;
+      if (o.y > ground - R) { o.y = ground - R; if (o.vy > 60) { sfx.bonk(); o.vy = -o.vy * .45; } else o.vy = 0; }
+      ctx.fillText(o.e, o.x, o.y);
+    });
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  });
+},
+
+em(box){
+  READ = '자석이 붙고, 밀어내는 힘! 이것도 전자기력이에요. 오른쪽 자석을 끌어서 가까이 대 보세요. 뒤집기 단추도 눌러 보세요.';
+  GATE.mission = '자석을 한 번 딱 붙이고, 뒤집어서 한 번 밀어내기'; const seenS = {};
+  box.innerHTML = hero(FC.em, '자석과 전기의 힘') +
+    `<div class="kid">오른쪽 자석을 손가락으로 끌어서 왼쪽 자석에 가까이 대 보세요. ${sayBtn(READ)}</div>
+     <div class="stage" id="st"><canvas></canvas><div class="hintc" id="hint">👉 오른쪽 자석을 끌어 보세요</div></div>
+     <div class="row2"><button class="chip" id="flip">🔄 자석 뒤집기</button><button class="chip" id="rst">↩️ 처음처럼</button></div>
+     <div class="msg" id="msg"></div>
+     <div class="kid" style="font-size:18px">🎈 풍선을 머리에 문지르면 머리카락이 풍선에 붙지요? 그것도 전자기력이에요. 전기와 자석은 한 가족이랍니다.</div>`;
+  const st = $('st'), {cv, ctx, w, h} = canvasIn(st, 230);
+  const L = Math.min(170, w * .3), H = 64, y0 = h / 2 - H / 2 + 10;
+  const leftX = Math.max(12, w * .06), leftEnd = leftX + L;
+  let xr, vx = 0, flipped = false, drag = null, state = '';
+  const reset = () => { xr = w - L - 16; vx = 0; state = ''; $('msg').textContent = ''; };
+  reset();
+  const facingAttract = () => !flipped;    // 왼쪽 자석 [N|S] → 오른쪽 끝 S. 오른쪽 자석 [N|S]면 N이 마주봄 → 끌림
+  const magnet = (x, poles) => {
+    poles.forEach((p, i) => {
+      ctx.fillStyle = p === 'N' ? '#e2483f' : '#3f7de8';
+      ctx.fillRect(x + i * L / 2, y0, L / 2, H);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 30px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(p, x + i * L / 2 + L / 4, y0 + H / 2);
+    });
+    ctx.strokeStyle = '#0008'; ctx.lineWidth = 3; ctx.strokeRect(x, y0, L, H);
+  };
+  const pos = e => { const r = cv.getBoundingClientRect(); return e.clientX - r.left; };
+  cv.onpointerdown = e => { const x = pos(e); if (x > xr - 10 && x < xr + L + 10) { ac(); drag = x - xr; cv.setPointerCapture(e.pointerId); $('hint').style.display = 'none'; vx = 0; } };
+  cv.onpointermove = e => { if (drag === null) return; xr = Math.max(leftEnd, Math.min(w - L - 4, pos(e) - drag)); };
+  cv.onpointerup = cv.onpointercancel = () => { drag = null; };
+  $('flip').onclick = () => { flipped = !flipped; sfx.tap(); state = ''; vx = 0; if (xr <= leftEnd + 1) xr = leftEnd + 2; };
+  $('rst').onclick = () => { reset(); sfx.tap(); };
+  const setState = s => {
+    if (s === state) return; state = s;
+    if (s) { seenS[s] = 1; if (seenS.stick && seenS.push) setTimeout(missionDone, 1500); }
+    if (s === 'stick') { sfx.pop(); $('msg').textContent = '딱! 서로 다른 극(N과 S)은 끌어당겨요'; say('딱 붙었어요! 엔극과 에스극, 서로 다른 극은 끌어당겨요.'); }
+    if (s === 'push') { sfx.bonk(); $('msg').textContent = '휙! 같은 극끼리는 밀어내요'; say('휙! 같은 극끼리는 서로 밀어내요.'); }
+  };
+  loop(dt => {
+    const gap = xr - leftEnd;
+    if (drag === null) {
+      const near = gap < 200;
+      if (near) {
+        const F = 9e6 / Math.pow(gap + 40, 2);
+        vx += (facingAttract() ? -F : F) * dt;
+      }
+      vx *= Math.pow(.2, dt);
+      xr += vx * dt;
+      if (xr <= leftEnd) { xr = leftEnd; vx = 0; if (facingAttract()) setState('stick'); }
+      if (xr >= w - L - 4) { xr = w - L - 4; vx = 0; }
+      if (near && !facingAttract() && gap < 120 && vx > 40) setState('push');
+    } else if (state === 'stick' && gap > 4) state = '';
+    else if (state === 'push' && gap > 150) state = '';
+    ctx.fillStyle = '#1a2142'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff10'; ctx.fillRect(0, y0 + H + 6, w, 8);
+    magnet(leftX, ['N', 'S']);
+    magnet(xr, flipped ? ['S', 'N'] : ['N', 'S']);
+    if (gap < 200 && gap > 2) {
+      ctx.font = '26px serif'; ctx.textAlign = 'center';
+      ctx.fillText(facingAttract() ? '➡️⬅️' : '⬅️➡️', leftEnd + gap / 2, y0 - 18);
+    }
+  });
+},
+
+strong(box){
+  READ = '강한 핵력은 아주아주 작은 알갱이들을 꽉 붙잡는 힘이에요. 빨간 양성자와 회색 중성자를 가운데 동그라미로 옮겨서 붙여 보세요.';
+  GATE.mission = '헬륨 원자핵 완성하기';
+  box.innerHTML = hero(FC.strong, '아주 작은 알갱이를 꽉 붙잡아요') +
+    `<div class="kid">빨간 양성자 ➕와 회색 중성자를 가운데 동그라미로 끌어다 놓아요. ${sayBtn(READ)}</div>
+     <div class="stage" id="st" style="height:340px"><div class="glue" id="glue"></div><div class="hintc">아주 가까이 가야만 딱 붙어요</div></div>
+     <div class="row2"><button class="chip" id="rst">↩️ 다시 하기</button></div>
+     <div class="msg" id="msg"></div>
+`;
+  const st = $('st'), W = st.clientWidth - 6, Hh = 334, cx = W / 2, cy = Hh / 2 + 10, S = 62;
+  const glue = $('glue'); glue.style.cssText += `width:${S * 2 + 50}px;height:${S * 2 + 50}px;left:${cx - S - 25}px;top:${cy - S - 25}px`;
+  const ring = document.createElement('div');
+  ring.style.cssText = `position:absolute;left:${cx - 90}px;top:${cy - 90}px;width:180px;height:180px;border-radius:50%;border:3px dashed #ffffff40;pointer-events:none`;
+  st.appendChild(ring);
+  const slots = [[-.5, -.5], [.5, .5], [.5, -.5], [-.5, .5]].map(([a, b]) => ({x: cx + a * (S - 6) , y: cy + b * (S - 6), who: null}));
+  const start = [[.1, .2], [.9, .25], [.12, .82], [.88, .8]];
+  const kinds = ['p', 'n', 'n', 'p'];
+  let done = false, first = true;
+  const parts = kinds.map((k, i) => {
+    const d = document.createElement('div'); d.className = 'pt ' + k; d.textContent = k === 'p' ? '+' : '';
+    const o = {d, k, x: start[i][0] * W, y: start[i][1] * Hh, slot: null};
+    st.appendChild(d); return o;
+  });
+  const place = o => { o.d.style.left = (o.x - S / 2) + 'px'; o.d.style.top = (o.y - S / 2) + 'px'; };
+  parts.forEach(place);
+  const check = () => {
+    const n = slots.filter(s => s.who).length;
+    parts.forEach(o => o.d.classList.toggle('in', !!o.slot));
+    glue.classList.toggle('on', n >= 2);
+    if (n === 4 && !done) {
+      done = true; sfx.win(); setTimeout(missionDone, 2500);
+      $('msg').textContent = '🎉 헬륨 원자핵 완성! (양성자 2 + 중성자 2)';
+      say('완성! 양성자 두 개와 중성자 두 개가 모여서 헬륨 원자핵이 됐어요. 둥둥 뜨는 풍선 속 헬륨이 바로 이거예요.');
+    } else if (n < 4) { done = false; if (n) $('msg').textContent = `딱! ${n}개 붙었어요`; else $('msg').textContent = ''; }
+  };
+  parts.forEach(o => {
+    let dx, dy;
+    o.d.onpointerdown = e => {
+      ac(); o.d.setPointerCapture(e.pointerId); dx = e.clientX - o.x; dy = e.clientY - o.y;
+      if (o.slot) { o.slot.who = null; o.slot = null; check(); }
+      o.d.style.zIndex = 5;
+    };
+    o.d.onpointermove = e => { if (dx === undefined) return; o.x = Math.max(S / 2, Math.min(W - S / 2, e.clientX - dx)); o.y = Math.max(S / 2, Math.min(Hh - S / 2, e.clientY - dy)); place(o); };
+    o.d.onpointerup = o.d.onpointercancel = () => {
+      if (dx === undefined) return; dx = undefined; o.d.style.zIndex = '';
+      if (Math.hypot(o.x - cx, o.y - cy) < 95) {
+        const s = slots.filter(s => !s.who).sort((a, b) => Math.hypot(a.x - o.x, a.y - o.y) - Math.hypot(b.x - o.x, b.y - o.y))[0];
+        if (s) { s.who = o; o.slot = s; o.x = s.x; o.y = s.y; place(o); sfx.pop();
+          if (first) { first = false; say('딱! 아주 가까우니까 강한 핵력이 꽉 붙잡았어요.'); } }
+      }
+      check();
+    };
+  });
+  $('rst').onclick = () => { sfx.tap(); slots.forEach(s => s.who = null); parts.forEach((o, i) => { o.slot = null; o.x = start[i][0] * W; o.y = start[i][1] * Hh; place(o); }); done = false; check(); };
+},
+
+weak(box){
+  READ = '약한 핵력은 알갱이를 다른 알갱이로 바꾸는 힘이에요. 기다리기 단추를 눌러 보세요. 중성자가 양성자로 변신해요!';
+  GATE.mission = '중성자 변신 보기';
+  box.innerHTML = hero(FC.weak, '알갱이를 다른 알갱이로 바꿔요') +
+    `<div class="kid">⏳ 기다리기를 누르면 회색 중성자가 변신해요! ${sayBtn(READ)}</div>
+     <div class="stage" id="st" style="height:300px"></div>
+     <div class="row2"><button class="big" id="go">⏳ 기다리기</button><button class="chip" id="rst">↩️ 다시</button></div>
+     <div class="msg" id="msg"></div>
+     <div class="kid" style="font-size:17px;opacity:.85">⏱️ 진짜로는 십몇 분쯤 걸려요. 여기서는 빨리 보여 줄게요.</div>`;
+  const st = $('st'), W = st.clientWidth - 6, H = 294;
+  let busy = false, tm = [];
+  CLEAN.push(() => tm.forEach(clearTimeout));
+  const setup = () => {
+    tm.forEach(clearTimeout); tm = [];
+    st.innerHTML = `<div class="pt n" id="nu0" style="left:${W / 2 - 40}px;top:${H / 2 - 40}px;width:80px;height:80px;font-size:34px"></div>`;
+    $('msg').textContent = '회색 = 중성자'; busy = false;
+  };
+  setup();
+  $('rst').onclick = () => { sfx.tap(); setup(); };
+  $('go').onclick = () => {
+    if (busy) return; busy = true; ac();
+    const n = $('nu0'); n.classList.add('wob'); $('msg').textContent = '두근두근…';
+    tm.push(setTimeout(() => {
+      n.classList.remove('wob'); n.className = 'pt p'; n.textContent = '+'; sfx.win();
+      const e = document.createElement('div'); e.className = 'pt sm e fly'; e.textContent = '−';
+      const v = document.createElement('div'); v.className = 'pt sm nu fly'; v.textContent = 'ν̄';
+      [e, v].forEach(x => { x.style.left = (W / 2 - 17) + 'px'; x.style.top = (H / 2 - 17) + 'px'; st.appendChild(x); });
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        e.style.left = (W - 60) + 'px'; e.style.top = '20px';
+        v.style.left = '20px'; v.style.top = (H - 60) + 'px'; v.style.opacity = .5;
+      }));
+      $('msg').textContent = '✨ 중성자 → 양성자 ➕ + 전자 ➖ + 반중성미자';
+      say('변신 성공! 중성자가 빨간 양성자로 바뀌었어요. 파란 전자가 튀어나오고, 아주 작은 중성미자도 휙 날아갔어요.');
+      setTimeout(missionDone, 3000);
+    }, 1300));
+  };
+}
+};
+
+/* =========================================================
+   🚀 2단계 우주로 가 보기  (공통 부품: 통과 문, 퀴즈)
+   ========================================================= */
+/* ===== 🎒 들어가기 전에: 단계·힘마다 미리 알고 있으면 좋은 것 ===== */
+const PREREQ = {
+2: {   // 🔁 규칙 찾기
+  all:[['✖️ 곱하기·나누기','3 × 4 = 12, 12 ÷ 4 = 3. 규칙을 숫자로 확인할 때 써요.'],
+       ['🍕 분수 (1/2, 1/4)','하나를 똑같이 2조각 낸 것 중 하나가 1/2, 4조각 중 하나가 1/4이에요.']],
+  grav:[['📏 거리와 미터(m)','두 물체 사이가 얼마나 떨어졌는지. 1 m는 어른 큰 걸음 하나쯤이에요.'],
+        ['🔲 제곱 (2×2, 3×3)','같은 수를 두 번 곱하는 것. 2² = 4, 3² = 9. 멀어질수록 힘이 얼마나 약해지는지 셀 때 나와요.'],
+        ['⚖️ 킬로그램(kg)과 무게','kg은 물체가 가진 "양"(질량)이에요. 몸무게 체중계는 사실 지구가 당기는 힘을 재요. 이 단계에서 둘이 어떻게 다른지 배워요.'],
+        ['💨 공기 저항','움직일 때 공기가 막는 힘. 깃털은 가볍고 넓어서 공기에 많이 막혀요.'],
+        ['⏱️ 초(s)','시간의 단위. 떨어지는 데 걸린 시간을 초로 재요.']],
+  em:  [['⚛️ 원자','모든 물건을 이루는 아주 작은 알갱이. 가운데 원자핵, 둘레에 전자가 있어요. (1단계 강한 핵력에서 만나요)'],
+        ['➕➖ 전기의 두 종류','+ 전기와 − 전기가 있어요. 양성자는 +, 전자는 −, 중성자는 전기가 없어요.'],
+        ['🧲 자석의 N극·S극','같은 극은 밀고, 다른 극은 당겨요. (1단계에서 해 봤어요)'],
+        ['🔌 전류','전선 속으로 전자가 줄지어 흐르는 것. 전지에 전구를 이으면 흘러요.'],
+        ['🔲 제곱과 1/4','거리가 2배면 힘이 1/4이 되는 규칙이 여기도 나와요. 중력 3단계와 같은 규칙이에요.']],
+  strong:[['🔴⚪ 양성자와 중성자','원자핵을 이루는 두 알갱이. 양성자는 + 전기, 중성자는 전기가 없어요.'],
+        ['🔢 원자 번호','양성자 개수가 원소를 정해요. 양성자 1개 = 수소, 2개 = 헬륨, 6개 = 탄소.'],
+        ['🏷️ 탄소-12, 탄소-14의 숫자','이름 뒤 숫자는 양성자 + 중성자 개수예요. 탄소-14 = 양성자 6 + 중성자 8.'],
+        ['🧱 안정과 불안정','안정한 원자핵은 그대로 있고, 불안정한 원자핵은 언젠가 다른 것으로 바뀌어요(방사능).']],
+  weak:[['➗ 절반의 절반','100의 절반은 50, 그 절반은 25. 1/2 × 1/2 = 1/4이에요.'],
+        ['💯 100개 중 몇 개','100칸 그림에서 남은 칸을 세면 몇 퍼센트(%)인지 바로 알 수 있어요.'],
+        ['📅 큰 수와 연도','5,730년처럼 큰 수를 읽을 수 있으면 좋아요. 천 년 = 1,000년.'],
+        ['🏷️ 탄소-14','탄소인데 중성자가 2개 더 많은 것. 살아 있는 동안 몸에 들어오고, 죽으면 천천히 줄어요.']]
+},
+3: {   // 🧮 법칙과 입자
+  all:[['🔤 문자로 쓴 식','F = G m₁m₂ / r² 처럼 수 대신 문자를 써요. 문자 자리에 숫자를 넣으면 계산이 돼요.'],
+       ['🔟 10의 거듭제곱','10³ = 1,000, 10⁻³ = 0.001. 아주 크거나 작은 수를 짧게 써요. 계산기에서는 5.97e24 = 5.97 × 10²⁴.'],
+       ['📈 그래프 읽기','가로축과 세로축이 무엇인지 먼저 보고, 선이 어떻게 변하는지 읽어요. 눈금이 10배씩 늘어나는 "로그 눈금"도 나와요.']],
+  grav:[['💪 힘과 뉴턴(N)','힘의 단위. 사과 하나(약 100 g)의 무게가 약 1 N이에요.'],
+        ['📉 반비례와 역제곱','한쪽이 2배가 되면 다른 쪽이 1/2이면 반비례, 1/4이면 "거리의 제곱에 반비례(역제곱)"예요.'],
+        ['🔁 3단계 규칙','거리 2배 → 힘 1/4, 질량과 무게의 차이를 알고 오면 식이 바로 읽혀요.']],
+  em:  [['⚡ 전하와 쿨롱(C)','전기의 양을 재는 단위. 양성자 하나의 전하는 약 1.6 × 10⁻¹⁹ C예요.'],
+        ['➖ 음수 부호의 뜻','계산 결과가 음수(−)면 끌어당김, 양수(+)면 밀어냄으로 읽어요.'],
+        ['🌈 빛은 전자기파','빛, 전파, 엑스선은 모두 같은 종류의 물결이에요. 이 물결의 알갱이가 광자예요.'],
+        ['🍎 중력 식과 비교','쿨롱 법칙은 중력 식과 꼴이 똑같아요. 중력 4단계를 먼저 보면 쉬워요.']],
+  strong:[['🔺 쿼크 u, d','양성자 = u u d, 중성자 = u d d. 쿼크는 양성자·중성자 안의 더 작은 알갱이예요.'],
+        ['⚡ E = mc² 와 MeV','질량과 에너지는 서로 바뀔 수 있어요. 입자 세계에서는 질량을 에너지 단위(MeV, GeV)로 써요.'],
+        ['📏 펨토미터(fm)','10⁻¹⁵ m, 원자핵 하나 크기쯤이에요.'],
+        ['⛰️ 위치 에너지 그래프','거리에 따라 에너지가 어떻게 변하는지 그린 그래프. 골짜기면 붙잡히고, 오르막이면 밀려나요.']],
+  weak:[['🪞 반입자','질량은 같고 전하가 반대인 짝 입자. 반중성미자 ν̄ 같은 것이 나와요.'],
+        ['🧮 보존 법칙','반응 전후에 전하의 합은 똑같아야 해요. n(0) → p(+1) + e⁻(−1) + ν̄(0)처럼 맞춰 봐요.'],
+        ['🔺 쿼크의 전하','u는 +2/3, d는 −1/3. 그래서 u u d = +1(양성자), u d d = 0(중성자)이에요.'],
+        ['➰ 입자 그림(파인만 도형)','선은 입자, 꼭짓점은 입자가 바뀌는 곳이에요. 왼쪽에서 오른쪽으로 시간이 흐르게 읽어요.']]
+},
+4: {   // 🧩 왜 그럴까 (전공 수준)
+  all:[['🔄 대칭','무엇을 바꿔도 결과가 그대로인 성질. 이 단계는 "대칭이 힘을 만든다"는 생각을 따라가요.'],
+       ['🧩 군(group)과 SU(N)','대칭을 모아 놓은 수학 구조. U(1)은 원 돌리기, SU(2)·SU(3)는 더 많은 방향으로 돌리는 대칭이에요.'],
+       ['∂ 미분과 라그랑지안','변화율(미분)과, 물리 법칙을 한 줄로 모아 쓰는 라그랑지안을 알면 식이 읽혀요.'],
+       ['🌫️ 양자장론 맛보기','입자를 공간 전체에 퍼진 "장"의 출렁임으로 보는 이론. 결합 상수가 에너지에 따라 변하는 것(running)도 여기서 나와요.']],
+  grav:[['🌐 일반 상대성 이론','중력을 시공간이 휘는 것으로 보는 아인슈타인의 이론 (4단계 중력에서 만나요).'],
+        ['📐 단위 차원','G는 단위로 따지면 질량의 음수 제곱(1/질량²) 꼴이라, 양자 계산을 할수록 없앨 수 없는 무한대가 계속 생겨요. 단위로 차원 세는 법을 알면 이유가 보여요.']],
+  em:  [['💡 4단계 전자기력','쿨롱 법칙, 광자, 미세 구조 상수 α ≈ 1/137을 알고 와요.']],
+  strong:[['🎨 색전하','쿼크가 가진 세 종류의 "색" 전하 (4단계 강한 핵력에서 만나요).']],
+  weak:[['🧲 힉스 메커니즘','대칭이 깨지면서 W·Z가 질량을 얻는 과정. 4단계의 W·Z 질량을 알고 오면 좋아요.']]
+}
+};
+function prereqHTML(lv, f){
+  const P = PREREQ[lv]; if (!P) return '';
+  const items = [...(P.all || []), ...(P[f] || [])];
+  return `<details class="prereq"${lv >= 3 ? ' open' : ''}><summary>🎒 들어가기 전에 알아 두면 좋아요 <small>(${items.length}가지 · 눌러서 보기)</small></summary>
+    <div class="pq">${items.map(([t, d]) => `<details class="pqi"><summary>${t}</summary><p>${d}</p></details>`).join('')}</div>
+    <p class="pqn">모르는 게 있어도 괜찮아요. 하나씩 눌러 읽고, 더 궁금하면 📓 질문 공책에 적어 두세요.</p></details>`;
+}
+
+/* 통과 문: 이 화면의 문제를 모두 맞히면 그 힘의 다음 단계가 열려요 */
+let GATE = {total: 0, done: 0, mission: false};
+function gateCheck(){
+  const g = $('gate'); if (!g) return;
+  const was = passed(CUR.f) > CUR.lv, now = GATE.done >= GATE.total && GATE.total > 0;
+  if (now && !was) {
+    PASS[CUR.f] = CUR.lv + 1; savePass();
+    Players.log(SITE, {kind: 'pass', f: CUR.f, lv: CUR.lv, what: `${FC[CUR.f].name} ${CUR.lv + 1}단계 통과`});
+    setTimeout(() => { sfx.win(); say(CUR.lv < NL - 1 ? '통과! 다음 단계가 열렸어요.' : '마지막 단계까지 통과했어요! 대단해요.'); }, 900);
+    renderTabs();
+  }
+  if (now || was) { g.classList.add('ok'); g.innerHTML = CUR.lv < NL - 1 ? `🎉 통과! ${LEVELS[CUR.lv + 1].e} ${CUR.lv + 2}단계가 열렸어요` : '🏆 마지막 단계까지 통과했어요!';
+    const nb = $('nextBtn'); if (nb) nb.style.display = ''; }
+  else g.innerHTML = `🔒 문제 ${GATE.total}개 중 ${GATE.done}개 맞혔어요. 다 맞히면 다음 단계가 열려요`;
+}
+function missionDone(quiet){
+  if (!GATE.mission || GATE.mission === 'done') return;
+  GATE.mission = 'done';
+  const m = $('mis'); if (m) { m.classList.add('ok'); m.textContent = '🎯 놀이 성공! 이제 문제를 풀어 봐요 👇'; }
+  const w = $('qz2'); if (w) w.classList.remove('wait');
+}
+function quiz(el, qs){
+  const base = GATE.total; GATE.total += qs.length;
+  el.innerHTML = qs.map((q, i) => `<div class="q" data-i="${i}"><b>Q${base + i + 1}. ${q.q}</b><div class="opts">${q.o.map((o, j) => `<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><div class="retry">🤔 아니에요. 위를 다시 보고 한 번 더 골라 봐요!</div><div class="ex">💡 ${q.ex}</div></div>`).join('');
+  el.onclick = e => {
+    const b = e.target.closest('.opt'); if (!b) return; ac();
+    const qd = b.closest('.q'), q = qs[+qd.dataset.i];
+    if (qd.classList.contains('done')) return;
+    const first = !qd.dataset.tried; qd.dataset.tried = 1;
+    if (+b.dataset.j === q.a) {
+      b.classList.add('ok'); qd.classList.remove('miss'); qd.classList.add('done'); sfx.win(); say('맞았어요! ' + q.ex);
+      Players.log(SITE, {kind: 'quiz', f: CUR.f, lv: CUR.lv, q: q.q.replace(/<[^>]+>/g, ''), ok: first});
+      GATE.done++; gateCheck();
+    } else {
+      b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfx.no(); qd.classList.add('miss');
+      if (first) Players.log(SITE, {kind: 'quiz', f: CUR.f, lv: CUR.lv, q: q.q.replace(/<[^>]+>/g, ''), ok: false, miss: 1});
+      setTimeout(() => { const o = qd.querySelector('.opts'); [...o.children].sort(() => Math.random() - .5).forEach(c => { c.classList.remove('no'); o.appendChild(c); }); }, 450);
+    }
+  };
+}
+const PLANETS = [   // 표면 중력 (지구 = 1). 목성은 땅이 없어 구름 꼭대기 기준
+  {e:'🌙', n:'달',   g:0.165, sky:['#05060f','#1b1d2e'], gr:'#9a9aa6', m:'🌙 달은 끌어당기는 힘이 지구의 약 1/6! 6배쯤 높이 뛰어요.'},
+  {e:'🔴', n:'화성', g:0.38,  sky:['#c98a62','#e8bf9a'], gr:'#b5562f', m:'🔴 화성은 지구의 약 0.4배! 2배 반쯤 높이 뛰어요.'},
+  {e:'🌍', n:'지구', g:1,     sky:['#5bb6ff','#bfe6ff'], gr:'#4caf50', m:'🌍 지구에서는 늘 뛰던 만큼!'},
+  {e:'🪐', n:'목성', g:2.5,   sky:['#a8825e','#e2c49c'], gr:'#7a5c3e', m:'🪐 목성은 지구의 약 2.5배! 몸이 무거워서 조금밖에 못 뛰어요. (목성은 땅이 없는 가스 행성이라 진짜로는 설 수 없어요.)'}
+];
+const ELEM = {
+grav(box){
+  READ = '행성마다 끌어당기는 힘이 달라요. 행성을 고르고 점프해 보세요!';
+  const R2 = '로켓을 얼마나 빠르게 쏘면 지구를 빙글빙글 돌까요? 세 가지로 쏴 보세요.';
+  box.innerHTML = hero(FC.grav, '행성마다 끌어당기는 힘이 달라요') +
+    `<div class="kid">🪐 행성을 고르고 점프! ${sayBtn(READ)}</div>
+     <div class="stage" id="st"><canvas></canvas></div>
+     <div class="row2" id="pl">${PLANETS.map((p, i) => `<button class="chip${i === 2 ? ' on' : ''}" data-p="${i}">${p.e} ${p.n}</button>`).join('')}</div>
+     <div class="row2"><button class="big" id="jump">🦘 점프!</button></div>
+     <div class="msg" id="msg"></div>
+     <h3>🚀 로켓을 쏴 봐요</h3>
+     <div class="kid" style="font-size:19px">얼마나 빠르게 쏘면 지구를 빙글빙글 돌까요? ${sayBtn(R2)}</div>
+     <div class="stage" id="st2"><canvas></canvas></div>
+     <div class="row2"><button class="chip" data-v="0.72">🐢 느리게</button><button class="chip" data-v="1">👌 알맞게</button><button class="chip" data-v="1.7">🚀 아주 빠르게</button></div>
+     <div class="msg" id="msg2"></div>`;
+  /* 점프: 같은 힘으로 뛰면 높이는 중력에 반비례 */
+  const {ctx, w, h} = canvasIn($('st'), 300), ground = h - 40, ppm = (ground - 60) / 2.5;
+  const v0 = Math.sqrt(2 * 9.81 * 0.4);              // 지구에서 40 cm 뛰는 빠르기
+  let pi = 2, y = 0, vy = 0, air = false, top = 0;
+  const best = {};
+  const stars = Array.from({length: 40}, () => [Math.random() * w, Math.random() * ground]);
+  $('pl').onclick = e => { const b = e.target.closest('[data-p]'); if (!b || air) return; sfx.tap(); pi = +b.dataset.p;
+    $('pl').querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b)); $('msg').textContent = ''; };
+  $('jump').onclick = () => { if (air) return; ac(); air = true; vy = v0; top = 0; sfx.pop(); };
+  loop(dt => {
+    const P = PLANETS[pi], g = 9.81 * P.g;
+    if (air) { vy -= g * dt; y += vy * dt; top = Math.max(top, y);
+      if (y <= 0) { y = 0; air = false; sfx.bonk(); best[pi] = top; $('msg').textContent = P.m; say(P.m.replace(/[🌙🔴🌍🪐]/g, '')); } }
+    const sky = ctx.createLinearGradient(0, 0, 0, ground); sky.addColorStop(0, P.sky[0]); sky.addColorStop(1, P.sky[1]);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, ground);
+    if (pi === 0) { ctx.fillStyle = '#fff'; stars.forEach(([x, yy]) => ctx.fillRect(x, yy, 2, 2)); }
+    ctx.fillStyle = P.gr; ctx.fillRect(0, ground, w, h - ground);
+    ctx.font = '22px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    Object.entries(best).forEach(([i, hh]) => {            // 행성마다 뛴 높이 표시
+      const yy = ground - 26 - hh * ppm;
+      ctx.strokeStyle = '#ffffffaa'; ctx.setLineDash([6, 5]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w / 2 + 30, yy); ctx.lineTo(w - 50, yy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillText(PLANETS[i].e, w - 34, yy);
+    });
+    ctx.font = '52px serif'; ctx.fillText('🧒', w / 2, ground - 26 - y * ppm);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  });
+  /* 로켓: 뉴턴의 대포. 느리면 떨어지고, 알맞으면 돌고, 아주 빠르면 떠나요 */
+  const c2 = canvasIn($('st2'), 340), x2 = c2.ctx, W2 = c2.w, H2 = c2.h, cx = W2 / 2, cy = H2 / 2, RE = 64, r0 = RE + 16;
+  const T = 6, vc = 2 * Math.PI * r0 / T, GM = vc * vc * r0;
+  let rk = null, trail = [], done = '';
+  const stars2 = Array.from({length: 60}, () => [Math.random() * W2, Math.random() * H2]);
+  $('st2').parentElement.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+    ac(); sfx.pop(); rk = {x: cx, y: cy - r0, vx: vc * +b.dataset.v, vy: 0, ang: 0, last: -Math.PI / 2}; trail = []; done = ''; $('msg2').textContent = '';
+  });
+  const end = (k, m) => { done = k; $('msg2').textContent = m; say(m.replace(/^\S+\s/, '')); };
+  loop(dt => {
+    x2.fillStyle = '#05081a'; x2.fillRect(0, 0, W2, H2);
+    x2.fillStyle = '#fff8'; stars2.forEach(([x, y]) => x2.fillRect(x, y, 1.5, 1.5));
+    if (rk && !done) for (let k = 0; k < 8; k++) {
+      const s = dt / 8, dx = rk.x - cx, dy = rk.y - cy, r = Math.hypot(dx, dy), a = GM / (r * r);
+      rk.vx -= a * dx / r * s; rk.vy -= a * dy / r * s; rk.x += rk.vx * s; rk.y += rk.vy * s;
+      const an = Math.atan2(rk.y - cy, rk.x - cx); let d = an - rk.last; if (d < -Math.PI) d += 2 * Math.PI; if (d > Math.PI) d -= 2 * Math.PI; rk.ang += d; rk.last = an;
+      if (r < RE) { end('crash', '🐢 너무 느려서 지구로 떨어졌어요. 쿵!'); sfx.bonk(); break; }
+      if (r > Math.hypot(W2, H2) / 2 + 30) { end('away', '🚀 너무 빨라서 지구를 떠나 멀리 날아갔어요!'); break; }
+      if (rk.ang > 2 * Math.PI && done !== 'orbit') { end('orbit', '👌 빙글빙글! 로켓은 계속 지구 쪽으로 떨어지는데, 옆으로 빨라서 땅을 계속 빗나가요. 이게 궤도예요. 달도 이렇게 지구를 돌아요.'); sfx.win(); done = ''; rk.ang = -1e9; }
+    }
+    if (rk) { trail.push([rk.x, rk.y]); if (trail.length > 400) trail.shift(); }
+    x2.strokeStyle = '#ffd84d88'; x2.lineWidth = 2; x2.beginPath(); trail.forEach(([x, y], i) => i ? x2.lineTo(x, y) : x2.moveTo(x, y)); x2.stroke();
+    const gE = x2.createRadialGradient(cx - 20, cy - 20, 10, cx, cy, RE); gE.addColorStop(0, '#6fc3ff'); gE.addColorStop(1, '#1d5fbf');
+    x2.fillStyle = gE; x2.beginPath(); x2.arc(cx, cy, RE, 0, 7); x2.fill();
+    x2.fillStyle = '#4caf50'; x2.beginPath(); x2.arc(cx - 18, cy - 10, 22, 0, 7); x2.arc(cx + 24, cy + 18, 16, 0, 7); x2.fill();
+    x2.fillStyle = '#8d6e63'; x2.beginPath(); x2.moveTo(cx - 14, cy - RE + 4); x2.lineTo(cx, cy - r0 + 2); x2.lineTo(cx + 14, cy - RE + 4); x2.fill();   // 높은 산
+    if (rk && done !== 'crash') { x2.save(); x2.translate(rk.x, rk.y); x2.rotate(Math.atan2(rk.vy, rk.vx) + Math.PI / 4); x2.font = '26px serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText('🚀', 0, 0); x2.restore(); }
+    if (!rk) { x2.font = 'bold 15px system-ui'; x2.fillStyle = '#fffc'; x2.textAlign = 'center'; x2.fillText('👇 아래 단추로 산꼭대기에서 로켓을 쏴요', cx, 24); x2.textAlign = 'left'; }
+  });
+},
+
+em(box){
+  READ = '지구는 커다란 자석이에요. 해에서 전기를 띤 알갱이 바람이 불어와요. 지구 자석을 켜고 끄면서 무슨 일이 생기는지 보세요!';
+  box.innerHTML = hero(FC.em, '지구는 커다란 자석이에요') +
+    `<div class="kid">☀️ 해에서 전기를 띤 알갱이 바람(태양풍)이 불어와요. ${sayBtn(READ)}</div>
+     <div class="stage" id="st"><canvas></canvas></div>
+     <div class="row2"><button class="big" id="mag">🧲 지구 자석 켜기</button></div>
+     <div class="msg" id="msg"></div>`;
+  const {ctx, w, h} = canvasIn($('st'), 320), ex = w * .7, ey = h / 2, R = 38, B = R * 3;
+  let on = false, ps = [], aur = [0, 0], spawn = 0, told = false;
+  $('mag').onclick = () => { ac(); sfx.tap(); on = !on; told = false; aur = [0, 0];
+    $('mag').textContent = on ? '🚫 지구 자석 끄기' : '🧲 지구 자석 켜기';
+    const m = on ? '🧲 자석을 켰어요! 알갱이들이 어떻게 움직이는지 보세요.' : '⚠️ 자석이 없으면 알갱이가 지구 공기로 바로 쏟아져요.';
+    $('msg').textContent = m; say(m.slice(2)); };
+  const stars = Array.from({length: 50}, () => [Math.random() * w, Math.random() * h]);
+  loop(dt => {
+    spawn += dt; while (spawn > .06) { spawn -= .06; ps.push({x: 70, y: ey + (Math.random() - .5) * h * .8, vx: 130 + Math.random() * 40, vy: 0, m: 0}); }
+    ctx.fillStyle = '#04061a'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#fff6'; stars.forEach(([x, y]) => ctx.fillRect(x, y, 1.5, 1.5));
+    const sg = ctx.createRadialGradient(10, ey, 10, 10, ey, 90); sg.addColorStop(0, '#fff6b0'); sg.addColorStop(.5, '#ffb52e'); sg.addColorStop(1, '#ffb52e00');
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, 110, h);
+    if (on) {     // 자기력선 (막대자석 모양)
+      ctx.strokeStyle = '#7fb2ff55'; ctx.lineWidth = 1.5;
+      [1.8, 2.6, 3.6, 5].forEach(L => [1, -1].forEach(sd => { ctx.beginPath();
+        for (let i = 0; i <= 60; i++) { const th = .25 + (Math.PI - .5) * i / 60, r = L * R * Math.sin(th) ** 2; const x = ex + sd * r * Math.sin(th), y = ey - r * Math.cos(th); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.stroke(); }));
+    }
+    ps.forEach(p => {
+      const dx = p.x - ex, dy = p.y - ey, d = Math.hypot(dx, dy);
+      if (on && p.m === 0 && d < B) p.m = Math.abs(dy) < R * .5 ? 2 : 1;          // 2: 극지방으로, 1: 옆으로 비켜 감
+      if (p.m === 1) { p.vy += Math.sign(dy || 1) * 900 * dt; p.vx *= Math.pow(.6, dt); }
+      if (p.m === 2) {          // 자기력선을 따라 극지방으로: 극 위쪽 바깥 → 극
+        const sd = p.sd || (p.sd = dy < 0 ? -1 : 1), tx = ex, ty = ey + sd * R;
+        const wx = ex - R * .9, wy = ey + sd * R * 2;
+        const [gx, gy] = p.st ? [tx - p.x, ty - p.y] : [wx - p.x, wy - p.y], gl = Math.hypot(gx, gy) || 1;
+        p.vx = gx / gl * 150; p.vy = gy / gl * 150;
+        if (!p.st && gl < 8) p.st = 1;
+        if (p.st && gl < 6) { p.dead = 1; const k = sd < 0 ? 0 : 1; aur[k] = Math.min(1, aur[k] + .12); } }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (!on && d < R) { p.dead = 1; ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); }
+      if (p.x > w + 10 || p.y < -10 || p.y > h + 10) p.dead = 1;
+      ctx.fillStyle = '#ff9d3a'; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); ctx.fillStyle = '#ff9d3a55'; ctx.fillRect(p.x - 10, p.y - 1, 10, 2);
+    });
+    ps = ps.filter(p => !p.dead);
+    const gE = ctx.createRadialGradient(ex - 12, ey - 12, 6, ex, ey, R); gE.addColorStop(0, '#6fc3ff'); gE.addColorStop(1, '#1d5fbf');
+    ctx.fillStyle = gE; ctx.beginPath(); ctx.arc(ex, ey, R, 0, 7); ctx.fill();
+    ctx.fillStyle = '#4caf50'; ctx.beginPath(); ctx.arc(ex - 10, ey - 6, 13, 0, 7); ctx.arc(ex + 14, ey + 12, 9, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(ex, ey - R + 4, 12, 5, 0, 0, 7); ctx.ellipse(ex, ey + R - 4, 12, 5, 0, 0, 7); ctx.fill();
+    aur.forEach((a, i) => { if (a < .02) return; const yy = ey + (i ? R : -R);
+      ctx.strokeStyle = `rgba(80,255,140,${a})`; ctx.lineWidth = 7; ctx.shadowColor = '#5f8'; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.ellipse(ex, yy, 22, 8, 0, 0, 7); ctx.stroke(); ctx.shadowBlur = 0;
+      aur[i] = Math.max(0, a - dt * .15); });
+    if (on && !told && (aur[0] > .5 || aur[1] > .5)) { told = true; const m = '🌌 북극과 남극에 오로라가 생겼어요! 지구 자석이 알갱이를 휘게 해서 대부분은 비켜 가고, 극지방으로 끌려 들어온 알갱이가 공기와 부딪혀 빛나요.'; $('msg').textContent = m; say(m.slice(2)); sfx.win(); }
+  });
+},
+
+strong(box){
+  READ = '별 속은 엄청나게 뜨거워요. 그래서 원자핵끼리 아주 가까이 부딪혀 강한 핵력으로 붙을 수 있어요. 헬륨 원자핵을 별 한가운데로 넣어 보세요!';
+  box.innerHTML = hero(FC.strong, '별 속에서 원자핵을 붙여요') +
+    `<div class="kid">⭐ 헬륨 원자핵을 별 한가운데로 끌어다 넣어요! ${sayBtn(READ)}</div>
+     <div class="stage" id="st" style="height:360px"></div>
+     <div class="row2"><button class="chip" id="rst">↩️ 다시 하기</button></div>
+     <div class="msg" id="msg"></div>`;
+  const st = $('st'), W = st.clientWidth - 6, H = 354, cx = W / 2, cy = H / 2, SR = Math.min(120, W * .25), S = 54;
+  st.innerHTML = `<div style="position:absolute;left:${cx - SR}px;top:${cy - SR}px;width:${SR * 2}px;height:${SR * 2}px;border-radius:50%;background:radial-gradient(circle,#fff7c2 0,#ffb62e 45%,#ff6a1f 75%,#ff6a1f00 100%);box-shadow:0 0 60px #ff8a1f;animation:spin 20s linear infinite"></div>
+    <div id="core" style="position:absolute;left:${cx - 45}px;top:${cy - 45}px;width:90px;height:90px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:900;color:#3a1600;font-size:15px;pointer-events:none"></div>`;
+  const spots = [[.1, .15], [.9, .15], [.1, .85], [.9, .85]];
+  let n = 0, toks = [];
+  const core = $('core');
+  const RES = [null, null, null, {s:'C', n:'탄소', c:'#333'}, {s:'O', n:'산소', c:'#2f7de1'}];
+  const setup = () => {
+    toks.forEach(t => t.d.remove()); n = 0; core.innerHTML = ''; $('msg').textContent = '';
+    toks = spots.map(([a, b]) => {
+      const d = document.createElement('div'); d.className = 'pt'; d.style.cssText = `width:${S}px;height:${S}px;font-size:20px;background:radial-gradient(circle at 35% 35%,#ff8a80,#e2483f 45%,#8c93a8 46%,#6b7288)`; d.textContent = 'He';
+      const o = {d, x: a * W, y: b * H, in: false}; st.appendChild(d); pos(o); return o;
+    });
+    toks.forEach(drag);
+  };
+  const pos = o => { o.d.style.left = (o.x - S / 2) + 'px'; o.d.style.top = (o.y - S / 2) + 'px'; };
+  const drag = o => {
+    let dx;
+    o.d.onpointerdown = e => { if (o.in) return; ac(); o.d.setPointerCapture(e.pointerId); dx = [e.clientX - o.x, e.clientY - o.y]; o.d.style.zIndex = 5; };
+    o.d.onpointermove = e => { if (!dx) return; o.x = Math.max(S / 2, Math.min(W - S / 2, e.clientX - dx[0])); o.y = Math.max(S / 2, Math.min(H - S / 2, e.clientY - dx[1])); pos(o); };
+    o.d.onpointerup = o.d.onpointercancel = () => { if (!dx) return; dx = null; o.d.style.zIndex = '';
+      if (Math.hypot(o.x - cx, o.y - cy) < SR * .8) {
+        o.in = true; n++; o.d.style.transition = 'all .4s'; o.x = cx + (n - 2) * 22; o.y = cy; pos(o); o.d.style.transform = 'scale(.6)'; sfx.pop();
+        if (RES[n]) setTimeout(() => {
+          toks.filter(t => t.in).forEach(t => t.d.style.opacity = 0);
+          core.innerHTML = `<span style="font-size:40px;color:${RES[n].c};text-shadow:0 0 8px #fff">${RES[n].s}</span>${RES[n].n}`; sfx.win();
+          const m = n === 3 ? '✨ 헬륨 원자핵 3개가 합쳐져서 탄소가 됐어요! 하나 더 넣어 볼까요?' : '🎉 탄소에 헬륨 하나가 더 붙어서 산소가 됐어요! 우리 몸의 탄소와 산소도 오래전 별 속에서 이렇게 만들어졌어요.';
+          $('msg').textContent = m; say(m.slice(2));
+        }, 450);
+        else { $('msg').textContent = `${n}개 넣었어요. 더 넣어 보세요!`; }
+      }
+    };
+  };
+  $('rst').onclick = () => { sfx.tap(); setup(); };
+  setup();
+},
+
+weak(box){
+  READ = '해 속 핵융합에서 약한 핵력이 일할 때마다 중성미자라는 유령 같은 알갱이가 생겨요. 거의 아무것과도 부딪히지 않아서 지구도 그냥 뚫고 지나가요. 탐지기에 몇 개나 잡히는지 보세요!';
+  box.innerHTML = hero(FC.weak, '해에서 오는 유령 알갱이, 중성미자') +
+    `<div class="kid">👻 해에서 중성미자가 쏟아져요. 탐지기에 잡힐까요? ${sayBtn(READ)}</div>
+     <div class="stage" id="st"><canvas></canvas></div>
+     <div class="row2"><button class="chip on" data-side="day">☀️ 낮: 해 쪽에 탐지기</button><button class="chip" data-side="night">🌙 밤: 지구 뒤쪽에 탐지기</button></div>
+     <div class="msg" id="msg">지나간 유령 0개 · 잡힌 유령 0개</div>`;
+  const {ctx, w, h} = canvasIn($('st'), 300), ex = w * .55, ey = h / 2, R = 70;
+  let side = 'day', ps = [], pass = 0, got = 0, spawn = 0, flash = 0, next = 2 + Math.random() * 3, told = 0;
+  const det = () => ({x: side === 'day' ? ex - R - 70 : ex + R + 30, y: ey - 30, w: 40, h: 60});
+  box.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { sfx.tap(); side = b.dataset.side;
+    box.querySelectorAll('[data-side]').forEach(x => x.classList.toggle('on', x === b));
+    $('msg').dataset.tip = '';
+    if (side === 'night') { const m = '🌙 밤에는 해가 지구 반대편에 있어요. 중성미자가 지구를 뚫고 와서 그래도 잡혀요!'; $('msg').dataset.tip = m; say(m.slice(2)); } });
+  loop(dt => {
+    spawn += dt; while (spawn > .01) { spawn -= .01; ps.push({x: 60, y: Math.random() * h}); }
+    ctx.fillStyle = '#04061a'; ctx.fillRect(0, 0, w, h);
+    const sg = ctx.createRadialGradient(10, ey, 10, 10, ey, 80); sg.addColorStop(0, '#fff6b0'); sg.addColorStop(.5, '#ffb52e'); sg.addColorStop(1, '#ffb52e00');
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, 100, h);
+    const gE = ctx.createRadialGradient(ex - 20, ey - 20, 8, ex, ey, R); gE.addColorStop(0, '#6fc3ff'); gE.addColorStop(1, '#1d5fbf');
+    ctx.fillStyle = gE; ctx.beginPath(); ctx.arc(ex, ey, R, 0, 7); ctx.fill();
+    ctx.fillStyle = '#4caf50'; ctx.beginPath(); ctx.arc(ex - 20, ey - 10, 24, 0, 7); ctx.arc(ex + 26, ey + 20, 16, 0, 7); ctx.fill();
+    const D = det();
+    ctx.fillStyle = flash > 0 ? '#bff' : '#2a6fd6'; ctx.fillRect(D.x, D.y, D.w, D.h); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(D.x, D.y, D.w, D.h);
+    ctx.font = '13px system-ui'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('탐지기', D.x + D.w / 2, D.y + D.h + 16);
+    if (flash > 0) { ctx.font = '34px serif'; ctx.fillText('✨', D.x + D.w / 2, D.y - 8); flash -= dt; }
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#c9b8ff';
+    ps.forEach(p => { const before = p.x; p.x += 260 * dt;
+      if (before < D.x && p.x >= D.x && p.y > D.y && p.y < D.y + D.h) pass += 1000000;   // 점 하나 = 실제로는 셀 수 없이 많음
+      ctx.fillRect(p.x, p.y, 2, 2); });
+    ps = ps.filter(p => p.x < w + 5);
+    next -= dt; if (next <= 0) { got++; flash = .8; sfx.pop(); next = 3 + Math.random() * 5;
+      if (!told) { told = 1; say('반짝! 드디어 하나 잡혔어요. 백만 개가 넘게 지나가는 동안 겨우 하나예요.'); } }
+    $('msg').innerHTML = `지나간 유령 <b>${pass.toLocaleString('ko-KR')}</b>개 넘게 · 잡힌 유령 <b>${got}</b>개 ✨${$('msg').dataset.tip ? '<br><small>' + $('msg').dataset.tip + '</small>' : ''}`;
+  });
+}
+};
+
+/* =========================================================
+   🧮 4단계 법칙과 입자
+   ========================================================= */
+function plot(el, o){
+  const h = o.h || 260;
+  el.innerHTML = '<canvas></canvas>';
+  const {ctx, w} = canvasIn(el, h);
+  const L = 56, R = 14, T = 14, B = 40, pw = w - L - R, ph = h - T - B;
+  const X = x => L + (x - o.xmin) / (o.xmax - o.xmin) * pw, Y = y => T + (1 - (y - o.ymin) / (o.ymax - o.ymin)) * ph;
+  ctx.fillStyle = '#0a0f24'; ctx.fillRect(0, 0, w, h);
+  ctx.font = '12px system-ui'; ctx.fillStyle = '#ffffffaa'; ctx.strokeStyle = '#ffffff18'; ctx.lineWidth = 1;
+  o.xt.forEach(([v, s]) => { ctx.beginPath(); ctx.moveTo(X(v), T); ctx.lineTo(X(v), T + ph); ctx.stroke(); ctx.textAlign = 'center'; ctx.fillText(s, X(v), T + ph + 16); });
+  o.yt.forEach(([v, s]) => { ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(s, L - 6, Y(v) + 4); });
+  ctx.textAlign = 'center'; ctx.fillText(o.xl, L + pw / 2, h - 4);
+  ctx.save(); ctx.translate(12, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(o.yl, 0, 0); ctx.restore();
+  (o.vl || []).forEach(v => { ctx.strokeStyle = '#ffffff55'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(v.x), T); ctx.lineTo(X(v.x), T + ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#ffffffcc'; ctx.textAlign = v.al || 'left'; ctx.fillText(v.s, X(v.x) + (v.al === 'right' ? -4 : 4), T + 12 + (v.dy || 0)); });
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  o.s.forEach(s => {
+    ctx.strokeStyle = s.c; ctx.lineWidth = s.lw || 3; ctx.setLineDash(s.dash || []); ctx.beginPath();
+    const x0 = s.from ?? o.xmin, x1 = s.to ?? o.xmax;
+    for (let i = 0; i <= 300; i++) { const x = x0 + (x1 - x0) * i / 300, y = s.f(x); i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); }
+    ctx.stroke(); ctx.setLineDash([]);
+  });
+  ctx.restore();
+  o.s.forEach(s => { if (!s.lab) return; ctx.fillStyle = s.c; ctx.font = 'bold 13px system-ui'; ctx.textAlign = s.la || 'left';
+    ctx.fillText(s.lab, X(s.lx), Y(s.ly)); });
+}
+const PARTS = [
+  {id:'em', sym:'γ', n:'광자', d:'질량 0 · 스핀 1 · 전하 0'},
+  {id:'strong', sym:'g', n:'글루온 8종', d:'질량 0 · 스핀 1 · 색전하를 가짐'},
+  {id:'weak', sym:'W⁺ W⁻', n:'W 보손', d:'약 80.4 GeV/c² · 전하 ±1'},
+  {id:'weak', sym:'Z⁰', n:'Z 보손', d:'약 91.2 GeV/c² · 전하 0'},
+  {id:'grav', sym:'G?', n:'중력자 (가설)', d:'질량 0 · 스핀 2로 예상 · 아직 관측 안 됨', hyp:1}
+];
+const partsHTML = hl => `<div class="parts">${PARTS.map(p => `<div class="part${p.id === hl ? ' hl' : ''}${p.hyp ? ' hyp' : ''}" style="--c:${FC[p.id].c}"><span class="sym" style="color:${FC[p.id].c}">${p.sym}</span><b>${p.n}</b><br>${p.d}</div>`).join('')}</div>`;
+const SUMMARY = [
+  {id:'strong', s:'1', r:'약 10⁻¹⁵ m (쿼크는 갇힘)', m:'글루온 8종', on:'색전하 (쿼크·글루온)'},
+  {id:'em', s:'약 1/137', r:'무한 (1/r²)', m:'광자', on:'전하'},
+  {id:'weak', s:'약 10⁻⁶', r:'약 10⁻¹⁸ m', m:'W⁺, W⁻, Z⁰', on:'약한 아이소스핀 (모든 쿼크·렙톤의 왼손잡이 성분)'},
+  {id:'grav', s:'약 10⁻³⁸', r:'무한 (1/r²)', m:'중력자? (가설)', on:'질량·에너지'}
+];
+const summaryTable = hl => `<div class="tw"><table><tr><th>힘</th><th>상대 세기<br><small>(약 1 fm, 대략)</small></th><th>도달 거리</th><th>매개 입자</th><th>작용 대상</th></tr>${SUMMARY.map(r => `<tr class="${r.id === hl ? 'hl' : ''}"><td style="color:${FC[r.id].c}">${FC[r.id].e} ${FC[r.id].name}</td><td>${r.s}</td><td>${r.r}</td><td>${r.m}</td><td>${r.on}</td></tr>`).join('')}</table></div>
+  <p style="font-size:13px;opacity:.75">상대 세기는 정의(어떤 입자, 어떤 거리·에너지에서 재는지)에 따라 자료마다 다르게 적혀요. 자릿수 감각으로만 보세요.</p>`;
+
+function invSquareCalc(el, kind){
+  const K = kind === 'G' ? 6.674e-11 : 8.988e9;
+  const P = kind === 'G' ? [
+    ['🍎 지구-사과', 5.972e24, 0.1, 6.371e6], ['🌙 지구-달', 5.972e24, 7.342e22, 3.844e8],
+    ['🧍🧍 사람 둘(1 m)', 60, 60, 1], ['⚛️ 양성자 둘(1 fm)', 1.673e-27, 1.673e-27, 1e-15]
+  ] : [
+    ['⚛️ 수소 원자(양성자-전자)', 1.602e-19, -1.602e-19, 5.29e-11], ['➕➕ 양성자 둘(1 fm)', 1.602e-19, 1.602e-19, 1e-15],
+    ['⚡ 1 μC 둘(1 cm)', 1e-6, 1e-6, 0.01]
+  ];
+  const a = kind === 'G' ? 'm₁ (kg)' : 'q₁ (C)', b = kind === 'G' ? 'm₂ (kg)' : 'q₂ (C)';
+  el.innerHTML = `<div class="calc"><div class="row2" style="justify-content:flex-start;margin:0 0 10px">${P.map((p, i) => `<button class="pre" data-p="${i}">${p[0]}</button>`).join('')}</div>
+    <div class="fields"><div><label>${a}</label><input id="ca" inputmode="decimal"></div><div><label>${b}</label><input id="cb" inputmode="decimal"></div><div><label>r (m)</label><input id="cr" inputmode="decimal"></div></div>
+    <div class="res" id="cres"></div></div>`;
+  const set = p => { $('ca').value = p[1]; $('cb').value = p[2]; $('cr').value = p[3]; calc(); };
+  const calc = () => {
+    const x = parseFloat($('ca').value), y = parseFloat($('cb').value), r = parseFloat($('cr').value);
+    if (!isFinite(x) || !isFinite(y) || !(r > 0)) { $('cres').innerHTML = '숫자를 넣어 주세요 (예: 5.97e24)'; return; }
+    const F = K * x * y / (r * r);
+    const dir = kind === 'G' ? '끌어당김' : (F < 0 ? '끌어당김' : F > 0 ? '밀어냄' : '—');
+    $('cres').innerHTML = `F ≈ ${sci(Math.abs(F))} N <small>${dir}${kind === 'G' && Math.abs(F) > 1e-3 ? ` · 지구 위 약 ${sci(Math.abs(F) / 9.81)} kg 물체의 무게와 같은 힘` : ''}</small>`;
+  };
+  el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { sfx.tap(); set(P[+b.dataset.p]); });
+  ['ca', 'cb', 'cr'].forEach(id => $(id).oninput = calc);
+  set(P[0]);
+}
+
+function betaSVG(){
+  const wave = (x0, y0, x1, y1) => { const n = 60, pts = []; const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
+    for (let i = 0; i <= n; i++) { const t = i / n, s = Math.sin(t * Math.PI * 10) * 6; pts.push(`${x0 + dx * t + nx * s},${y0 + dy * t + ny * s}`); } return pts.join(' '); };
+  return `<svg viewBox="0 0 420 230" style="width:100%;max-width:520px;display:block;margin:0 auto">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker></defs>
+    <g stroke="#fff" stroke-width="3" fill="none">
+      <line x1="60" y1="215" x2="140" y2="125" marker-end="url(#ar)"/><line x1="140" y1="125" x2="80" y2="20" marker-end="url(#ar)"/>
+      <line x1="300" y1="95" x2="380" y2="25" marker-end="url(#ar)"/><line x1="300" y1="95" x2="390" y2="150" stroke-dasharray="6 5"/>
+    </g>
+    <polyline points="${wave(140, 125, 300, 95)}" stroke="#6fe08a" stroke-width="3" fill="none"/>
+    <g fill="#fff" font-size="17" font-family="Times New Roman,serif">
+      <text x="34" y="214">d</text><text x="58" y="24">u</text><text x="210" y="98" fill="#6fe08a">W⁻</text>
+      <text x="386" y="24">e⁻</text><text x="394" y="158">ν̄ₑ</text>
+    </g>
+    <g fill="#ffffffaa" font-size="12" font-family="system-ui"><text x="6" y="140">시간 ↑</text><text x="150" y="150">약 80 GeV의 W⁻를 잠깐 '빌려' 내놓음</text></g>
+  </svg>`;
+}
+
+const UNI = {
+grav(box){
+  const f = FC.grav;
+  box.innerHTML = hero(f, '만유인력 → 일반 상대성이론') +
+  `<h3>뉴턴의 만유인력 법칙</h3>
+   <div class="eq">F = G m₁m₂ / r²<small>G ≈ 6.674 × 10⁻¹¹ N·m²/kg² · 늘 인력 · 거리 제곱에 반비례</small></div>
+   <div id="calc"></div>
+   <p>지구 표면에서 1 kg 물체에 작용하는 힘은 약 9.8 N이고, 이것이 중력 가속도 g ≈ 9.8 m/s²입니다. 달 표면에서는 g ≈ 1.6 m/s²로 지구의 약 1/6입니다.</p>
+   <h3>얼마나 약한가</h3>
+   <div class="box">양성자 두 개 사이: <b>전기적 반발 ÷ 중력 ≈ ke²/(Gm_p²) ≈ 1.2 × 10³⁶</b><br>전자 두 개 사이라면 약 4.2 × 10⁴² 입니다. 두 힘 모두 1/r²이라 거리와 상관없이 이 비율은 같습니다.</div>
+   <p>그런데도 천체 규모에서 중력이 지배하는 이유는 (1) 질량은 음수가 없어 늘 더해지고, (2) 전하는 +와 −가 거의 정확히 상쇄되어 큰 물체는 전기적으로 중성이기 때문입니다.</p>
+   <h3>아인슈타인의 일반 상대성이론 (1915)</h3>
+   <ul><li>중력은 '힘'이라기보다 질량·에너지가 휘게 만든 시공간을 따라 움직이는 것으로 설명됩니다.</li>
+   <li>예측과 확인: 수성 근일점 이동, 빛의 휨(1919 일식 관측), 중력에 의한 시간 지연(GPS 위성 시계 보정), 중력파(2015년 LIGO 첫 검출).</li>
+   <li>약한 중력·느린 속도에서는 뉴턴 법칙으로 돌아갑니다.</li></ul>
+   <h3>매개 입자</h3>${partsHTML('grav')}
+   <p>다른 세 힘처럼 양자화하면 매개 입자는 질량 0, 스핀 2인 <b>중력자</b>일 것으로 예상되지만 아직 관측되지 않은 가설입니다. 중력파 검출은 고전적인 파동의 검출이며 중력자 하나를 검출한 것은 아닙니다.</p>
+   <h3>네 힘 한눈에</h3>${summaryTable('grav')}`;
+  invSquareCalc($('calc'), 'G');
+},
+em(box){
+  const f = FC.em;
+  box.innerHTML = hero(f, '쿨롱 법칙 · 맥스웰 방정식 · 양자전기역학') +
+  `<h3>쿨롱의 법칙</h3>
+   <div class="eq">F = k q₁q₂ / r²<small>k = 1/(4πε₀) ≈ 8.988 × 10⁹ N·m²/C² · 기본 전하 e ≈ 1.602 × 10⁻¹⁹ C · 같은 부호는 척력, 다른 부호는 인력</small></div>
+   <div id="calc"></div>
+   <p>양성자 둘을 1 fm(10⁻¹⁵ m)에 두면 전기적 반발은 약 230 N, 손으로 느낄 만한 크기입니다. 원자핵이 흩어지지 않는 건 이보다 센 강한 핵력이 붙잡기 때문입니다.</p>
+   <h3>전기 + 자기 + 빛</h3>
+   <ul><li>맥스웰 방정식(1860년대)은 전기와 자기를 하나의 전자기장으로 묶었고, 그 파동이 빛의 속력 c로 움직인다는 것을 보였습니다. 빛, 전파, X선은 모두 전자기파입니다.</li>
+   <li>원자·분자의 결합, 마찰, 물체의 단단함, 화학 반응 등 일상 현상 대부분이 전자기력(과 양자역학)으로 설명됩니다.</li></ul>
+   <h3>미세 구조 상수</h3>
+   <div class="eq">α = e² / (4πε₀ħc) ≈ 1/137.036<small>단위가 없는 전자기 결합의 세기</small></div>
+   <h3>매개 입자</h3>${partsHTML('em')}
+   <p>양자전기역학(QED)에서 전하를 띤 입자는 <b>광자</b>를 주고받습니다. 광자는 질량이 0이라 힘이 무한히 멀리 닿고, 그 결과가 1/r² 법칙입니다. 전자 자기 모멘트 같은 QED 예측은 실험과 10자리 이상 일치합니다.</p>
+   <h3>네 힘 한눈에</h3>${summaryTable('em')}`;
+  invSquareCalc($('calc'), 'k');
+},
+strong(box){
+  const f = FC.strong;
+  box.innerHTML = hero(f, '쿼크·색전하·가둠 · 핵력') +
+  `<h3>쿼크와 색전하</h3>
+   <ul><li>양성자 = uud, 중성자 = udd. 쿼크는 '색전하'(빨강·초록·파랑이라는 이름일 뿐 진짜 색은 아님)를 가집니다.</li>
+   <li>매개 입자 <b>글루온</b>은 8종이고 질량은 0이지만, 광자와 달리 <b>글루온 자신도 색전하를 가져</b> 글루온끼리도 상호작용합니다.</li>
+   <li>그 결과 쿼크 사이를 떼어 놓을수록 에너지가 거의 거리에 비례해 커지고, 쿼크 하나만 따로 떼어 낸 관측은 없습니다(<b>가둠</b>). 충분한 에너지를 넣으면 쿼크-반쿼크 쌍이 새로 생겨 강입자들이 만들어집니다.</li></ul>
+   <h3>쿼크 사이 퍼텐셜 (대략적 모형)</h3>
+   <div class="eq">V(r) ≈ −(4/3)·α<sub>s</sub>ħc / r + σ r<small>코넬 퍼텐셜 · σ ≈ 0.9 GeV/fm (약 1.4 × 10⁵ N, 대략 15톤의 무게에 해당) · 아래 그래프는 α<sub>s</sub> ≈ 0.3으로 그림</small></div>
+   <div class="plot" id="pl"></div>
+   <h3>원자핵을 묶는 힘 = '남은' 강한 힘</h3>
+   <ul><li>양성자·중성자 사이의 핵력은 색전하가 중성인 핵자들 사이에 남는 강한 상호작용이고, 주로 파이온(약 140 MeV) 교환으로 설명됩니다.</li>
+   <li>유카와 퍼텐셜 V ∝ e<sup>−r/λ</sup>/r, 도달 거리 λ = ħ/(m<sub>π</sub>c) ≈ 1.4 fm.</li>
+   <li>헬륨-4 결합 에너지 ≈ 28.3 MeV(핵자당 약 7.1 MeV). 핵자당 결합 에너지는 철·니켈 근처에서 약 8.8 MeV로 가장 큽니다. 그래서 가벼운 핵은 융합, 무거운 핵은 분열할 때 에너지가 나옵니다.</li></ul>
+   <div class="box">양성자 질량 ≈ 938 MeV/c²인데, 속의 u, u, d 쿼크 질량을 더하면 약 9 MeV/c² — 1% 정도입니다. 나머지 대부분은 쿼크와 글루온의 운동·상호작용 에너지(E = mc²)입니다.</div>
+   <h3>매개 입자</h3>${partsHTML('strong')}
+   <h3>네 힘 한눈에</h3>${summaryTable('strong')}`;
+  const hc = 0.1973;
+  plot($('pl'), {xmin: 0, xmax: 1.6, ymin: -1.5, ymax: 1.5, xl: '쿼크 사이 거리 r (fm)', yl: 'V (GeV)',
+    xt: [[0, '0'], [.4, '0.4'], [.8, '0.8'], [1.2, '1.2'], [1.6, '1.6']], yt: [[-1, '−1'], [0, '0'], [1, '1']],
+    s: [{f: r => -(4 / 3) * .3 * hc / r + .9 * r, c: f.c, from: .03, lab: '쿼크 사이 V(r)', lx: 1.0, ly: 1.05},
+        {f: r => -(4 / 3) * .3 * hc / r, c: '#ffffff66', dash: [5, 5], lw: 2, from: .03, lab: '쿨롱형 부분만', lx: .55, ly: -.45}]});
+},
+weak(box){
+  const f = FC.weak;
+  box.innerHTML = hero(f, '베타 붕괴 · W와 Z · 짧은 도달 거리') +
+  `<h3>베타 붕괴</h3>
+   <div class="eq">n → p + e⁻ + ν̄ₑ<small>쿼크 수준: d → u + W⁻,  W⁻ → e⁻ + ν̄ₑ</small></div>
+   ${betaSVG()}
+   <p>약한 상호작용은 쿼크와 렙톤의 <b>종류(맛, flavor)를 바꿀 수 있는 유일한 상호작용</b>입니다. 자유 중성자의 평균 수명은 약 879초(약 14.7분), 반감기는 약 10분입니다.</p>
+   <h3>왜 '약할까'?</h3>
+   <ul><li>결합 상수 자체가 작은 게 아닙니다. SU(2) 결합 g ≈ 0.65는 전자기 결합 e ≈ 0.31보다 오히려 큽니다.</li>
+   <li>약해 보이는 이유는 매개 입자 W(약 80.4 GeV), Z(약 91.2 GeV)가 매우 무겁기 때문입니다. 낮은 에너지에서의 세기는 페르미 상수로 요약됩니다:
+   <div class="eq">G<sub>F</sub>/√2 = g² / (8 m<sub>W</sub>²),  G<sub>F</sub> ≈ 1.166 × 10⁻⁵ GeV⁻²</div></li>
+   <li>무거운 매개 입자는 힘의 도달 거리를 짧게 만듭니다: λ = ħ/(m<sub>W</sub>c) ≈ 2.5 × 10⁻¹⁸ m. 퍼텐셜은 유카와 꼴 e<sup>−r/λ</sup>/r 입니다.</li>
+   <li>약 100 GeV 이상의 에너지에서는 약한 상호작용이 전자기력과 비슷한 세기가 됩니다(→ 전약 통일, 다음 단계).</li></ul>
+   <div class="plot" id="pl"></div>
+   <h3>독특한 성질</h3>
+   <ul><li><b>패리티(거울 대칭) 깨짐</b>: W는 왼손잡이 입자(와 오른손잡이 반입자)에만 작용합니다. 1956년 리·양이 제안, 1957년 우젠슝의 코발트-60 실험으로 확인.</li>
+   <li>중성미자는 전하도 색전하도 없어 (중력을 빼면) 약한 상호작용으로만 반응합니다.</li>
+   <li>태양의 pp 연쇄 첫 단계 p + p → d + e⁺ + νₑ 도 약한 상호작용입니다. 이 단계가 아주 느리기 때문에 태양이 약 100억 년 동안 천천히 탈 수 있습니다.</li></ul>
+   <h3>매개 입자</h3>${partsHTML('weak')}
+   <p>W⁺·W⁻·Z⁰는 1983년 CERN에서 발견되었습니다.</p>
+   <h3>네 힘 한눈에</h3>${summaryTable('weak')}`;
+  const lam = 2.45;
+  plot($('pl'), {xmin: 0, xmax: 12, ymin: 0, ymax: 1.05, xl: '거리 r (× 10⁻¹⁸ m)', yl: '광자형(1/r²) 대비 남는 비율', h: 220,
+    xt: [[0, '0'], [2.45, 'λ'], [6, '6'], [9, '9'], [12, '12']], yt: [[0, '0'], [.5, '0.5'], [1, '1']],
+    s: [{f: () => 1, c: FC.em.c, lw: 2, dash: [6, 5], lab: '질량 0인 매개 입자 (광자)', lx: 6, ly: .93},
+        {f: r => Math.exp(-r / lam), c: f.c, lab: 'e^(−r/λ): W 교환', lx: 3.4, ly: .4}]});
+}
+};
+
+/* =========================================================
+   🧩 5단계 왜 그럴까
+   ========================================================= */
+const GAUGE = [
+  {id:'em', g:'U(1)<sub>Y</sub> → U(1)<sub>em</sub>', n:'1', b:'B (→ 광자 γ와 Z에 섞임)', ab:'가환', st:'U(1)<sub>em</sub>은 깨지지 않음 → 광자 질량 0'},
+  {id:'weak', g:'SU(2)<sub>L</sub>', n:'3', b:'W¹, W², W³ (→ W⁺, W⁻, Z)', ab:'비가환', st:'힉스 메커니즘으로 자발적으로 깨짐 (v ≈ 246 GeV)'},
+  {id:'strong', g:'SU(3)<sub>c</sub>', n:'8', b:'글루온 8종', ab:'비가환', st:'깨지지 않음, 가둠 · 점근적 자유'},
+  {id:'grav', g:'(게이지 군 아님) 미분동형 불변성', n:'—', b:'중력자? 스핀 2', ab:'—', st:'고전 이론(일반 상대론)은 검증됨, 양자 이론은 미완성'}
+];
+const gaugeTable = hl => `<div class="tw"><table><tr><th>힘</th><th>대칭 (게이지 군)</th><th>생성자 수</th><th>게이지 보손</th><th>성질</th><th>상태</th></tr>${GAUGE.map(r => `<tr class="${r.id === hl ? 'hl' : ''}"><td style="color:${FC[r.id].c}">${FC[r.id].e} ${FC[r.id].name}</td><td>${r.g}</td><td>${r.n}</td><td>${r.b}</td><td>${r.ab}</td><td>${r.st}</td></tr>`).join('')}</table></div>
+  <p style="font-size:14px;opacity:.85">표준 모형의 게이지 군은 SU(3)<sub>c</sub> × SU(2)<sub>L</sub> × U(1)<sub>Y</sub>, 생성자는 8 + 3 + 1 = 12개 → 게이지 보손 12개(글루온 8, W⁺, W⁻, Z, γ). SU(N)의 생성자 수는 N² − 1입니다.</p>`;
+
+// 1-loop SM running: 1/α_i(μ) = 1/α_i(M_Z) − b_i/(2π) ln(μ/M_Z),  b = (41/10, −19/6, −7), α₁은 GUT 규격(5/3)
+const MZ = 91.19, A0 = [59.0, 29.6, 8.47], BB = [41 / 10, -19 / 6, -7];
+const invA = (i, t) => A0[i] - BB[i] / (2 * Math.PI) * (t - Math.log10(MZ)) * Math.LN10;
+function runningPlot(el, hl){
+  const lt = Math.log10(MZ);
+  if (hl === 'grav') {
+    const EP = 1.221e19;
+    plot(el, {xmin: 0, xmax: 19.5, ymin: -40, ymax: 1, xl: '에너지 log₁₀(E / GeV)', yl: 'log₁₀ α', h: 290,
+      xt: [[0, '1'], [5, '10⁵'], [10, '10¹⁰'], [15, '10¹⁵'], [19, '10¹⁹']], yt: [[-40, '10⁻⁴⁰'], [-30, '10⁻³⁰'], [-20, '10⁻²⁰'], [-10, '10⁻¹⁰'], [0, '1']],
+      vl: [{x: Math.log10(EP), s: '플랑크 에너지', al: 'right'}],
+      s: [{f: t => 2 * (t - Math.log10(EP)), c: FC.grav.c, lab: 'α_G = (E/E_Pl)²', lx: 7, ly: -20},
+          {f: t => -Math.log10(invA(2, t)), c: FC.strong.c, lw: 2, from: lt, lab: '게이지 결합들 (α₁, α₂, α₃ ≈ 10⁻² 근처)', lx: 2.2, ly: -4.5},
+          {f: t => -Math.log10(invA(0, t)), c: FC.em.c, lw: 2, from: lt}, {f: t => -Math.log10(invA(1, t)), c: FC.weak.c, lw: 2, from: lt}]});
+    return;
+  }
+  const ser = [0, 1, 2].map(i => ({f: t => invA(i, t), c: [FC.em.c, FC.weak.c, FC.strong.c][i], lw: [ 'em', 'weak', 'strong'][i] === hl ? 4 : 2,
+    lab: ['α₁⁻¹ U(1)_Y', 'α₂⁻¹ SU(2)', 'α₃⁻¹ SU(3)'][i], lx: 3, ly: invA(i, 3) + (i === 2 ? -4 : 3)}));
+  plot(el, {xmin: lt, xmax: 19.2, ymin: 0, ymax: 65, xl: '에너지 μ (GeV, 로그 눈금)', yl: '1/α', h: 290,
+    xt: [[2, '10²'], [6, '10⁶'], [10, '10¹⁰'], [14, '10¹⁴'], [18, '10¹⁸']], yt: [[0, '0'], [20, '20'], [40, '40'], [60, '60']],
+    vl: [{x: 13, s: '10¹³~10¹⁷ GeV: 가까워지지만', dy: 0}, {x: 13, s: '한 점에서 만나지는 않음', dy: 16}],
+    s: ser});
+}
+const runBlock = hl => `<h3>결합 상수의 흐름 (running)</h3>
+  <div class="plot" id="run"></div>
+  <p style="font-size:14px;opacity:.85">${hl === 'grav'
+    ? '중력의 무차원 결합 α<sub>G</sub> = G E²/(ħc⁵) = (E/E<sub>Pl</sub>)². 양성자 질량 에너지에서 약 6 × 10⁻³⁹(앞 단계의 "10⁻³⁸"과 같은 자릿수)이고, 플랑크 에너지 약 1.22 × 10¹⁹ GeV에 가면 1에 이릅니다. 게이지 결합은 로그로 천천히 변하지만 중력 결합은 에너지의 제곱으로 자랍니다.'
+    : '표준 모형 1-루프 근사: 1/α<sub>i</sub>(μ) = 1/α<sub>i</sub>(M<sub>Z</sub>) − (b<sub>i</sub>/2π) ln(μ/M<sub>Z</sub>), b = (41/10, −19/6, −7), α₁ = (5/3)α<sub>Y</sub>(대통일 규격). M<sub>Z</sub>에서 1/α ≈ 59.0, 29.6, 8.5 (α<sub>s</sub>(M<sub>Z</sub>) ≈ 0.118). 표준 모형만으로는 세 선이 한 점에서 만나지 않으며, 초대칭 같은 확장에서는 약 2 × 10¹⁶ GeV 근처에서 거의 만난다고 알려져 있습니다(검증되지 않음).'}</p>`;
+
+function profPage(box, id, line, body){
+  box.innerHTML = hero(FC[id], line) + body + `<h3>표준 모형의 게이지 대칭</h3>${gaugeTable(id)}` + runBlock(id);
+  runningPlot($('run'), id);
+}
+const PROF = {
+grav: box => profPage(box, 'grav', '왜 중력은 양자화가 어려운가', `
+  <h3>일반 상대론: 기하로서의 중력</h3>
+  <div class="eq">S = (c⁴/16πG) ∫ d⁴x √−g R  +  S<sub>matter</sub><small>아인슈타인-힐베르트 작용 · 대칭은 일반 좌표 변환(미분동형) 불변성</small></div>
+  <p>다른 세 힘은 내부 대칭군의 게이지 이론인 반면, 중력은 시공간 계량 g<sub>μν</sub> 자체가 동역학적 변수입니다. 선형화하면 질량 0, 스핀 2의 장(중력자)이 나옵니다.</p>
+  <h3>재규격화 불가능성</h3>
+  <ul><li>자연 단위계에서 G = 1/M<sub>Pl</sub>², 즉 결합 상수의 질량 차원이 −2입니다. 무차원 결합은 (E/M<sub>Pl</sub>)²로 에너지와 함께 커집니다.</li>
+  <li>멱 세기(power counting)로 보면 루프마다 새로운 종류의 발산이 생겨 무한히 많은 반대항(counterterm)이 필요합니다 → 섭동적으로 재규격화 불가능.</li>
+  <li>순수 중력은 1-루프에서는 온셸 유한하지만('t Hooft–Veltman, 1974), 물질과 결합하면 1-루프에서 발산하고, 순수 중력도 2-루프에서 발산합니다(Goroff–Sagnotti, 1985~86).</li></ul>
+  <h3>그래도 낮은 에너지에서는 잘 된다</h3>
+  <p>E ≪ M<sub>Pl</sub>c² ≈ 1.22 × 10¹⁹ GeV 에서는 일반 상대론을 <b>유효 장 이론</b>으로 다루어 양자 보정을 계산할 수 있습니다. 문제는 플랑크 규모(길이 약 1.6 × 10⁻³⁵ m)에서 이론이 예측력을 잃는다는 것입니다.</p>
+  <h3>그 밖의 어려움</h3>
+  <ul><li>배경 독립성: 양자장론은 고정된 시공간 위에서 만들어지는데, 중력에서는 시공간 자체가 양자적이어야 합니다. '시간의 문제'도 여기서 나옵니다.</li>
+  <li>블랙홀 정보 문제, 특이점.</li>
+  <li>실험: 플랑크 규모는 가속기 에너지(LHC 약 10⁴ GeV)보다 약 15자릿수 위입니다.</li></ul>
+  <div class="box warn">후보 이론: 끈 이론, 루프 양자 중력, 점근적 안전성 등. 어느 것도 아직 실험으로 확인되지 않았습니다.</div>`),
+
+em: box => profPage(box, 'em', 'U(1) 게이지 이론 · 양자전기역학', `
+  <h3>국소 U(1) 대칭이 광자를 요구한다</h3>
+  <div class="eq">ψ → e<sup>iα(x)</sup>ψ,   D<sub>μ</sub> = ∂<sub>μ</sub> + ieA<sub>μ</sub>,   A<sub>μ</sub> → A<sub>μ</sub> − (1/e)∂<sub>μ</sub>α</div>
+  <div class="eq">ℒ<sub>QED</sub> = ψ̄(iγ<sup>μ</sup>D<sub>μ</sub> − m)ψ − ¼ F<sub>μν</sub>F<sup>μν</sup></div>
+  <ul><li>위상 변환을 점마다 다르게 해도 물리가 같도록 요구하면 게이지장 A<sub>μ</sub>가 필연적으로 들어옵니다.</li>
+  <li>질량항 m²A<sub>μ</sub>A<sup>μ</sup>는 게이지 불변이 아니므로 광자는 질량이 0 → 무한한 도달 거리, 1/r² 법칙.</li>
+  <li>전하 보존은 이 대역 대칭의 뇌터 보존량입니다.</li></ul>
+  <h3>재규격화와 α의 흐름</h3>
+  <p>진공 편극(가상 전자-양전자 쌍)이 전하를 가려(screening) 가까이(높은 에너지)에서 볼수록 결합이 커집니다: α(0) ≈ 1/137.036 → α(M<sub>Z</sub>) ≈ 1/128. QED의 β 함수는 양수(전하 가림)이고, 형식적으로는 란다우 극이 있지만 플랑크 에너지보다 훨씬 위에 있습니다.</p>
+  <h3>표준 모형 안의 전자기력</h3>
+  <p>전자기 U(1)<sub>em</sub>은 기본 대칭이 아니라 SU(2)<sub>L</sub> × U(1)<sub>Y</sub>가 깨진 뒤 남는 조합입니다: Q = T₃ + Y (Y 규약에 따라 Y/2), e = g sin θ<sub>W</sub> = g′ cos θ<sub>W</sub>. 광자는 A = sin θ<sub>W</sub> W³ + cos θ<sub>W</sub> B.</p>`),
+
+strong: box => profPage(box, 'strong', 'SU(3) 양자색역학 · 점근적 자유 · 가둠', `
+  <h3>비가환 게이지 이론</h3>
+  <div class="eq">F<sup>a</sup><sub>μν</sub> = ∂<sub>μ</sub>A<sup>a</sup><sub>ν</sub> − ∂<sub>ν</sub>A<sup>a</sup><sub>μ</sub> + g<sub>s</sub> f<sup>abc</sup>A<sup>b</sup><sub>μ</sub>A<sup>c</sup><sub>ν</sub><small>a = 1…8 · 마지막 항 때문에 글루온끼리 3·4점 상호작용</small></div>
+  <h3>점근적 자유</h3>
+  <div class="eq">β(g<sub>s</sub>) = −(g<sub>s</sub>³/16π²)(11 − ⅔ n<sub>f</sub>) + …<small>n<sub>f</sub> ≤ 16이면 음수 → 높은 에너지에서 결합이 약해짐</small></div>
+  <p>글루온 자기 상호작용이 가림과 반대 효과(antiscreening)를 내어, 높은 에너지(짧은 거리)에서 α<sub>s</sub>가 작아집니다. α<sub>s</sub>(M<sub>Z</sub>) ≈ 0.118. 그로스·윌첵·폴리처(1973)가 밝혀 2004년 노벨상을 받았습니다.</p>
+  <h3>가둠과 질량 생성</h3>
+  <ul><li>반대로 낮은 에너지에서는 결합이 커져 Λ<sub>QCD</sub> ~ 200–300 MeV(방식에 따라 다름) 근처에서 섭동론이 무너지고, 색이 중성인 강입자만 관측됩니다.</li>
+  <li>가둠은 격자 QCD 계산과 실험으로 강하게 뒷받침되지만, 해석적 증명은 없습니다. 양-밀스 이론의 질량 간극 문제는 클레이 밀레니엄 문제 중 하나입니다.</li>
+  <li>카이랄 대칭의 자발적 깨짐과 가둠 에너지가 핵자 질량의 대부분을 만들어 냅니다. 격자 QCD는 강입자 질량을 몇 % 이내로 재현합니다.</li></ul>`),
+
+weak: box => profPage(box, 'weak', 'SU(2)<sub>L</sub> × U(1)<sub>Y</sub> 전약 통일과 힉스', `
+  <h3>카이랄 게이지 이론</h3>
+  <p>왼손잡이 페르미온만 SU(2)<sub>L</sub> 이중항(예: (ν<sub>e</sub>, e)<sub>L</sub>, (u, d′)<sub>L</sub>)을 이루고, 오른손잡이는 단일항입니다. 이것이 패리티 깨짐의 근원이며, 맨 질량항 m ψ̄ψ는 게이지 불변이 아니어서 페르미온 질량도 힉스(유카와 결합)로 생깁니다.</p>
+  <h3>전약 대칭 깨짐</h3>
+  <div class="eq">⟨φ⟩ = (0, v/√2),  v ≈ 246 GeV<small>m<sub>W</sub> = g v/2 ≈ 80.4 GeV,  m<sub>Z</sub> = m<sub>W</sub>/cos θ<sub>W</sub> ≈ 91.2 GeV,  sin²θ<sub>W</sub> ≈ 0.231 (M<sub>Z</sub>, MS-bar)</small></div>
+  <ul><li>힉스 이중항의 진공 기댓값이 SU(2)<sub>L</sub> × U(1)<sub>Y</sub> → U(1)<sub>em</sub>으로 깨면서, 4개 게이지 보손 중 3개(W⁺, W⁻, Z)가 골드스톤 모드를 흡수해 질량을 얻고 광자는 질량 0으로 남습니다.</li>
+  <li>Z = cos θ<sub>W</sub> W³ − sin θ<sub>W</sub> B,  A = sin θ<sub>W</sub> W³ + cos θ<sub>W</sub> B.</li>
+  <li>'통일'은 하나의 게이지 구조로 묶인다는 뜻이고, 결합 상수는 g와 g′ 두 개입니다(단순군 하나로의 대통일과는 다름).</li></ul>
+  <h3>역사와 검증</h3>
+  <ul><li>글래쇼·와인버그·살람 이론(1960년대) — 1979년 노벨상. 중성류 발견(1973), W·Z 발견(1983, CERN), 힉스 보손 발견(2012, 약 125 GeV).</li>
+  <li>약 100 GeV 이상에서는 약한 상호작용과 전자기 상호작용이 비슷한 세기가 됩니다(HERA의 높은 Q² 산란 등에서 확인).</li></ul>
+  <h3>맛깔 섞임과 CP 깨짐</h3>
+  <p>질량 고유 상태와 약한 상호작용 고유 상태가 달라 CKM 행렬로 섞이고, 3세대에서는 지울 수 없는 복소 위상 하나가 남아 CP 깨짐을 줍니다(고바야시·마스카와, 2008년 노벨상). 다만 이 양만으로는 우주의 물질-반물질 비대칭을 설명하기에 부족합니다.</p>`)
+};
+
+
+/* =========================================================
+   🔁 규칙 찾기 (중·고등 과정): 예측하고 실험하기
+   ========================================================= */
+function predict(el, q, opts, ans, onPick){
+  el.innerHTML = `<p style="font-size:18px;font-weight:700">${q}</p><div class="q pred" style="background:none;padding:0"><div class="opts">${opts.map((o, j) => `<button class="opt" data-j="${j}">${o}</button>`).join('')}</div></div>`;
+  let picked = null;
+  el.onclick = e => { const b = e.target.closest('.opt'); if (!b || picked !== null) return; ac(); sfx.tap(); picked = +b.dataset.j;
+    b.classList.add('pick'); onPick(picked, picked === ans); };
+  return {reveal(){ const b = el.querySelector(`.opt[data-j="${ans}"]`); if (b) b.classList.add('ok'); }};
+}
+const NUC_NAME = ['', '수소', '헬륨', '리튬', '베릴륨', '붕소', '탄소', '질소', '산소', '플루오린', '네온'];
+const NUC = {   // [종류, 반감기]  s = 안정
+  '1,0':['s'],'1,1':['s'],'2,1':['s'],'2,2':['s'],'3,3':['s'],'3,4':['s'],'4,5':['s'],'5,5':['s'],'5,6':['s'],'6,6':['s'],'6,7':['s'],
+  '7,7':['s'],'7,8':['s'],'8,8':['s'],'8,9':['s'],'8,10':['s'],'9,10':['s'],'10,10':['s'],'10,11':['s'],'10,12':['s'],
+  '1,2':['b-','약 12.3년'],'2,4':['b-','약 0.8초'],'2,6':['b-','약 0.12초'],'3,5':['b-','약 0.84초'],'3,6':['b-','약 0.18초'],'4,6':['b-','약 139만 년'],
+  '5,7':['b-','약 0.02초'],'6,8':['b-','약 5,730년'],'7,9':['b-','약 7.1초'],'7,10':['b-','약 4.2초'],'8,11':['b-','약 27초'],
+  '4,3':['ec','약 53일'],'5,3':['b+','약 0.77초'],'6,4':['b+','약 19초'],'6,5':['b+','약 20분'],'7,6':['b+','약 10분'],'8,7':['b+','약 2분'],
+  '9,8':['b+','약 65초'],'9,9':['b+','약 110분'],'10,9':['b+','약 17초'],
+  '4,4':['aa','약 10⁻¹⁶초']
+};
+const NUC_EXTRA = {'1,1':' (중수소)', '1,2':' (삼중수소)'};
+
+const MID = {
+grav(box){
+  box.innerHTML = hero(FC.grav, '무거우면 더 빨리 떨어질까? 멀어지면 얼마나 약해질까?') +
+  `<h3>🔮 먼저 예측해 보세요</h3><div id="pd"></div>
+   <div class="row2"><button class="chip on" data-air="1">🌍 공기 있는 지구</button><button class="chip" data-air="0">🌙 공기 없는 달</button><button class="chip" id="again">▶️ 다시 떨어뜨리기</button></div>
+   <div class="stage" id="st" style="margin-top:8px"><canvas></canvas></div>
+   <div class="msg" id="msg"></div>
+   <div class="box" id="ex" style="display:none">공기가 없으면 무거운 것과 가벼운 것이 <b>똑같이</b> 떨어져요. 무거운 물체는 중력을 더 세게 받지만, 그만큼 움직이게 하기도 어려워서(관성) 결국 빨라지는 정도가 같아요. 지구에서 깃털이 느린 건 중력이 약해서가 아니라 <b>공기가 막기 때문</b>이에요. 1971년 아폴로 15호 우주비행사가 달에서 망치와 깃털을 함께 떨어뜨려 이걸 보여 주었어요.</div>
+   <h3>📐 멀어지면 얼마나 약해질까?</h3>
+   <p>지구 중심에서 지구 반지름의 몇 배 떨어진 곳으로 가 볼까요? 지구 위에서 30 kg인 어린이가 체중계에 올라가면 숫자는?</p>
+   <input type="range" id="rr" min="1" max="4" step="1" value="1" style="width:100%;height:36px">
+   <div class="msg" id="rmsg"></div>
+   <div class="sq" id="sq"></div>
+   <p style="font-size:15px;opacity:.9">힘이 사방으로 퍼져 나간다고 생각해 보세요. 거리가 2배가 되면 같은 힘이 가로 2 × 세로 2 = 4칸에 나눠지고, 3배면 9칸에 나눠져요. 그래서 힘은 <b>거리의 제곱에 반비례</b>(1/거리²)해요. 이것을 역제곱 법칙이라고 해요.</p>
+   <h3>⚖️ 질량과 무게는 달라요</h3>
+   <ul><li><b>질량</b>: 물체에 들어 있는 '물질의 양'. 지구에서도, 달에서도, 우주에서도 똑같아요. 단위 kg.</li>
+   <li><b>무게</b>: 그 물체를 중력이 당기는 힘. 장소에 따라 달라요. 달에서는 지구의 약 1/6이에요.</li>
+   <li>중력의 규칙: 두 물체의 질량이 클수록, 가까울수록 세져요. 질량이 2배면 힘도 2배, 거리가 2배면 힘은 1/4.</li></ul>
+   <h3>✅ 확인해 볼까요?</h3><div id="qz"></div>`;
+  const st = $('st'), {cv, ctx, w, h} = canvasIn(st, 260);
+  const ground = h - 26, ppm = (ground - 30) / 2;
+  let air = true, run = false, T = 0, objs = [], landed = 0, picked = null;
+  const P = predict($('pd'), '볼링공과 깃털을 같은 높이에서 동시에 놓으면 무엇이 먼저 땅에 닿을까요? (공기가 없는 달이라면?)', ['🎳 볼링공이 먼저', '🤝 같이 닿아요', '🪶 깃털이 먼저'], 1, j => { picked = j; air = false; setAir(); start(); });
+  const setAir = () => box.querySelectorAll('[data-air]').forEach(b => b.classList.toggle('on', (b.dataset.air === '1') === air));
+  const start = () => { objs = [{e:'🎳', x: w * .35, y: 30, v: 0, vt: 1e9, t: null}, {e:'🪶', x: w * .65, y: 30, v: 0, vt: air ? .5 : 1e9, t: null}]; T = 0; run = true; landed = 0; $('msg').textContent = air ? '🌍 공기가 있는 지구에서…' : '🌙 공기가 없는 달에서…'; };
+  box.querySelectorAll('[data-air]').forEach(b => b.onclick = () => { air = b.dataset.air === '1'; setAir(); sfx.tap(); start(); });
+  $('again').onclick = () => { sfx.tap(); start(); };
+  const end = () => {
+    const [a, b] = objs.map(o => o.t);
+    if (air) $('msg').textContent = `🎳 ${a.toFixed(2)}초, 🪶 ${b.toFixed(1)}초 — 공기가 깃털을 막아요`;
+    else { $('msg').textContent = `🎳 ${a.toFixed(2)}초, 🪶 ${b.toFixed(2)}초 — 똑같이 떨어졌어요!`; P.reveal(); if (picked !== null) say(picked === 1 ? '예측이 맞았어요! 공기가 없으면 똑같이 떨어져요.' : '와, 예상과 달랐죠? 공기가 없으면 무거운 것과 가벼운 것이 똑같이 떨어져요.'); }
+    $('ex').style.display = '';
+  };
+  loop(dt => {
+    ctx.fillStyle = air ? '#5bb6ff' : '#05060f'; ctx.fillRect(0, 0, w, ground);
+    ctx.fillStyle = air ? '#4caf50' : '#9a9aa6'; ctx.fillRect(0, ground, w, h - ground);
+    if (run) {
+      T += dt; const g = air ? 9.81 : 1.62;
+      objs.forEach(o => { if (o.t !== null) return; o.v += (g - g * (o.v / o.vt) ** 2) * dt; o.y += o.v * ppm * dt;
+        if (o.y >= ground - 22) { o.y = ground - 22; o.t = T; landed++; sfx.bonk(); if (landed === 2) { run = false; end(); } } });
+    }
+    ctx.font = '40px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    objs.forEach(o => ctx.fillText(o.e, o.x, o.y));
+    ctx.font = '14px system-ui'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(`높이 약 ${((ground - 52) / ppm).toFixed(1)} m · ${T.toFixed(2)}초`, 10, 18);
+  });
+  const upd = () => { const r = +$('rr').value, n = r * r;
+    $('rmsg').textContent = `거리 = 지구 반지름 × ${r} → 체중계 숫자 약 ${(30 / n).toFixed(1).replace('.0', '')} kg (1/${n})`;
+    $('sq').style.gridTemplateColumns = `repeat(${r},1fr)`; $('sq').innerHTML = '<i></i>'.repeat(n);
+    $('sq').querySelectorAll('i').forEach(i => i.style.opacity = Math.max(.25, 1 / Math.sqrt(n))); };
+  $('rr').oninput = () => { sfx.tap(); upd(); }; upd();
+  quiz($('qz'), [
+    {q:'공기가 없는 곳에서 볼링공과 깃털을 동시에 놓으면?', o:['볼링공이 먼저','같이 떨어져요','깃털이 먼저'], a:1, ex:'공기가 없으면 질량과 상관없이 똑같이 떨어져요.'},
+    {q:'지구 중심에서 거리가 3배가 되면 무게는?', o:['1/3','1/9','3배'], a:1, ex:'역제곱 법칙: 거리가 3배면 힘은 1/(3×3) = 1/9.'}]);
+},
+
+em(box){
+  box.innerHTML = hero(FC.em, '+와 −는 어디에 숨어 있을까?') +
+  `<h3>⚛️ 원자 속의 +와 −</h3>
+   <svg viewBox="0 -20 300 240" style="width:100%;max-width:360px;display:block;margin:0 auto">
+     <g fill="none" stroke="#ffffff44" stroke-width="2"><ellipse cx="150" cy="100" rx="120" ry="45"/><ellipse cx="150" cy="100" rx="120" ry="45" transform="rotate(60 150 100)"/><ellipse cx="150" cy="100" rx="120" ry="45" transform="rotate(-60 150 100)"/></g>
+     <circle cx="150" cy="100" r="16" fill="#e2483f"/><text x="150" y="106" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">+3</text>
+     <g fill="#3f7de8"><circle cx="270" cy="100" r="9"/><circle cx="210" cy="204" r="9"/><circle cx="210" cy="-4" r="9"/></g>
+     <g fill="#fff" font-size="12" text-anchor="middle"><text x="270" y="104">−</text><text x="210" y="208">−</text><text x="210" y="0">−</text></g>
+   </svg>
+   <p>모든 원자는 한가운데의 <b>원자핵(+)</b>과 그 둘레의 <b>전자(−)</b>로 되어 있어요. 원자핵 속 양성자 수와 전자 수가 같아서 원자 전체는 전기를 띠지 않아요(중성). 그래서 보통 물건은 서로 전기로 끌거나 밀지 않아요. (그림은 리튬 원자. 크기는 실제 비율이 아니에요.)</p>
+   <div class="box">📏 원자가 축구장(약 100 m)만 하다면, 원자핵은 가운데 놓인 모래알(약 1 mm)만 해요. 원자 크기의 약 10만분의 1. 원자는 거의 텅 비어 있어요!</div>
+   <h3>🔮 전하의 규칙을 찾아봐요</h3>
+   <p>두 알갱이의 전기를 바꾸고, 거리를 바꿔 보세요.</p>
+   <div class="row2"><button class="chip" id="q1">➕</button><span style="font-size:28px;align-self:center" id="arr">⬅️ ➡️</span><button class="chip" id="q2">➕</button></div>
+   <div class="row2"><button class="chip on" data-d="1">거리 1</button><button class="chip" data-d="2">거리 2</button><button class="chip" data-d="3">거리 3</button></div>
+   <div class="msg" id="cmsg"></div>
+   <h3>🎈 정전기 실험</h3>
+   <p>풍선을 머리카락에 문질러 보세요. 무엇이 옮겨 갈까요?</p>
+   <div class="row2"><span style="font-size:52px" id="bal">🎈</span><span style="font-size:52px" id="hair">🧑</span></div>
+   <div class="row2"><button class="big" id="rub">🤲 문지르기</button><button class="chip" id="rub0">↩️ 처음</button></div>
+   <div class="msg" id="bmsg"></div>
+   <h3>🧲 전기와 자기는 한 가족</h3>
+   <ul><li>1820년 외르스테드: 전류가 흐르는 전선 옆의 나침반 바늘이 돌아갔어요. <b>전기가 흐르면 자기가 생겨요</b> (전자석의 원리).</li>
+   <li>1831년 패러데이: 자석을 코일 속에서 움직이면 전류가 흘렀어요. <b>자기가 바뀌면 전기가 생겨요</b> (발전기의 원리).</li>
+   <li>자석 속에서는 수많은 전자의 작은 자석 성질이 한 방향으로 정렬해 있어요.</li></ul>
+   <h3>✅ 확인해 볼까요?</h3><div id="qz"></div>`;
+  let s1 = 1, s2 = 1, d = 1, n = 0;
+  const upd = () => {
+    $('q1').textContent = s1 > 0 ? '➕' : '➖'; $('q2').textContent = s2 > 0 ? '➕' : '➖';
+    const rep = s1 * s2 > 0, F = 1 / (d * d);
+    $('arr').textContent = rep ? '⬅️ ' + '·'.repeat(d) + ' ➡️' : '➡️ ' + '·'.repeat(d) + ' ⬅️';
+    $('cmsg').textContent = `${rep ? '같은 전기끼리 → 밀어내요' : '다른 전기끼리 → 끌어당겨요'} · 힘의 크기 ${d === 1 ? '1' : '1/' + d * d}`;
+  };
+  $('q1').onclick = () => { s1 = -s1; sfx.tap(); upd(); };
+  $('q2').onclick = () => { s2 = -s2; sfx.tap(); upd(); };
+  box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { d = +b.dataset.d; box.querySelectorAll('[data-d]').forEach(x => x.classList.toggle('on', x === b)); sfx.tap(); upd(); });
+  upd();
+  const bal = () => {
+    $('bal').textContent = '🎈' + '➖'.repeat(Math.min(n, 5)); $('hair').textContent = '➕'.repeat(Math.min(n, 5)) + (n >= 3 ? '🦔' : '🧑');
+    $('bmsg').textContent = n === 0 ? '' : n < 3 ? `전자 ${n * 1000}억 개쯤 옮겨 갔어요 (숫자는 상상)` : '머리카락이 풍선 쪽으로 쭈뼛! 풍선은 전자가 많아져 −, 머리카락은 전자가 모자라 + 가 되었어요.';
+  };
+  $('rub').onclick = () => { ac(); n++; sfx.pop(); bal(); if (n === 3) say('머리카락이 쭈뼛 섰어요! 문지르면 전자가 머리카락에서 풍선으로 옮겨 가요.'); };
+  $('rub0').onclick = () => { n = 0; sfx.tap(); bal(); };
+  quiz($('qz'), [
+    {q:'원자 전체가 보통 전기를 띠지 않는 이유는?', o:['원자핵이 없어서','양성자(+) 수와 전자(−) 수가 같아서','전자가 움직이지 않아서'], a:1, ex:'+와 −의 수가 같아서 서로 지워져요.'},
+    {q:'풍선을 머리카락에 문지르면 주로 옮겨 가는 것은?', o:['양성자','원자핵','전자'], a:2, ex:'원자 바깥쪽의 가벼운 전자가 옮겨 가요. 원자핵은 원자 깊숙이 단단히 있어요.'}]);
+},
+
+strong(box){
+  box.innerHTML = hero(FC.strong, '양성자끼리 밀어내는데, 원자핵은 어떻게 뭉쳐 있을까?') +
+  `<h3>🧩 원자핵 만들기 퍼즐</h3>
+   <p>양성자와 중성자 수를 바꿔 보세요. 어떤 조합이 오래 버티고, 어떤 조합이 부서질까요? 도전 과제를 하나씩 해 봐요.</p>
+   <div class="stage nuc" id="nuc"></div>
+   <div class="ctl"><div><button data-z="-1">−</button><span style="color:#ff8a80">양성자 <span id="zv"></span></span><button data-z="1">+</button></div>
+   <div><button data-n="-1">−</button><span>중성자 <span id="nv"></span></span><button data-n="1">+</button></div></div>
+   <div class="box" id="nres" style="font-size:17px"></div>
+   <div class="chal" id="chal"></div>
+   <h3>🔎 찾아낸 규칙</h3>
+   <ul><li>양성자끼리는 전기로 밀어내요. 그런데 아주 가까이(원자핵 크기) 붙으면 <b>강한 핵력</b>이 그보다 세게 끌어당겨요.</li>
+   <li><b>중성자</b>는 전기로 밀어내지 않으면서 강한 핵력으로 끌어당겨서 '풀'처럼 도와줘요. 양성자 둘만으로는 붙지 않아요.</li>
+   <li>하지만 중성자가 너무 많아도 안정하지 않아요. 그럴 땐 중성자가 양성자로 바뀌어요(→ 약한 핵력).</li>
+   <li>무거운 원자핵일수록 밀어내는 양성자가 많아서 중성자가 더 많이 필요해요. 예: 납-208은 양성자 82, 중성자 126. 납보다 무거운 원소에는 영원히 안정한 원자핵이 없어요.</li></ul>
+   <h3>✅ 확인해 볼까요?</h3><div id="qz"></div>`;
+  let Z = 1, N = 0;
+  const CH = [['양성자 2개만 붙여 보기', (z, n) => z === 2 && n === 0], ['중수소 만들기', (z, n) => z === 1 && n === 1], ['헬륨-4 만들기', (z, n) => z === 2 && n === 2],
+              ['탄소-12 만들기', (z, n) => z === 6 && n === 6], ['방사능 탄소-14 찾기', (z, n) => z === 6 && n === 8], ['베릴륨-8은 어떻게 될까?', (z, n) => z === 4 && n === 4]];
+  const done = new Set();
+  const draw = () => {
+    const el = $('nuc'), W = el.clientWidth, H = 230, A = Z + N;
+    const kinds = []; let zp = Z, nn = N; while (zp || nn) { if (zp) { kinds.push('p'); zp--; } if (nn) { kinds.push('n'); nn--; } }
+    el.innerHTML = kinds.map((k, i) => { const r = 15 * Math.sqrt(i), a = i * 2.39996; return `<div class="pt ${k}" style="left:${W / 2 - 17 + r * Math.cos(a)}px;top:${H / 2 - 17 + r * Math.sin(a)}px">${k === 'p' ? '+' : ''}</div>`; }).join('');
+    $('zv').textContent = Z; $('nv').textContent = N;
+    const key = Z + ',' + N, d = NUC[key], nm = Z ? `${NUC_NAME[Z]}-${A}${NUC_EXTRA[key] || ''}` : '';
+    let t;
+    if (!Z) t = N ? '양성자가 없으면 원소가 아니에요. 중성자끼리만으로는 원자핵이 되지 않아요.' : '알갱이를 넣어 보세요.';
+    else if (d && d[0] === 's') t = `✅ <b>${nm}</b> — 안정해요! 강한 핵력이 꽉 붙잡고 있어요.`;
+    else if (d && d[0] === 'b-') t = `☢️ <b>${nm}</b> — 중성자가 조금 많아요. 반감기 ${d[1]}마다 절반씩, 중성자 하나가 양성자로 변신해요(베타 붕괴, 약한 핵력).`;
+    else if (d && (d[0] === 'b+' || d[0] === 'ec')) t = `☢️ <b>${nm}</b> — 양성자가 조금 많아요. 반감기 ${d[1]}마다 절반씩, 양성자 하나가 중성자로 변신해요(약한 핵력).`;
+    else if (d && d[0] === 'aa') t = `💥 <b>${nm}</b> — ${d[1]} 만에 헬륨-4 두 개로 쪼개져요! 헬륨-4가 워낙 단단히 묶여 있어서 둘로 나뉘는 편이 더 안정하거든요.`;
+    else if (!N && Z >= 2) t = '❌ 양성자끼리만으로는 붙지 않아요! 전기로 밀어내는 힘을 이기려면 중성자가 필요해요.';
+    else if (N > Z) t = `❌ ${NUC_NAME[Z]}-${A}: 중성자가 너무 많아요. 이런 원자핵은 거의 바로 부서지거나 아예 묶이지 않아요.`;
+    else t = `❌ ${NUC_NAME[Z]}-${A}: 이 조합은 묶이지 않거나 아주 빨리 부서져요. ${Z > N ? '양성자가 많아 밀어내는 힘이 커요.' : ''}`;
+    $('nres').innerHTML = t;
+    CH.forEach(([, f], i) => { if (f(Z, N)) done.add(i); });
+    $('chal').innerHTML = CH.map(([c], i) => `<span class="${done.has(i) ? 'ok' : ''}">${done.has(i) ? '✅' : '⬜'} ${c}</span>`).join('');
+  };
+  box.querySelectorAll('[data-z],[data-n]').forEach(b => b.onclick = () => { ac(); sfx.pop();
+    if (b.dataset.z) Z = Math.max(0, Math.min(10, Z + +b.dataset.z)); else N = Math.max(0, Math.min(12, N + +b.dataset.n)); draw(); });
+  draw();
+  quiz($('qz'), [
+    {q:'양성자 2개만으로 원자핵이 될까요?', o:['네, 잘 붙어요','아니요, 중성자가 필요해요'], a:1, ex:'양성자 둘만으로는 묶이지 않아요. 중성자가 밀어내지 않고 끌어당기기만 해서 도와줘요.'},
+    {q:'중성자가 너무 많은 원자핵에서는 무슨 일이?', o:['중성자 하나가 양성자로 변신해요','양성자가 사라져요','아무 일도 없어요'], a:0, ex:'베타 붕괴: 약한 핵력이 중성자를 양성자로 바꿔요. 탄소-14가 그래요.'}]);
+},
+
+weak(box){
+  box.innerHTML = hero(FC.weak, '방사능은 얼마나 빨리 줄어들까?') +
+  `<h3>🔮 예측</h3><div id="pd"></div>
+   <p>초록 = 탄소-14, 회색 = 질소-14로 변신한 것. 반감기는 원자핵의 절반이 변신하는 데 걸리는 시간이에요. 탄소-14는 약 5,730년이에요.</p>
+   <div class="hgrid" id="hg"></div>
+   <div class="row2"><button class="big" id="hl">⏭️ 반감기 한 번 (5,730년)</button><button class="chip" id="h0">↩️ 처음부터</button></div>
+   <div class="msg" id="hmsg"></div>
+   <div class="box">🎲 어느 원자핵이 언제 바뀔지는 아무도 미리 알 수 없어요. 하지만 많이 모이면 '반감기마다 절반'이라는 규칙이 또렷하게 보여요. 여러 번 해 보면 남는 수가 매번 조금씩 달라요!</div>
+   <h3>☢️ 방사능은 다 약한 핵력일까?</h3>
+   <div class="tw"><table><tr><th>종류</th><th>무엇이 나오나</th><th>어느 힘이 일으키나</th><th>예</th></tr>
+   <tr><td>α (알파)</td><td>헬륨-4 원자핵</td><td>강한 핵력과 전자기력의 줄다리기 (양자역학의 '터널링')</td><td>우라늄-238</td></tr>
+   <tr class="hl"><td>β (베타)</td><td>전자(또는 양전자)와 중성미자</td><td><b>약한 핵력</b>: 중성자 ↔ 양성자 변신</td><td>탄소-14, 삼중수소</td></tr>
+   <tr><td>γ (감마)</td><td>아주 센 빛(전자기파)</td><td>전자기력: 들뜬 원자핵이 빛을 내놓음</td><td>코발트-60 붕괴 뒤</td></tr></table></div>
+   <p>그러니까 약한 핵력이 일으키는 건 주로 <b>베타 붕괴</b>예요. 원자핵 속 알갱이의 종류가 바뀌는 방사능이죠.</p>
+   <h3>🦴 탄소 연대 측정</h3>
+   <p>살아 있는 생물은 공기와 음식에서 탄소-14를 계속 받아들여요. 죽으면 더 받지 않으니 그때부터 반감기마다 절반씩 줄어요. 남은 탄소-14가 처음의 1/4이라면 반감기 두 번, 약 11,460년 전에 죽은 거예요. (약 5만 년보다 오래되면 너무 적게 남아 재기 어려워요.)</p>
+   <h3>✅ 확인해 볼까요?</h3><div id="qz"></div>`;
+  let alive = Array(100).fill(true), k = 0, picked = null;
+  const P = predict($('pd'), '탄소-14 원자핵 100개로 시작해요. 반감기가 두 번 지나면 몇 개쯤 남을까요?', ['0개', '약 25개', '50개'], 1, j => { picked = j; });
+  const draw = () => {
+    const n = alive.filter(Boolean).length;
+    $('hg').innerHTML = alive.map(a => `<i class="${a ? '' : 'd'}"></i>`).join('');
+    $('hmsg').textContent = `${(k * 5730).toLocaleString('ko-KR')}년 지남 · 남은 탄소-14 ${n}개 (규칙대로라면 약 ${+(100 / 2 ** k).toFixed(1)}개)`;
+    return n;
+  };
+  $('hl').onclick = () => { ac(); if (k >= 7) return; k++; alive = alive.map(a => a && Math.random() >= .5); sfx.pop(); const n = draw();
+    if (k === 2) { P.reveal(); say(`반감기 두 번이 지나서 ${n}개 남았어요. 절반의 절반, 약 4분의 1이에요.`); } };
+  $('h0').onclick = () => { alive = Array(100).fill(true); k = 0; sfx.tap(); draw(); };
+  draw();
+  quiz($('qz'), [
+    {q:'반감기가 세 번 지나면 처음의 얼마가 남을까요?', o:['1/3','1/6','1/8'], a:2, ex:'1/2 × 1/2 × 1/2 = 1/8.'},
+    {q:'감마(γ)선을 내놓는 힘은?', o:['약한 핵력','전자기력','중력'], a:1, ex:'감마선은 아주 센 빛이라서, 들뜬 원자핵이 전자기력으로 내놓아요.'}]);
+}
+};
+
+/* =========================================================
+   🪜 질문 사다리: 단계마다 남는 질문 (next = 다음 단계가 답함)
+   ========================================================= */
+const BRIDGE = [
+{ // 🔍 겪어 보기
+  grav:{next:'다른 행성에서 점프하면 어떻게 될까? 로켓은 왜 우주에서 떨어지지 않을까?', side:[
+    ['달에서는 왜 천천히 떨어져요?','달은 지구보다 훨씬 가벼워서(질량이 지구의 약 1/81) 끌어당기는 힘이 약해요. 달 표면에서는 지구의 약 1/6이에요.'],
+    ['공은 왜 튀어 올랐다가 다시 떨어져요?','땅에 부딪혀 튀어 오르는 건 공과 땅의 원자들이 밀어내는 전자기력이고, 다시 떨어지는 건 중력이에요. 두 힘이 함께 일해요!']]},
+  em:{next:'우주에도 자석의 힘이 있을까? 지구도 자석일까?', side:[
+    ['자석은 왜 냉장고에는 붙고 나무에는 안 붙어요?','냉장고 문의 철은 자석에 강하게 끌리는 성질(강자성)을 가졌어요. 나무는 그런 성질이 아주 약해요.'],
+    ['전기와 자석이 왜 한 가족이에요?','전기가 흐르는 전선 둘레에는 자석 같은 힘(자기장)이 생기고, 자석을 움직이면 전기가 생겨요. 그래서 둘을 합쳐 전자기력이라고 해요.']]},
+  strong:{next:'원자핵은 어디서 이렇게 뭉쳐졌을까? 별 속에서는 무슨 일이 일어날까?', side:[
+    ['양성자는 왜 +예요?','양성자는 + 전기를, 전자는 − 전기를 띠어요. 중성자는 이름처럼 전기가 없어요(중성).'],
+    ['원자핵은 어디에 있어요?','모든 물건은 원자로 되어 있고, 원자 한가운데 아주 작은 원자핵이 있어요. 지금 만지는 화면 속에도 있어요!']]},
+  weak:{next:'변신할 때 휙 날아간 아주 작은 알갱이는 뭘까? 어디로 갈까?', side:[
+    ['중성자는 왜 변신해요?','혼자 있는 중성자는 양성자 + 전자 + 반중성미자보다 아주 조금 무거워요. 더 가벼운 쪽으로 바뀔 수 있는데, 그 변신을 약한 핵력이 해 줘요.'],
+    ['원자핵 속 중성자도 변신해요?','대부분은 원자핵 안에서 안정하게 지내요. 하지만 중성자가 너무 많은 원자핵에서는 변신이 일어나요. 그게 방사능의 한 종류(베타 붕괴)예요.']]}
+},
+{ // 📏 재 보기
+  grav:{next:'무거우면 더 빨리 떨어질까? 멀어지면 중력은 얼마나 약해질까?', side:[
+    ['우주 정거장 사람들은 왜 둥둥 떠요?','중력이 없어서가 아니에요! 우주 정거장 높이에서도 중력은 땅에서의 약 90%예요. 정거장과 사람이 함께 계속 떨어지며 지구를 돌고 있어서 둥둥 떠 보여요.'],
+    ['행성마다 왜 중력이 달라요?','무겁고(질량이 크고) 작을수록 표면에서 세게 끌어당겨요. 달은 지구보다 훨씬 가벼워서 약하고, 목성은 아주 무거워서 세요.']]},
+  em:{next:'+와 −는 어디에 숨어 있을까? 왜 보통 물건은 전기를 띠지 않을까?', side:[
+    ['오로라는 무슨 색이에요?','가장 흔한 건 초록색이에요. 하늘 높은 곳의 산소가 내는 빛이에요. 더 높은 곳에서는 빨간빛, 질소는 보랏빛·분홍빛을 내요.'],
+    ['빛도 전자기력이라는데, 빛이 어떻게 힘이에요?','빛은 전기와 자기가 함께 출렁이며 날아가는 물결(전자기파)이에요. 전하 사이에서 힘을 전하는 전자기장이 출렁이는 거예요.']]},
+  strong:{next:'양성자끼리는 밀어낸다면서, 원자핵은 어떻게 뭉쳐 있을까? 어떤 조합은 부서지지 않을까?', side:[
+    ['원자핵은 얼마나 작아요?','원자가 축구장만 하다면 원자핵은 가운데 놓인 모래알 정도예요. 원자 크기의 약 10만분의 1이에요.'],
+    ['금이나 철도 별에서 만들어졌어요?','철까지는 큰 별 속에서 만들어져요. 금처럼 더 무거운 원소는 중성자별끼리 부딪히는 것 같은 아주 격렬한 사건에서 많이 만들어진다고 봐요.']]},
+  weak:{next:'방사능은 얼마나 빨리 줄어들까? 그리고 방사능은 다 약한 핵력일까?', side:[
+    ['중성미자는 왜 거의 다 그냥 지나가요?','중성미자는 전기도 없고 강한 핵력도 느끼지 않아요. 아주 짧게만 닿는 약한 핵력으로만 부딪히니까 지구 전체도 거의 그냥 통과해요.']]}
+},
+{ // 🔁 규칙 찾기
+  grav:{next:'중력의 세기를 정확한 숫자로 계산할 수 있을까? 사과와 지구, 지구와 달 사이는?', side:[
+    ['달은 왜 지구로 떨어지지 않아요?','사실 달도 계속 지구 쪽으로 떨어지고 있어요! 옆으로 빠르게 움직이고 있어서, 떨어지는 만큼 계속 지구를 빗나가며 둘레를 도는 거예요.']]},
+  em:{next:'닿지도 않았는데 어떻게 힘이 전해질까? 무엇이 전자기력을 날라 줄까?', side:[
+    ['전자석은 어떻게 만들어요?','쇠못에 전선을 감고 전지를 연결하면 자석이 돼요. 전류를 끊으면 자석 성질이 거의 사라져요.']]},
+  strong:{next:'양성자와 중성자는 더 작은 무엇으로 되어 있을까? 그것들을 묶는 힘은 어떤 모양일까?', side:[
+    ['해는 어떻게 빛나요?','해 속에서 수소 원자핵들이 합쳐져 헬륨이 되며 에너지가 나와요(핵융합). 헬륨-4가 더 단단히 묶여 있어서 남는 에너지가 빛과 열로 나와요.']]},
+  weak:{next:'중성자 속에서는 정확히 무엇이 바뀔까? 변신을 일으키는 입자는 무엇일까?', side:[
+    ['방사선은 위험해요?','센 방사선을 많이 받으면 몸의 세포가 다칠 수 있어요. 하지만 우리는 늘 자연에서 아주 적은 양을 받으며 살아요(땅, 공기, 음식, 우주). 양이 중요해요.']]}
+},
+{ // 🧮 법칙과 입자
+  grav:{next:'다른 세 힘은 입자를 주고받는 양자 이론이 있는데, 중력은 왜 아직 안 될까?', side:[
+    ['G는 어떻게 쟀어요?','1798년 캐번디시가 비틀림 저울로 납 공 사이의 아주 작은 인력을 재서 처음 구했어요. G는 지금도 정밀하게 재기 가장 어려운 기본 상수 중 하나예요.']]},
+  em:{next:'광자는 왜 질량이 0일까? 그리고 전자기력과 약한 핵력은 정말 친척일까?', side:[
+    ['양성자 둘 사이가 230 N이면 원자핵은 왜 안 터져요?','같은 거리에서 강한 핵력의 끌어당김이 그보다 세기 때문이에요. 양성자가 아주 많아지면 전기 반발이 쌓여 무거운 원자핵이 불안정해져요.']]},
+  strong:{next:'쿼크는 왜 혼자 떼어 낼 수 없을까? 글루온은 왜 8종류일까?', side:[
+    ['쿼크를 세게 떼어 내면 어떻게 돼요?','떼어 내는 데 들인 에너지로 새 쿼크-반쿼크 쌍이 생겨, 쿼크 하나가 아니라 새 강입자들이 만들어져요.']]},
+  weak:{next:'W와 Z는 왜 무겁고 광자는 질량이 없을까? 힉스는 무슨 일을 할까?', side:[
+    ['중성미자는 질량이 있나요?','네. 중성미자 진동 관측(1998년 슈퍼카미오칸데 등, 2015년 노벨상)으로 질량이 0이 아님이 밝혀졌어요. 하지만 아주 가벼워서 정확한 값은 아직 몰라요.']]}
+},
+{ // 🧩 왜 그럴까
+  grav:{side:[['중력파는 중력자로 되어 있나요?','중력이 양자 이론을 따른다면 중력파는 아주 많은 중력자가 모인 것으로 볼 수 있어요. 하지만 중력자 하나는 너무 약하게 반응해서 검출할 방법이 거의 없어요.']],
+    open:['양자 중력 이론은 무엇일까? (끈 이론? 루프 양자 중력? 다른 무엇?)','우주 물질·에너지의 약 95%를 차지하는 암흑 물질과 암흑 에너지의 정체는?','블랙홀에 들어간 정보는 어떻게 될까?']},
+  em:{side:[['전자기력과 약한 핵력은 같은 힘인가요?','약 246 GeV 규모 이상에서는 하나의 SU(2) × U(1) 구조로 다뤄져요. 하지만 결합 상수가 두 개(g, g′)라서 완전히 "하나"가 된 건 아니에요.']],
+    open:['왜 양성자와 전자의 전하 크기는 정확히 같을까? (대통일 이론의 힌트일까?)','N극만 있는 자석, 자기 홀극은 존재할까?','네 힘은 결국 하나로 통일될까?']},
+  strong:{side:[['쿼크에 "색"이 있다는 건 무슨 뜻이에요?','진짜 색이 아니라 세 종류의 전하에 붙인 이름이에요. 빛의 삼원색을 섞으면 흰색이 되듯, 세 색이 모이거나 색과 반색이 모이면 "무색"이 되어 관측될 수 있어요.']],
+    open:['색 가둠을 수학적으로 증명할 수 있을까? (양-밀스 질량 간극, 밀레니엄 문제)','강한 상호작용은 왜 CP 대칭을 거의 완벽하게 지킬까? (강한 CP 문제, 액시온 가설)','양성자의 스핀은 쿼크와 글루온이 어떻게 나눠 가질까?']},
+  weak:{side:[['힉스 보손이 모든 질량을 만드나요?','W, Z, 쿼크, 전자 같은 기본 입자의 질량은 힉스와의 결합에서 와요. 하지만 양성자·중성자 질량의 대부분, 즉 우리 몸 질량의 대부분은 강한 상호작용의 에너지에서 와요.']],
+    open:['중성미자의 질량은 어디서 올까? 중성미자는 자기 자신이 반입자일까?','우주에는 왜 반물질보다 물질이 훨씬 많을까?','힉스 질량은 왜 약 125 GeV처럼 "가벼울까"? (위계 문제)']}
+}
+];
+
+/* ===== 4·5단계 마무리 퀴즈 ===== */
+const QUIZ2 = {
+0: {
+  grav:[{q:'달에서 사과를 놓으면?', o:['🐢 천천히 떨어져요','🎈 위로 날아가요','⏸️ 그대로 떠 있어요'], a:0, ex:'달도 끌어당기지만 지구보다 힘이 약해서 천천히 떨어져요.'},
+        {q:'땅이 물건을 끌어당기는 힘의 이름은?', o:['🍎 중력','🧲 자석 힘','💨 바람'], a:0, ex:'땅(지구)이 끌어당기는 힘을 중력이라고 해요.'}],
+  em:  [{q:'N극과 S극을 가까이 대면?', o:['🤝 딱 붙어요','💨 밀어내요'], a:0, ex:'서로 다른 극은 끌어당겨요.'},
+        {q:'N극과 N극을 가까이 대면?', o:['🤝 딱 붙어요','💨 밀어내요'], a:1, ex:'같은 극끼리는 밀어내요.'}],
+  strong:[{q:'헬륨 원자핵에는 빨간 양성자가 몇 개?', o:['1개','2개','4개'], a:1, ex:'양성자 2개와 중성자 2개, 모두 4개예요.'},
+        {q:'양성자와 중성자를 꽉 붙잡는 힘은?', o:['⚛️ 강한 핵력','🍎 중력','🧲 자석 힘'], a:0, ex:'아주 가까이 붙으면 강한 핵력이 꽉 붙잡아요.'}],
+  weak:[{q:'회색 중성자가 변신하면 무엇이 될까요?', o:['🔴 양성자','🍎 사과','⚪ 그대로예요'], a:0, ex:'중성자가 양성자로 바뀌고, 전자와 중성미자가 튀어나와요.'},
+        {q:'알갱이를 다른 알갱이로 바꾸는 힘은?', o:['☢️ 약한 핵력','🧲 자석 힘','🍎 중력'], a:0, ex:'변신시키는 힘이 약한 핵력이에요.'}]
+},
+1: {
+  grav:[{q:'어디서 점프하면 가장 높이 뛸까요?', o:['🌙 달','🌍 지구','🪐 목성'], a:0, ex:'달은 끌어당기는 힘이 가장 약해서 가장 높이 뛰어요.'},
+        {q:'로켓이 지구를 빙글빙글 돌려면?', o:['🐢 느리게','👌 알맞게 빠르게','⏸️ 멈춰 있게'], a:1, ex:'너무 느리면 떨어지고, 너무 빠르면 멀리 떠나요. 알맞게 빠르면 계속 돌아요.'}],
+  em:  [{q:'지구는 커다란 무엇일까요?', o:['🧲 자석','🎈 풍선','🧊 얼음'], a:0, ex:'지구는 커다란 자석이라서 태양풍 알갱이를 휘게 해요.'},
+        {q:'오로라가 잘 보이는 곳은?', o:['🐧 북극·남극 가까운 곳','🏜️ 적도의 사막','어디나 똑같아요'], a:0, ex:'지구 자석이 알갱이를 극지방 쪽으로 끌어들여서 그곳 하늘이 빛나요.'}],
+  strong:[{q:'헬륨 원자핵 몇 개가 합쳐지면 탄소가 될까요?', o:['2개','3개','10개'], a:1, ex:'헬륨 원자핵 3개가 합쳐지면 탄소가 돼요. 큰 별 속에서 일어나요.'},
+        {q:'우리 몸의 탄소와 산소는 처음에 어디서 만들어졌을까요?', o:['⭐ 오래전 별 속','🏭 공장','🌊 바닷속'], a:0, ex:'아주 오래전 별 속에서 만들어진 원자들이 돌고 돌아 우리 몸이 됐어요.'}],
+  weak:[{q:'밤에도 해의 중성미자가 탐지기에 올까요?', o:['네, 지구를 뚫고 와요','아니요, 지구가 막아요'], a:0, ex:'중성미자는 거의 아무것과도 부딪히지 않아서 지구도 그냥 뚫고 와요.'},
+        {q:'중성미자가 잘 안 잡히는 까닭은?', o:['거의 아무것과도 안 부딪혀서','너무 커서','너무 느려서'], a:0, ex:'약한 핵력으로만, 그것도 아주 가끔 부딪혀요.'}]
+},
+3: {
+  grav:[{q:'두 물체 사이 거리를 2배로 늘리면 중력은?', o:['1/2로','1/4로','2배로'], a:1, ex:'F ∝ 1/r² 이라서 거리가 2배면 힘은 1/4이 돼요.'},
+        {q:'양성자 둘 사이에서 전기적 반발 ÷ 중력은 대략?', o:['10⁶','10¹²','10³⁶'], a:2, ex:'ke²/(Gm_p²) ≈ 1.2 × 10³⁶ 이에요. 거리와 상관없이 같은 비율이에요.'},
+        {q:'2015년 LIGO가 처음 검출한 것은?', o:['중력파','중력자','암흑 물질'], a:0, ex:'고전적인 중력파를 검출했어요. 중력자 하나를 검출한 것은 아니에요.'}],
+  em:  [{q:'광자의 질량이 0이라는 것과 관계있는 성질은?', o:['도달 거리가 약 1 fm','도달 거리가 무한, 1/r² 법칙','언제나 인력만 작용'], a:1, ex:'질량 0인 매개 입자는 힘을 무한히 멀리 전해서 1/r² 법칙이 돼요.'},
+        {q:'미세 구조 상수 α의 낮은 에너지 값은?', o:['약 1/137','약 1/3','약 1/10⁶'], a:0, ex:'α = e²/(4πε₀ħc) ≈ 1/137.036 이에요.'},
+        {q:'수소 원자에서 양성자와 전자 사이 전기력은 대략?', o:['8 × 10⁻⁸ N','1.9 × 10⁻³⁴ N','230 N'], a:0, ex:'r ≈ 5.29 × 10⁻¹¹ m 에서 F = ke²/r² ≈ 8.2 × 10⁻⁸ N, 인력이에요. 230 N은 양성자 둘을 1 fm에 둘 때의 반발력이에요.'}],
+  strong:[{q:'글루온이 광자와 크게 다른 점은?', o:['질량이 있다','전하를 가진다','색전하를 가져서 글루온끼리도 상호작용한다'], a:2, ex:'글루온 자신이 색전하를 가지기 때문에 서로 상호작용하고, 이것이 가둠과 점근적 자유로 이어져요.'},
+        {q:'양성자 질량(약 938 MeV/c²) 가운데 u·u·d 쿼크 질량의 합은?', o:['약 1%','약 50%','약 99%'], a:0, ex:'쿼크 질량 합은 약 9 MeV/c²로 1% 정도이고, 나머지는 쿼크·글루온의 에너지예요.'},
+        {q:'파이온 교환으로 본 핵력의 도달 거리 ħ/(m_π c)는?', o:['약 1.4 nm','약 1.4 fm','무한'], a:1, ex:'ħc ≈ 197 MeV·fm, m_π c² ≈ 140 MeV 이므로 약 1.4 fm예요.'}],
+  weak:[{q:'β⁻ 붕괴에서 쿼크 수준으로 일어나는 일은?', o:['u → d + W⁺','d → u + W⁻','d → u + Z⁰'], a:1, ex:'d 쿼크가 W⁻를 내놓고 u 쿼크가 되고, W⁻는 e⁻와 ν̄ₑ로 바뀌어요.'},
+        {q:'약한 상호작용이 낮은 에너지에서 약해 보이는 주된 이유는?', o:['결합 상수 g가 아주 작아서','중성미자가 너무 가벼워서','W·Z 보손이 매우 무거워서'], a:2, ex:'g ≈ 0.65는 e ≈ 0.31보다 커요. G_F/√2 = g²/(8m_W²) 처럼 무거운 W가 세기를 줄여요.'},
+        {q:'W 보손이 작용하는 대상은?', o:['왼손잡이 입자(와 오른손잡이 반입자)','오른손잡이 입자만','손잡이와 상관없이 똑같이'], a:0, ex:'그래서 약한 상호작용은 패리티(거울 대칭)를 깨요. 1957년 우젠슝 실험으로 확인됐어요.'}]
+},
+4: {
+  grav:[{q:'일반 상대론이 섭동적으로 재규격화 불가능한 핵심 이유는?', o:['중력자가 질량을 가져서','결합 상수 G의 질량 차원이 음수(−2)여서','중력이 인력만 있어서'], a:1, ex:'G = 1/M_Pl² 이라 루프마다 새 발산이 생기고, 무한히 많은 반대항이 필요해요.'},
+        {q:'무차원 중력 결합 α_G = (E/E_Pl)² 가 1에 가까워지는 에너지는?', o:['약 10² GeV','약 0.2 GeV','약 10¹⁹ GeV'], a:2, ex:'플랑크 에너지 약 1.22 × 10¹⁹ GeV 근처예요.'},
+        {q:'물질 없는 순수 중력에서 온셸 발산이 처음 나타나는 차수는?', o:['1-루프','2-루프','어떤 차수에도 없음'], a:1, ex:'1-루프는 온셸 유한(’t Hooft–Veltman), 2-루프에서 발산(Goroff–Sagnotti)해요.'}],
+  em:  [{q:'광자가 질량을 갖지 않는 이유로 가장 알맞은 것은?', o:['m²A_μA^μ 항이 U(1) 게이지 불변이 아니고, U(1)_em은 깨지지 않아서','광자가 전하를 가져서','진공 편극 때문에'], a:0, ex:'깨지지 않은 게이지 대칭이 질량항을 금지해요.'},
+        {q:'α(M_Z)는 대략?', o:['1/137','1/128','1/60'], a:1, ex:'진공 편극의 가림 효과가 줄어 높은 에너지에서 α가 커져요: 1/137 → 약 1/128.'},
+        {q:'전약 대칭이 깨진 뒤 광자장 A는?', o:['W³ 그 자체','B 그 자체','sin θ_W W³ + cos θ_W B'], a:2, ex:'Z는 cos θ_W W³ − sin θ_W B, 광자는 그와 직교하는 조합이에요.'}],
+  strong:[{q:'SU(3)의 생성자(→ 글루온) 수는?', o:['3','8','9'], a:1, ex:'SU(N)의 생성자 수는 N² − 1 = 8 이에요.'},
+        {q:'1-루프 QCD β 함수 계수 11 − ⅔ n_f 로 볼 때 점근적 자유가 유지되는 조건은?', o:['n_f ≤ 16','n_f ≤ 6','n_f ≥ 17'], a:0, ex:'11 − ⅔ n_f > 0 이면 n_f < 16.5, 즉 맛 16개까지예요. 표준 모형은 6개.'},
+        {q:'색 가둠의 현재 상태는?', o:['해석적으로 증명됨','실험으로 반증됨','격자 계산·실험으로 강하게 뒷받침되지만 해석적 증명은 없음'], a:2, ex:'양-밀스 질량 간극 문제는 클레이 밀레니엄 문제 중 하나예요.'}],
+  weak:[{q:'힉스장의 진공 기댓값 v는 대략?', o:['약 125 GeV','약 246 GeV','약 91 GeV'], a:1, ex:'v ≈ 246 GeV. 125 GeV는 힉스 보손의 질량, 91 GeV는 Z의 질량이에요.'},
+        {q:'힉스 이중항의 실수 자유도 4개 중 W⁺, W⁻, Z가 흡수하는 골드스톤 모드는 몇 개?', o:['1개','3개','4개'], a:1, ex:'3개가 흡수되어 W⁺, W⁻, Z의 세로 편광이 되고, 남은 1개가 힉스 보손이에요.'},
+        {q:'CKM 행렬에 지울 수 없는 CP 깨짐 위상이 생기려면 최소 몇 세대?', o:['2세대','3세대','4세대'], a:1, ex:'고바야시·마스카와가 보였어요(2008 노벨상). 2세대에서는 모든 위상을 지울 수 있어요.'}]
+}
+};
+Players.start({site: SITE, onChange: () => { hush(); cleanup(); loadMe(); renderMenu(); show('menu'); }});
+</script>
+</body>
+</html>

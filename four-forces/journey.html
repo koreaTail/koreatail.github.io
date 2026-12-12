@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>아빠의 탐구 여정: 해는 어떻게 빛날까</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#140f22;color:#fff;line-height:1.65;
+  background-image:radial-gradient(circle at 80% 0%,#5a3a10 0,transparent 40%),radial-gradient(circle at 0% 90%,#2a2a6e 0,transparent 40%);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:#ffd27a}
+.wrap{max-width:860px;margin:0 auto;padding:12px 16px 60px}
+.top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5;background:#140f22e6;backdrop-filter:blur(6px);padding:8px 0}
+.ib{border:0;background:#ffffff22;border-radius:12px;width:46px;height:46px;font-size:22px;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.prog{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.prog a{flex:1;min-width:26px;height:30px;border-radius:8px;background:#ffffff18;text-decoration:none;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
+.prog a.on{background:#ffb732;color:#222}
+h1{font-size:clamp(28px,6vw,42px);margin:24px 0 6px;text-align:center;line-height:1.3}
+.sub{text-align:center;opacity:.85}
+.ch{background:#0c0a1acc;border:2px solid #ffffff1a;border-radius:22px;padding:18px;margin:22px 0;scroll-margin-top:70px}
+.ch .no{font-size:14px;opacity:.7;font-weight:700}
+.ch h2{margin:2px 0 10px;font-size:24px;line-height:1.35;color:#ffd27a}
+.ch h3{margin:18px 0 6px;font-size:18px;color:#ffd27a}
+.force{display:inline-block;border-radius:8px;padding:0 8px;font-weight:800;font-size:14px;color:#111}
+.f-g{background:#6ea8ff}.f-e{background:#ffcf3f}.f-s{background:#ff6b6b}.f-w{background:#6fe08a}
+.kid{background:#ffffff10;border-left:5px solid #ffb732;border-radius:12px;padding:10px 14px;margin:12px 0;font-size:16px}
+.kid b:first-child{display:block;font-size:13px;opacity:.75}
+.box{background:#ffffff10;border-radius:14px;padding:10px 14px;margin:10px 0}
+.eq{font-family:"Cambria Math","Times New Roman",serif;font-size:21px;text-align:center;background:#ffffff10;border-radius:14px;padding:10px;margin:8px 0}
+.eq small{display:block;font-family:system-ui,sans-serif;font-size:13px;opacity:.8}
+.next{display:block;width:100%;border:0;border-radius:16px;padding:14px 16px;margin-top:14px;background:#3f7de8;font-weight:900;font-size:18px;text-align:left;box-shadow:0 5px 0 #0007}
+.next small{display:block;font-weight:600;font-size:13px;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:0;border-radius:12px;padding:9px 14px;background:#ffffff22;font-weight:800}
+.chip.on{background:#ffb732;color:#222}
+.plot{background:#07060f;border-radius:14px;border:2px solid #ffffff22;margin:8px 0}
+.plot canvas{display:block;width:100%}
+.fuel{display:grid;gap:8px;margin:8px 0}
+.fuel .row{display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center;font-size:14px}
+.fuel .tr{position:relative;height:28px;background:#ffffff10;border-radius:8px}
+.fuel .fill{height:100%;border-radius:8px;display:flex;align-items:center;padding-left:8px;font-weight:800;color:#111;white-space:nowrap;font-size:13px;transition:width .6s}
+.fuel .mark{position:absolute;top:-6px;bottom:-6px;border-left:3px dashed #fff}
+input[type=range]{width:100%;height:34px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid #ffffff22;padding:7px 6px;text-align:left;vertical-align:top}
+th{opacity:.75}
+.tw{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:0 6px;margin-left:4px}
+.sure{background:#3fbf5f;color:#111}.guess{background:#ffcf3f;color:#111}
+.minus{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.minus button{border:0;border-radius:14px;padding:10px 4px;background:#ffffff16;font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center}
+.minus button .e{font-size:30px}
+.minus button.on{background:#ffffff30;outline:3px solid #ffb732}
+.minus button.on .e{filter:grayscale(1);opacity:.5;text-decoration:line-through}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.two>div{background:#ffffff0e;border-radius:14px;padding:12px}
+.two h4{margin:0 0 6px;font-size:17px}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+</style>
+<script>
+/* 🔒 어른용 잠금: 아이들이 실수로 들어오지 않게 하는 가벼운 잠금이에요(보안 장치는 아니에요). 비밀번호 대신 해시만 적어 둬요. */
+try { if (sessionStorage.getItem('ff-dad') !== '1') document.documentElement.classList.add('locked'); } catch(e) { document.documentElement.classList.add('locked'); }
+</script>
+<style>
+html.locked body > :not(#lock){display:none!important}
+#lock{display:none}
+html.locked #lock{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px}
+#lock .lb{background:#241a3a;border-radius:24px;padding:22px;width:min(360px,100%);text-align:center;box-shadow:0 10px 0 #0008}
+#lock h2{margin:0 0 4px;font-size:26px}
+#lock .dots{display:flex;justify-content:center;gap:12px;margin:16px 0}
+#lock .dots i{width:18px;height:18px;border-radius:50%;border:2px solid #fff9}
+#lock .dots i.f{background:#ffd84d;border-color:#ffd84d}
+#lock .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#lock .keys button{border:0;border-radius:16px;background:#ffffff1e;font-size:28px;font-weight:800;padding:12px 0}
+#lock .keys button:active{background:#ffffff40}
+#lock .m{min-height:26px;margin-top:10px;font-weight:700;color:#ffb3b3}
+#lock a{color:#fff9;display:inline-block;margin-top:10px}
+#lock .shake{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+</head>
+<body>
+<div id="lock"><div class="lb"><h2>🔒 어른용</h2><div style="opacity:.8">비밀번호 6자리를 눌러 주세요</div>
+  <div class="dots" id="dots"></div>
+  <div class="keys" id="keys"></div>
+  <div class="m" id="lm"></div>
+  <a href="./">⬅️ 네 가지 힘 탐험으로</a></div></div>
+<script>
+(function(){
+  if (!document.documentElement.classList.contains('locked')) return;
+  const H = '2b079921be80630a098b2dc0facabff67179a69c20ed82233896833201fc7e54';
+  let v = '';
+  const dots = document.getElementById('dots'), keys = document.getElementById('keys'), lm = document.getElementById('lm');
+  const draw = () => dots.innerHTML = [0,1,2,3,4,5].map(i => `<i class="${i < v.length ? 'f' : ''}"></i>`).join('');
+  keys.innerHTML = ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map(k => `<button data-k="${k}">${k}</button>`).join('');
+  async function sha(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  async function check(){
+    if (v.length < 6) return;
+    let ok = false; try { ok = (await sha('ff-dad:' + v)) === H; } catch(e) {}
+    if (ok) { try { sessionStorage.setItem('ff-dad', '1'); } catch(e) {} location.reload(); }
+    else { lm.textContent = '비밀번호가 달라요'; const b = document.querySelector('#lock .lb'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); v = ''; draw(); }
+  }
+  const press = k => { lm.textContent = '';
+    if (k === '⌫') v = v.slice(0, -1); else if (k === '✓') check(); else if (/\d/.test(k) && v.length < 6) { v += k; if (v.length === 6) setTimeout(check, 120); }
+    draw(); };
+  keys.onclick = e => { const b = e.target.closest('[data-k]'); if (b) press(b.dataset.k); };
+  addEventListener('keydown', e => { if (/^\d$/.test(e.key)) press(e.key); if (e.key === 'Backspace') press('⌫'); if (e.key === 'Enter') press('✓'); });
+  draw();
+})();
+</script>
+<div class="wrap">
+<div class="top"><a class="ib" href="./" title="네 가지 힘 탐험으로">⬅️</a><div class="prog" id="prog"></div></div>
+
+<h1>☀️ 해는 어떻게<br>45억 년 넘게 빛날 수 있을까?</h1>
+<p class="sub">질문 하나를 끝까지 따라가면, 네 가지 힘이 모두 차례로 등장해요.<br>아빠용 탐구 여정 · 장마다 "아이에게는 이렇게" 한마디를 붙였어요.</p>
+
+<section class="ch" id="c0">
+  <div class="no">0장 · 큰 질문</div>
+  <h2>해는 무엇을 태우고 있을까?</h2>
+  <p>해는 1초마다 약 3.8 × 10²⁶ J의 에너지를 내보내요(광도). 그리고 운석과 지구 암석의 방사성 연대로 보면 태양계는 약 46억 년 전에 생겼어요. 이 긴 시간 동안 거의 같은 밝기로 빛나려면 연료가 얼마나 '센' 것이어야 할까요?</p>
+  <p>19세기 말에는 이것이 진짜 수수께끼였어요. 켈빈 경은 해의 나이를 수천만 년으로 계산했고, 지질학자·진화학자들은 훨씬 긴 시간이 필요하다고 맞섰어요. 답은 20세기에 원자핵을 알고 나서야 나왔어요.</p>
+  <div class="kid"><b>아이에게는 이렇게</b>"해는 엄청 큰 난로야. 그런데 장작을 넣어 주는 사람도 없는데 어떻게 그렇게 오래 탈까?"</div>
+  <button class="next" data-go="c1">👉 연료 후보를 하나씩 계산해 보자<small>1장 · 석탄? 중력? 원자핵?</small></button>
+</section>
+
+<section class="ch" id="c1">
+  <div class="no">1장 · <span class="force f-e">전자기력</span> <span class="force f-g">중력</span> <span class="force f-s">강한 핵력</span></div>
+  <h2>연료 세 후보: 얼마나 오래 탈 수 있을까?</h2>
+  <p>해 질량 M ≈ 2.0 × 10³⁰ kg, 반지름 R ≈ 7.0 × 10⁸ m, 광도 L ≈ 3.8 × 10²⁶ W로 '수명 ≈ 저장 에너지 ÷ L'을 어림해 봐요.</p>
+  <div class="chips" id="fuelBtns"></div>
+  <div class="fuel" id="fuel"></div>
+  <div class="box" id="fuelTxt"></div>
+  <p style="font-size:14px;opacity:.8">막대는 로그 눈금(10배마다 한 칸)이에요. 흰 점선은 태양계 나이 46억 년.</p>
+  <div class="kid"><b>아이에게는 이렇게</b>"해가 석탄 덩어리였다면 우리 할머니의 할머니가 태어나기도 전에 다 타 버렸을 거야. 해의 진짜 연료는 원자 한가운데 있는 아주 작은 원자핵이야."</div>
+  <button class="next" data-go="c2">👉 원자핵이 연료라면, 왜 양성자들은 쉽게 합쳐지지 않을까?<small>2장 · 전자기력의 벽</small></button>
+</section>
+
+<section class="ch" id="c2">
+  <div class="no">2장 · <span class="force f-e">전자기력</span> + 양자역학</div>
+  <h2>넘을 수 없는 벽을 어떻게 넘을까?</h2>
+  <p>해의 연료는 수소, 곧 양성자예요. 양성자 둘이 합쳐지려면 강한 핵력이 닿는 약 1 fm까지 다가가야 하는데, 그 전에 전기적 반발이라는 벽이 있어요.</p>
+  <div class="eq">E<sub>벽</sub> ≈ ke²/r ≈ 1.44 MeV·fm / 1 fm ≈ 1.4 MeV<small>해 중심 온도 약 1,570만 K에서 평균 열에너지 kT ≈ 1.35 keV → 벽이 약 1000배 높아요</small></div>
+  <p>고전적으로 계산하면 벽을 넘을 만큼 빠른 양성자의 비율은 e<sup>−1000</sup>쯤, 사실상 0이에요. 그런데도 해가 타는 건 <b>양자 터널링</b> 덕분이에요(가모프, 1928). 양성자는 파동처럼 퍼져 있어서 벽보다 낮은 에너지로도 작은 확률로 벽을 통과해요.</p>
+  <div class="eq">P<sub>터널</sub> ≈ exp(−√(E<sub>G</sub>/E)),  E<sub>G</sub> = 2m<sub>r</sub>c²(παZ₁Z₂)² ≈ 493 keV (양성자-양성자)</div>
+  <p>빠른 양성자는 드물고(볼츠만 꼬리, 높은 에너지에서 급감), 느린 양성자는 터널링이 어려워요(낮은 에너지에서 급감). 둘을 곱하면 좁은 봉우리, <b>가모프 봉우리</b>가 생겨요. 실제 반응은 거의 다 그 봉우리 근처 에너지에서 일어나요.</p>
+  <label>중심 온도: <b id="tv"></b></label>
+  <input type="range" id="tt" min="5" max="40" step="0.1" value="15.7">
+  <div class="plot" id="gp"></div>
+  <div class="box" id="gtxt"></div>
+  <div class="kid"><b>아이에게는 이렇게</b>"양성자는 둘 다 +라서 서로 밀어내. 그런데 아주 작은 세상에서는 알갱이가 가끔 벽을 '쓱' 통과해. 해 속에는 양성자가 엄청 많아서, 드문 일도 계속 일어나."</div>
+  <button class="next" data-go="c3">👉 벽을 넘어 두 양성자가 닿았어. 그럼 바로 붙을까?<small>3장 · 약한 핵력이라는 병목</small></button>
+</section>
+
+<section class="ch" id="c3">
+  <div class="no">3장 · <span class="force f-w">약한 핵력</span></div>
+  <h2>닿아도 붙지 않는다: 해가 천천히 타는 진짜 이유</h2>
+  <p>놀랍게도 양성자 두 개만으로 된 원자핵(헬륨-2)은 묶이지 않아요. 닿자마자 다시 떨어져요. 묶이는 가장 가벼운 조합은 양성자 하나 + 중성자 하나, 곧 <b>중수소(d)</b>예요.</p>
+  <div class="eq">p + p → d + e⁺ + νₑ<small>두 양성자가 닿아 있는 아주 짧은 순간(대략 10⁻²² 초 규모)에 한쪽이 중성자로 바뀌어야 함 → 약한 상호작용</small></div>
+  <p>약한 상호작용이 그 짧은 순간에 일어날 확률은 아주 작아요. 그래서 해 중심의 양성자 하나는 이 반응을 하기까지 평균 <b>수십억 년(대략 10¹⁰년 규모)</b>을 기다려요. 반면 일단 중수소가 생기면 몇 초 안에 양성자를 하나 더 붙잡아 헬륨-3이 돼요(강한 핵력과 전자기력만으로 충분하니까요).</p>
+  <div class="box">🔑 해가 100억 년쯤 탈 수 있는 이유는 연료가 많아서만이 아니라, 첫 단계가 <b>약한 핵력 때문에 지독하게 느려서</b>예요. 그래서 해 중심이 부피당 내는 열은 약 270 W/m³ 정도로 계산돼요(모형에 따라 다름). 가만히 있는 사람 몸이 부피당 내는 열(약 1,000 W/m³ 규모)보다도 작아요! 해가 밝은 건 그 부피가 어마어마하기 때문이에요.</div>
+  <p>이 반응에서 나온 <b>중성미자(νₑ)</b>는 나중에 결정적인 증거가 돼요(5장).</p>
+  <div class="kid"><b>아이에게는 이렇게</b>"양성자 둘은 만나도 손을 못 잡아. 한 명이 중성자로 변신해야 손을 잡을 수 있는데, 그 변신이 아주아주 드물게 일어나. 그래서 해가 한꺼번에 타 버리지 않고 오래오래 빛나."</div>
+  <button class="next" data-go="c4">👉 그럼 에너지는 정확히 어디서 나올까?<small>4장 · 강한 핵력과 E = mc²</small></button>
+</section>
+
+<section class="ch" id="c4">
+  <div class="no">4장 · <span class="force f-s">강한 핵력</span></div>
+  <h2>질량이 사라지고, 빛이 된다</h2>
+  <p>여러 단계를 거쳐 결국 양성자 4개가 헬륨-4 원자핵 하나가 돼요(pp 연쇄). 저울에 달아 보면:</p>
+  <div class="eq">4 m<sub>p</sub>c² ≈ 3753.1 MeV  →  m(⁴He)c² ≈ 3727.4 MeV<small>양전자 2개가 전자와 소멸하는 것까지 합치면 한 번에 약 26.7 MeV 방출 · 질량의 약 0.7%가 에너지로</small></div>
+  <p>헬륨-4는 핵자 4개가 강한 핵력으로 아주 단단히 묶인 '마법의' 원자핵이에요. 묶일 때 줄어든 질량만큼 에너지가 나와요. 아래 그래프에서 위로 올라갈수록 단단히 묶인 원자핵이에요. 수소에서 헬륨으로 크게 뛰어오르죠.</p>
+  <div class="plot" id="bp"></div>
+  <ul><li>가벼운 핵은 <b>합칠 때</b>(융합), 무거운 핵은 <b>쪼갤 때</b>(분열) 에너지가 나와요. 꼭대기는 철·니켈 근처(핵자당 약 8.8 MeV)예요.</li>
+  <li>해는 1초에 수소 약 6억 톤을 헬륨으로 바꾸고, 그때 약 <b>430만 톤</b>의 질량이 에너지로 사라져요(L/c² ≈ 4.3 × 10⁹ kg/s).</li>
+  <li>그래도 해 전체 질량에 비하면 아주 작아서, 100억 년 동안 잃는 질량은 0.1%도 안 돼요.</li></ul>
+  <div class="kid"><b>아이에게는 이렇게</b>"알갱이 네 개를 꽉 묶어서 헬륨을 만들면, 묶기 전보다 아주 조금 가벼워져. 없어진 무게만큼이 빛과 열이 돼. 해는 1초마다 이집트의 큰 피라미드 하나에 가까운 무게를 빛으로 바꾸고 있어."</div>
+  <button class="next" data-go="c5">👉 그 에너지는 어떻게 밖으로 나오고, 우리는 그걸 어떻게 확인했을까?<small>5장 · 빛과 중성미자</small></button>
+</section>
+
+<section class="ch" id="c5">
+  <div class="no">5장 · <span class="force f-e">전자기력</span> <span class="force f-w">약한 핵력</span></div>
+  <h2>느린 빛, 빠른 유령</h2>
+  <div class="two">
+    <div><h4>☀️ 빛 (광자)</h4>
+      <p>중심에서 생긴 에너지는 빽빽한 플라스마 속에서 전자들과 계속 부딪히며(전자기력) 방향이 바뀌어요. 술 취한 걸음처럼 헤매다 표면까지 나오는 데 <b>수만~십수만 년</b>이 걸린다고 계산돼요(어림 방법에 따라 다름). 표면(약 5,800 K)에서 우주로 나온 뒤 지구까지는 약 <b>8분 20초</b>.</p>
+      <p>그러니까 지금 보는 햇빛의 에너지는 대략 인류가 농사를 시작하던 무렵이나 그보다 훨씬 전에 해 중심에서 만들어진 거예요.</p></div>
+    <div><h4>👻 중성미자</h4>
+      <p>3장의 반응에서 나온 중성미자는 약한 핵력으로만 반응해서 해를 그냥 통과해요. 중심에서 지구까지 약 8분 20초. 지구에서 1 cm²마다 1초에 약 650억 개가 지나가요. 밤에도요 — 지구를 뚫고 오니까요.</p>
+      <p>즉 중성미자는 <b>지금 이 순간 해 중심의 소식</b>을 전해 줘요.</p></div>
+  </div>
+  <h3>증거 이야기</h3>
+  <ul><li>1960년대 후반부터 데이비스가 지하 광산의 거대한 세제 탱크로 태양 중성미자를 셌더니, 예측의 약 1/3만 나왔어요 → <b>태양 중성미자 문제</b>.</li>
+  <li>해 모형이 틀린 걸까, 중성미자가 이상한 걸까? 2001~2002년 캐나다 SNO가 세 종류 중성미자를 모두 세자 총합이 해 모형과 맞았어요. 전자 중성미자가 날아오는 동안 다른 종류로 바뀐 거예요(<b>중성미자 진동</b>) → 중성미자는 질량이 있다!</li>
+  <li>2002년 노벨상(데이비스, 고시바), 2015년 노벨상(가지타, 맥도널드). 해가 핵융합으로 탄다는 것은 이렇게 직접 확인됐어요.</li></ul>
+  <div class="kid"><b>아이에게는 이렇게</b>"해 가운데서 만든 빛은 밖으로 나오는 데 몇만 년이 걸려. 그런데 '유령 알갱이' 중성미자는 8분 만에 우리한테 와. 지금도 네 손바닥을 엄청 많이 지나가고 있어!"</div>
+  <button class="next" data-go="c6">👉 그런데 이 모든 걸 한데 모아 붙잡고 있는 건 누구지?<small>6장 · 중력이라는 그릇</small></button>
+</section>
+
+<section class="ch" id="c6">
+  <div class="no">6장 · <span class="force f-g">중력</span></div>
+  <h2>가장 약한 힘이 가장 큰 그릇이 된다</h2>
+  <p>2장의 높은 온도와 밀도를 만든 것은 중력이에요. 해 자신의 무게가 중심을 짓눌러서 중심 압력은 약 2.5 × 10¹⁶ Pa(약 2,500억 기압), 밀도는 물의 약 150배, 온도는 약 1,570만 K가 돼요.</p>
+  <h3>스스로 조절하는 난로</h3>
+  <p>바깥으로 미는 압력과 안으로 당기는 중력이 균형을 이뤄요(정역학 평형). 핵융합이 조금 빨라지면 → 데워져 부풀고 → 중심이 식어 → 반응이 느려져요. 반대도 마찬가지. 그래서 해는 폭탄이 아니라 아주 안정한 난로예요.</p>
+  <h3>지구의 핵융합로는 왜 어려울까</h3>
+  <ul><li>지구에는 해만 한 중력 그릇이 없어서, <b>자기장(전자기력)</b>으로 플라스마를 가둬요(토카막).</li>
+  <li>해처럼 오래 기다릴 수 없으니 약한 핵력 병목이 없는 <b>중수소 + 삼중수소</b> 반응을 쓰고, 온도는 해 중심보다 10배쯤 높은 약 1억 5천만 K로 올려요.</li></ul>
+  <h3>그리고 언젠가</h3>
+  <p>약 50억 년 뒤 중심의 수소가 바닥나면, 중심은 중력에 더 수축하며 뜨거워지고 바깥층은 크게 부풀어 해는 적색 거성이 될 거예요.</p>
+  <div class="kid"><b>아이에게는 이렇게</b>"해는 너무너무 무거워서 자기 무게로 가운데를 꽉 누르고 있어. 그렇게 눌린 가운데가 엄청 뜨거워져서 불이 계속 붙어 있는 거야."</div>
+  <button class="next" data-go="c7">👉 정리해 보자: 네 힘이 각각 무슨 일을 했지?<small>7장 · 에필로그</small></button>
+</section>
+
+<section class="ch" id="c7">
+  <div class="no">7장 · 에필로그</div>
+  <h2>햇빛 한 줄기에 네 가지 힘이 다 들어 있다</h2>
+  <div class="tw"><table>
+    <tr><th>힘</th><th>해에서 하는 일</th><th>없다면</th></tr>
+    <tr><td><span class="force f-g">중력</span></td><td>연료를 모아 짓눌러 뜨겁게 하고, 난로의 그릇이 됨</td><td>해가 뭉치지도, 뜨거워지지도 않음</td></tr>
+    <tr><td><span class="force f-e">전자기력</span></td><td>양성자 사이의 벽(반응을 늦춤) · 에너지를 빛으로 내보냄 · 햇빛 그 자체</td><td>원자도 빛도 없음 (아래 생각 실험)</td></tr>
+    <tr><td><span class="force f-s">강한 핵력</span></td><td>헬륨-4를 단단히 묶어 질량의 0.7%를 에너지로</td><td>원자핵도, 양성자도 없음</td></tr>
+    <tr><td><span class="force f-w">약한 핵력</span></td><td>양성자를 중성자로 바꾸는 첫 단계 · 지독한 병목 → 긴 수명 · 중성미자로 증거 남김</td><td>pp 연쇄의 첫 단계가 막힘</td></tr>
+  </table></div>
+  <p>가장 약한 중력이 판을 깔고, 가장 센 강한 핵력이 에너지를 내고, 전자기력이 속도를 늦추며 빛을 실어 나르고, 이름부터 '약한' 핵력이 수도꼭지를 아주 조금만 열어 둔 덕분에 — 해는 46억 년째 비슷한 밝기로 빛나고 있어요.</p>
+  <button class="next" data-go="minus">👉 그럼 정말로 힘 하나를 빼면 어떻게 될까?<small>생각 실험 · 힘 하나 빼 보기</small></button>
+</section>
+
+<section class="ch" id="minus">
+  <div class="no">생각 실험</div>
+  <h2>🧪 만약 힘이 세 가지뿐이라면?</h2>
+  <p>빼고 싶은 힘을 골라 보세요. '갑자기 사라진다면'과 '처음부터 없었다면'은 꽤 달라요. 진짜로 해 볼 수는 없는 실험이라, 물리 법칙으로 꽤 확실히 말할 수 있는 것은 <span class="tag sure">확실</span>, 추측이 섞인 것은 <span class="tag guess">추측</span>으로 표시했어요.</p>
+  <div class="minus" id="mbtn"></div>
+  <div id="mout" style="margin-top:12px"></div>
+</section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup = n => String(n).split('').map(c => SUP[c] || c).join('');
+
+/* 진행 표시 */
+const CH = ['c0','c1','c2','c3','c4','c5','c6','c7','minus'];
+$('prog').innerHTML = CH.map((c, i) => `<a href="#${c}" data-c="${c}">${c === 'minus' ? '🧪' : i}</a>`).join('');
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) document.querySelectorAll('.prog a').forEach(a => a.classList.toggle('on', a.dataset.c === e.target.id)); }), {rootMargin: '-40% 0px -55% 0px'});
+CH.forEach(c => io.observe($(c)));
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) $(b.dataset.go).scrollIntoView({behavior: 'smooth'}); });
+
+function canvasIn(el, h){
+  el.innerHTML = '<canvas></canvas>';
+  const cv = el.querySelector('canvas'), dpr = Math.min(2, devicePixelRatio || 1), w = el.clientWidth - 4;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {ctx, w, h};
+}
+function plot(el, o){
+  const {ctx, w, h} = canvasIn(el, o.h || 260);
+  const L = 56, R = 14, T = 14, B = 40, pw = w - L - R, ph = h - T - B;
+  const X = x => L + (x - o.xmin) / (o.xmax - o.xmin) * pw, Y = y => T + (1 - (y - o.ymin) / (o.ymax - o.ymin)) * ph;
+  ctx.font = '12px system-ui'; ctx.fillStyle = '#ffffffaa'; ctx.strokeStyle = '#ffffff18'; ctx.lineWidth = 1;
+  o.xt.forEach(([v, s]) => { ctx.beginPath(); ctx.moveTo(X(v), T); ctx.lineTo(X(v), T + ph); ctx.stroke(); ctx.textAlign = 'center'; ctx.fillText(s, X(v), T + ph + 16); });
+  o.yt.forEach(([v, s]) => { ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(s, L - 6, Y(v) + 4); });
+  ctx.textAlign = 'center'; ctx.fillText(o.xl, L + pw / 2, h - 4);
+  ctx.save(); ctx.translate(12, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(o.yl, 0, 0); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  (o.s || []).forEach(s => {
+    ctx.strokeStyle = s.c; ctx.lineWidth = s.lw || 3; ctx.setLineDash(s.dash || []); ctx.beginPath();
+    for (let i = 0; i <= 400; i++) { const x = o.xmin + (o.xmax - o.xmin) * i / 400, y = s.f(x); i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); }
+    ctx.stroke(); ctx.setLineDash([]);
+  });
+  (o.pts || []).forEach(p => { ctx.fillStyle = p.c || '#ffd27a'; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 5, 0, 7); ctx.fill(); });
+  ctx.restore();
+  (o.pts || []).forEach(p => { if (!p.l) return; ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.fillText(p.l, X(p.x), Y(p.y) + (p.dy || -10)); });
+  (o.s || []).forEach(s => { if (!s.lab) return; ctx.fillStyle = s.c; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'left'; ctx.fillText(s.lab, X(s.lx), Y(s.ly)); });
+}
+
+/* 1장: 연료 */
+const M = 1.989e30, Rs = 6.957e8, Ls = 3.828e26, G = 6.674e-11, c = 2.998e8, YR = 3.156e7, AGE = 4.6e9;
+const FUELS = [
+  {id:'chem', n:'🔥 석탄급 화학 연료', c:'#ffcf3f', E: 3e7 * M,
+   t:'화학 반응은 원자 바깥 전자들의 재배치, 곧 <b>전자기력</b>의 에너지예요. 원자 하나당 대략 eV(전자볼트) 규모. 해 전체가 석탄만큼 좋은 연료라 해도(약 3 × 10⁷ J/kg) 수명은 <b>약 5천 년</b>. 인류 역사 정도밖에 못 버텨요.'},
+  {id:'grav', n:'🌀 중력 수축', c:'#6ea8ff', E: G * M * M / Rs,
+   t:'해가 천천히 쪼그라들며 중력 위치 에너지를 열로 바꾼다는 켈빈·헬름홀츠의 생각이에요. 에너지 규모 GM²/R ≈ 3.8 × 10⁴¹ J → <b>약 3천만 년</b>. 꽤 길지만 46억 년에는 한참 모자라요. (해는 아기 별 시절, 핵융합이 켜지기 전에는 실제로 이렇게 빛났어요.)'},
+  {id:'nuc', n:'⚛️ 수소 핵융합', c:'#ff6b6b', E: 0.007 * 0.1 * M * c * c,
+   t:'수소가 헬륨이 될 때 질량의 약 0.7%가 에너지(E = mc²)로 바뀌어요. 원자핵 하나당 MeV 규모, 화학의 약 백만 배. 해 질량의 약 10%(중심부)만 탄다고 쳐도 <b>약 100억 년</b>. 46억 년을 넉넉히 넘어요. 정답!'}
+];
+const lifeYr = f => f.E / Ls / YR;
+function fuelDraw(sel){
+  const lo = 2, hi = 11, pos = y => (Math.log10(y) - lo) / (hi - lo) * 100;
+  $('fuel').innerHTML = FUELS.map(f => { const y = lifeYr(f), e = Math.floor(Math.log10(y)), m = (y / 10 ** e).toFixed(1);
+    return `<div class="row" style="opacity:${!sel || sel === f.id ? 1 : .45}"><span>${f.n}</span><div class="tr"><div class="fill" style="width:${pos(y)}%;background:${f.c}">${m} × 10${sup(e)}년</div><div class="mark" style="left:${pos(AGE)}%"></div></div></div>`; }).join('');
+  const f = FUELS.find(f => f.id === sel); $('fuelTxt').innerHTML = f ? f.t : '버튼을 눌러 후보를 하나씩 살펴보세요.';
+}
+$('fuelBtns').innerHTML = FUELS.map(f => `<button class="chip" data-f="${f.id}">${f.n}</button>`).join('');
+$('fuelBtns').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; document.querySelectorAll('#fuelBtns .chip').forEach(x => x.classList.toggle('on', x === b)); fuelDraw(b.dataset.f); };
+fuelDraw(null);
+
+/* 2장: 가모프 봉우리 */
+const EG = 493;  // keV, p-p
+function gamow(){
+  const T = +$('tt').value * 1e6, kT = 8.617e-8 * T;   // keV
+  $('tv').textContent = `${Math.round(+$('tt').value * 100).toLocaleString('ko-KR')}만 K (kT ≈ ${kT.toFixed(2)} keV)`;
+  const lb = E => -E / kT / Math.LN10, lt = E => -Math.sqrt(EG / E) / Math.LN10;
+  const E0 = Math.cbrt(EG * kT * kT / 4);
+  plot($('gp'), {xmin: .3, xmax: 30, ymin: -14, ymax: 0, xl: '양성자 쌍의 에너지 E (keV)', yl: 'log₁₀ (상대값)', h: 270,
+    xt: [[5, '5'], [10, '10'], [15, '15'], [20, '20'], [25, '25'], [30, '30']], yt: [[0, '1'], [-4, '10⁻⁴'], [-8, '10⁻⁸'], [-12, '10⁻¹²']],
+    s: [{f: lb, c: '#6ea8ff', lab: '빠른 양성자의 비율 e^(−E/kT)', lx: 9, ly: -1.2},
+        {f: lt, c: '#ffcf3f', lab: '터널링 확률', lx: 18, ly: -2.6},
+        {f: E => lb(E) + lt(E), c: '#ff6b6b', lw: 4, lab: '둘의 곱 = 가모프 봉우리', lx: Math.min(E0 + 2, 18), ly: (lb(E0) + lt(E0)) + .9}]});
+  // 반응률 ∝ ∫ exp(−E/kT − √(EG/E)) dE  (1,570만 K 대비)
+  const rate = kT => { let s = 0; for (let E = .05; E < 200; E += .05) s += Math.exp(-E / kT - Math.sqrt(EG / E)); return s / kT; };
+  const r0 = rate(8.617e-8 * 15.7e6), r = rate(kT);
+  $('gtxt').innerHTML = `봉우리 위치 E₀ ≈ <b>${E0.toFixed(1)} keV</b> — 평균 열에너지의 약 ${(E0 / kT).toFixed(1)}배, 벽(약 1,400 keV)보다는 훨씬 낮아요.<br>
+    해 중심(약 1,570만 K)과 비교한 반응 빠르기(이 단순 모형): <b>약 ${r / r0 >= 10 || r / r0 < .1 ? (r / r0).toExponential(1) : (r / r0).toFixed(2)}배</b>. 온도에 아주 민감해요(해 중심 근처에서 대략 T⁴에 비례).`;
+}
+$('tt').oninput = gamow; gamow();
+
+/* 4장: 핵자당 결합 에너지 */
+const BE = [['²H', 2, 1.11], ['³He', 3, 2.57], ['⁴He', 4, 7.07], ['⁶Li', 6, 5.33], ['⁷Li', 7, 5.61], ['⁹Be', 9, 6.46], ['¹²C', 12, 7.68], ['¹⁶O', 16, 7.98], ['²⁰Ne', 20, 8.03],
+  ['²⁸Si', 28, 8.45], ['⁴⁰Ca', 40, 8.55], ['⁵⁶Fe', 56, 8.79], ['⁶²Ni', 62, 8.79], ['⁹⁰Zr', 90, 8.71], ['¹²⁰Sn', 120, 8.50], ['¹⁶⁰Gd', 160, 8.22], ['²⁰⁸Pb', 208, 7.87], ['²³⁸U', 238, 7.57]];
+function bePlot(){
+  const lab = {'²H':1, '⁴He':1, '¹²C':1, '⁵⁶Fe':1, '²⁰⁸Pb':1, '²³⁸U':1, '³He':1};
+  plot($('bp'), {xmin: 0, xmax: 245, ymin: 0, ymax: 10, xl: '질량수 A (핵자 수)', yl: '핵자당 결합 에너지 (MeV)', h: 260,
+    xt: [[0, '0'], [50, '50'], [100, '100'], [150, '150'], [200, '200']], yt: [[0, '0'], [2, '2'], [4, '4'], [6, '6'], [8, '8'], [10, '10']],
+    pts: BE.map(([n, a, b]) => ({x: a, y: b, l: lab[n] ? n : '', c: n === '⁴He' ? '#ff6b6b' : '#ffd27a', dy: n === '³He' || n === '²H' ? 18 : -10}))});
+}
+bePlot();
+
+/* 생각 실험: 힘 하나 빼기 */
+const MINUS = {
+  grav: {e:'🍎', n:'중력', kid:'중력이 없으면 아무것도 서로 끌어당겨 뭉치지 못해서, 해도 지구도 생기지 못해요. 갑자기 사라지면 공기와 바다, 그리고 우리도 붙어 있을 곳이 없어 떠다니게 돼요.',
+    now:[['땅에 붙어 있게 해 주던 힘이 사라져, 조금만 뛰어도 돌아오지 못해요. 공기와 바다도 천천히 우주로 퍼져 나가요.','sure'],
+         ['달은 지구를 떠나 직선으로 날아가고, 지구도 해를 떠나 초속 약 30 km로 곧게 날아가요.','sure'],
+         ['해는 자기 무게로 중심을 누르던 힘이 사라져 뜨거운 가스가 바깥으로 터져 나가고, 핵융합도 멈춰요.','sure'],
+         ['지구 속 엄청난 압력(중심 약 360만 기압)도 풀려 지구 자체가 부풀며 크게 부서질 거예요. 자세한 모습은 계산하기 어려워요.','guess']],
+    never:[['우주 초기의 수소·헬륨 가스가 뭉치지 못해 별, 은하, 행성이 생기지 않아요.','sure'],
+           ['별 속에서 만들어지는 탄소, 산소, 철 같은 무거운 원소도 거의 없어요.','sure'],
+           ['원자와 화학은 있지만, 생명이 살 무대가 없어요.','guess']]},
+  em: {e:'🧲', n:'전자기력', kid:'전자기력이 없으면 원자가 전자를 붙잡지 못해서 원자도, 물도, 우리 몸도 있을 수 없어요. 빛도 전자기력이라 세상은 캄캄해요.',
+    now:[['원자핵이 전자를 붙잡던 힘이 사라져 원자가 풀려요. 원자끼리 붙어 있던 분자, 단단한 물체, 물, 공기, 우리 몸이 모두 그 모습으로 있을 수 없어요.','sure'],
+         ['빛 자체가 전자기파라서 빛이 없어요. 보는 것도, 햇빛의 따뜻함도 없어요.','sure'],
+         ['원자핵 속 양성자끼리 밀어내는 힘도 사라지니, 원자핵 쪽은 오히려 더 쉽게 붙을 수 있어요. 해 속 융합의 "벽"(2장)도 사라져요.','sure'],
+         ['그 뒤 물질이 중력에 어떻게 뭉칠지는 아주 다른 이야기가 돼요.','guess']],
+    never:[['원자, 분자, 화학 반응이 없어요. 생명의 바탕인 화학이 없어요.','sure'],
+           ['별이 빛으로 에너지를 내보내는 방식도 없어요. 우리가 아는 별의 모습은 아니에요.','sure']]},
+  strong: {e:'⚛️', n:'강한 핵력', kid:'강한 핵력이 없으면 원자핵은 물론이고 양성자와 중성자도 묶이지 못해요. 그러면 원자를 만들 재료가 없어요. 우리 몸 무게의 대부분도 사라져요.',
+    now:[['원자핵을 묶던 힘이 사라지고, 양성자끼리는 전기로 밀어내니 모든 원자핵이 흩어져요.','sure'],
+         ['양성자와 중성자도 쿼크를 묶는 이 힘으로 존재하는 것이라 함께 풀려요. 수소 원자의 원자핵(양성자 하나)조차 남지 않아요.','sure'],
+         ['양성자·중성자 질량의 약 99%는 이 힘이 만든 에너지라서, 그 결과는 상상하기 어려운 규모의 변화예요.','guess']],
+    never:[['쿼크가 묶이지 않아 양성자, 중성자, 원자핵, 원자가 없어요.','sure'],
+           ['전자, 중성미자, 빛 같은 것만 남은 우주가 될 것으로 생각돼요.','guess']]},
+  weak: {e:'☢️', n:'약한 핵력', kid:'약한 핵력이 갑자기 사라져도 우리는 당장은 눈치채지 못할 거예요! 하지만 해의 불은 천천히 꺼지기 시작해요. 첫 단계에서 양성자가 중성자로 바뀌어야 하는데 그게 막히거든요.',
+    now:[['원자, 화학, 우리 몸은 그대로예요. 대부분의 일상은 그대로 돌아가요.','sure'],
+         ['해의 pp 연쇄 첫 단계(p + p → d + e⁺ + ν, 3장)가 막히고, 무거운 별의 CNO 순환도 베타 붕괴 단계가 있어서 막혀요. 해의 핵융합이 사실상 멈춰요.','sure'],
+         ['그래도 해는 한동안 계속 빛나요. 중심의 빛이 밖으로 나오는 데 수만 년 이상 걸리고(5장), 그 뒤에도 중력 수축으로 수천만 년은 빛을 낼 수 있어요(1장).','sure'],
+         ['혼자 있는 중성자가 붕괴하지 않고, 탄소-14 같은 베타 붕괴도 멈춰요. 알파 붕괴는 계속돼서 지구 속 방사성 열은 일부만 줄어요.','sure']],
+    never:[['우주 초기에 만들어지는 원소 비율부터 달라져요(초기 우주의 양성자·중성자 비율을 약한 핵력이 정하니까요).','sure'],
+           ['물리학자들이 "약한 핵력 없는 우주"를 계산해 보니, 다른 조건을 잘 맞추면 별과 화학이 있을 수도 있다는 연구가 있어요(2006). 아직 생각 실험이에요.','guess']]}
+};
+$('mbtn').innerHTML = Object.entries(MINUS).map(([k, v]) => `<button data-m="${k}"><span class="e">${v.e}</span>${v.n} 빼기</button>`).join('');
+$('mbtn').onclick = e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  document.querySelectorAll('#mbtn button').forEach(x => x.classList.toggle('on', x === b));
+  const m = MINUS[b.dataset.m], li = a => a.map(([t, k]) => `<li>${t}<span class="tag ${k}">${k === 'sure' ? '확실' : '추측'}</span></li>`).join('');
+  $('mout').innerHTML = `<div class="kid"><b>아이에게는 이렇게</b>${m.kid}</div>
+    <div class="two"><div><h4>⚡ 갑자기 사라진다면</h4><ul>${li(m.now)}</ul></div><div><h4>🌌 처음부터 없었다면</h4><ul>${li(m.never)}</ul></div></div>`;
+};
+
+let rz = 0, lw = innerWidth;
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lw) > 30) { lw = innerWidth; gamow(); bePlot(); } }, 250); });
+</script>
+</body>
+</html>

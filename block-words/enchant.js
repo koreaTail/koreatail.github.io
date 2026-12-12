@@ -223,6 +223,7 @@ async function enchChoose(i, b){
     return;
   }
   ecur.done = true; b.classList.add('right', 'pop'); eres[eqi] = ecur.miss ? .5 : 1; res = eres; dots(); sfx.ok();
+  if (window.Players) Players.log('block-words', {kind:'quiz', mode:'enchant', q:ecur.x.n || ecur.x.name || ecur.x.w || '', ok:!ecur.miss});
   const my = ecur; await sleep(250);
   await play([pick(CHEER), EID(e.n)]);
   await sleep(500);

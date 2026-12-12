@@ -129,6 +129,8 @@ h1{margin:6px 0 2px;font-size:34px;color:#fff;text-shadow:3px 3px 0 #2d5c1f;lett
   </div>
 </section>
 
+<script src="../players.js"></script>
+<script>Players.start({site:'block-quiz', scope:['block-quiz-best']});</script>
 <script>
 /* ================= 픽셀 아이콘 (직접 그린 8×8) ================= */
 const PAL = {b:'#6b4a2b',B:'#8b5e34',y:'#c69c5d',Y:'#dcb36d',g:'#8a8a8a',G:'#5e5e5e',l:'#b9b9b9',w:'#f4f4f4',k:'#262626',c:'#58e6da',C:'#1f9e93',
@@ -411,6 +413,7 @@ $('sayBtn').onclick = () => speak($('qtext').textContent);
 
 function finishQ(pt, title, text){
   cur.done = true; results[qi] = {pt, q:$('qtext').textContent, ans:text};
+  Players.log('block-quiz', {kind:'quiz', lv:L.lv, q:$('qtext').textContent, ok:pt === 1, wrong:pt === 0 || undefined});
   $('fbTitle').innerHTML = title; $('fbText').innerHTML = text; $('fb').classList.add('on'); dots();
   (pt ? sfx.ok : sfx.no)();
   if (L.speak) speak(title.replace(/<[^>]+>/g, '') + '. ' + text.replace(/<[^>]+>/g, ''));
@@ -613,6 +616,7 @@ const RANKS = [[10, 'netherite', '네더라이트 박사! 완벽해요!'], [8, '
 function showResult(){
   const sc = results.reduce((a, r) => a + r.pt, 0), score = Math.round(sc * 10) / 10;
   const [_, ic, msg] = RANKS.find(r => score >= r[0]);
+  Players.log('block-quiz', {kind:'round', lv:L.lv, what:`${L.name} ${score}/${Q.length}`});
   $('rScore').textContent = `${score} / ${Q.length}`;
   $('rRank').innerHTML = img(ic, 48) + msg;
   const prev = best[L.lv];

@@ -303,6 +303,8 @@ h1{text-align:center;font-size:clamp(30px,7vw,44px);margin:18px 0 4px;text-shado
 
 <div class="pop" id="pop"><div class="card" id="popCard"></div></div>
 
+<script src="../players.js"></script>
+<script>Players.start({site:'element-craft', scope:['element-craft-v1']});</script>
 <script>
 /* ===== 원소 ===== */
 const EL = {
@@ -483,6 +485,7 @@ async function success(m){
   sfx.win(); msg('');
   const isNew = !SAVE.found.includes(m.id);
   if (isNew) { SAVE.found.push(m.id); save(); }
+  Players.log('element-craft', MODE === 'mission' ? {kind:'quiz', q:m.ko + ' 만들기', ok:!cur.miss} : {kind:'make', what:m.ko + (isNew ? ' (새로 모음)' : '')});
   setTimeout(() => say(`${m.ko}! ${m.w}`), 450);
   if (MODE === 'mission') {
     res[qi] = cur.miss ? .5 : 1; dots();
@@ -526,6 +529,7 @@ function finish(){
   if (sc >= 9 && SAVE.lv.cur === SAVE.lv.max && SAVE.lv.max < LEVELS.length) { SAVE.lv.max++; SAVE.lv.cur = SAVE.lv.max; lvup = `<br>🎉 ${LEVELS[SAVE.lv.max - 1].name} 열림!`; }
   save();
   $('rScore').innerHTML = `${Math.round(sc * 10) / 10} / ${Q.length}${lvup}`;
+  Players.log('element-craft', {kind:'round', what:`미션 ${Math.round(sc * 10) / 10}/${Q.length}`});
   show('result'); sfx.win(); say(stars === 3 ? '완벽해요!' : '잘했어요!');
   if (stars === 3) for (let k = 0; k < 30; k++) { const e = document.createElement('div'); e.className = 'conf'; e.textContent = ['⚗️','✨','💧','🧂','⭐'][k % 5];
     e.style.left = Math.random() * 100 + 'vw'; e.style.animationDuration = (1.8 + Math.random() * 1.5) + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 4000); }
