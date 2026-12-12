@@ -55,9 +55,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8ff;font-family:sy
     🌽 다 자란 옥수수 옆을 지나가면 쏙쏙 캐져요<br>
     🏪 가게 앞 하얀 칸에 가면 옥수수를 진열해요<br>
     💰 동물 손님이 내고 간 돈을 주워요<br>
-    🛒 노란 칸 위에 서 있으면 돈을 내고 사요
+    🛒 노란 칸 위에 서 있으면 돈을 내고 사요<br>
+    👫 <b>둘이 하기</b>: 1P는 TFGH(또는 WASD), 2P는 방향키 · 패드는 화면 왼쪽 반이 1P, 오른쪽 반이 2P
   </div>
-  <button class="btn" id="startBtn">시작!</button>
+  <button class="btn" id="startBtn">혼자 하기</button>
+  <button class="btn" id="startBtn2" style="background:#ec5f9a;box-shadow:0 5px 0 #b8336d">둘이 하기 👫</button>
 </div></div>
 
 <div class="ov" id="setOv"><div class="card">
@@ -68,8 +70,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8ff;font-family:sy
 </div></div>
 
 <div class="ov" id="winOv"><div class="card">
-  <div style="font-size:64px">🚜✨</div>
-  <h1>옥수수 마을 완성!</h1>
+  <div style="font-size:64px" id="winIcon">🚜✨</div>
+  <h1 id="winTitle">옥수수 마을 완성!</h1>
   <p id="winText"></p>
   <button class="btn" id="winClose">계속 농사짓기</button>
 </div></div>
@@ -77,10 +79,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8ff;font-family:sy
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* ================= 설정 ================= */
-const WW = 20, WH = 22;
+const WH = 22;
+let WW = 20;                                   // 새 땅을 열면 40
 const FIELDS = {
-  f1:{x:2,y:7,w:6,h:5}, f2:{x:12,y:7,w:6,h:5},
-  f3:{x:2,y:14,w:6,h:5}, f4:{x:12,y:14,w:6,h:5}
+  f1:{x:2,y:7,w:6,h:5,crop:'corn'}, f2:{x:12,y:7,w:6,h:5,crop:'corn'},
+  f3:{x:2,y:14,w:6,h:5,crop:'corn'}, f4:{x:12,y:14,w:6,h:5,crop:'corn'},
+  s1:{x:22,y:7,w:6,h:5,crop:'berry'}, s2:{x:31,y:7,w:6,h:5,crop:'berry'}, s3:{x:22,y:14,w:6,h:5,crop:'berry'}
 };
 const PADS = [
   {id:'bag',  name:'큰 바구니',     icon:'🧺', cost:300,  need:[],                x:10,  y:6.7, desc:'한 번에 16개 들어요'},
@@ -94,48 +98,73 @@ const PADS = [
   {id:'pop',  name:'팝콘 기계',     icon:'🍿', cost:5000, need:['sign'],          x:6.2, y:4.5, desc:'옥수수 2개를 넣으면 팝콘 1통(300원)이 나와요'},
   {id:'w2',   name:'일꾼 한 명 더', icon:'👨‍🌾', cost:5000, need:['f3'],            x:10,  y:15.5,desc:'일꾼이 둘이 돼요'},
   {id:'f4',   name:'밭 넓히기',     icon:'🌱', cost:8000, need:['f3'],            x:15,  y:16.5,desc:'마지막 옥수수밭!'},
-  {id:'tractor',name:'황금 트랙터', icon:'🚜', cost:30000,need:['pop','f4','w2'], x:10,  y:19.6,desc:'농장 완성!'}
+  {id:'tractor',name:'황금 트랙터', icon:'🚜', cost:30000,need:['pop','f4','w2'], x:10,  y:19.6,desc:'농장 완성!'},
+  // ---- 2단계: 새 땅 (딸기 마을)
+  {id:'gate', name:'새 땅 열기',    icon:'🌉', cost:20000, need:['tractor'],       x:18.6,y:11,  desc:'울타리 너머 새 땅이 열려요!'},
+  {id:'s1',   name:'딸기밭',        icon:'🍓', cost:8000,  need:['gate'],          x:25,  y:9.5, desc:'딸기는 한 개에 200원!'},
+  {id:'w3',   name:'딸기 일꾼',     icon:'🧑‍🌾', cost:15000, need:['s1'],            x:29.5,y:11.1,desc:'딸기를 따서 가게로 날라 줘요'},
+  {id:'s2',   name:'딸기밭 넓히기', icon:'🍓', cost:20000, need:['s1'],            x:34,  y:9.5, desc:'딸기밭이 또 생겨요'},
+  {id:'juice',name:'딸기 주스 기계',icon:'🧃', cost:30000, need:['s2'],            x:24,  y:4.6, desc:'딸기 2개를 넣으면 주스 1병(600원)이 나와요'},
+  {id:'bus',  name:'관광버스 정류장',icon:'🚌', cost:40000, need:['juice'],         x:31,  y:4.6, desc:'손님이 훨씬 많이 와요'},
+  {id:'s3',   name:'딸기밭 넓히기', icon:'🍓', cost:35000, need:['s2'],            x:25,  y:16.5,desc:'마지막 딸기밭!'},
+  {id:'w4',   name:'딸기 일꾼 한 명 더', icon:'👩‍🌾', cost:40000, need:['s3','w3'],  x:29.5,y:15.5,desc:'딸기 일꾼이 둘이 돼요'},
+  {id:'balloon',name:'무지개 열기구',icon:'🎈', cost:150000,need:['bus','s3','w4'], x:34,  y:17,  desc:'딸기 마을 완성!'}
 ];
 const KINDS = ['bear','rabbit','pig','cat','panda','frog','chick','fox'];
 const COUNTER = {x:8, y:2.6, w:4, h:1.3};
 const DROP = {x:10, y:4.5};
 const COINS = {x:12.9, y:4.6};
-const POPM = {x:6.2, y:3.2};
-const POPIN = {x:5.0, y:4.7};                // 팝콘 기계에 옥수수 넣는 곳
-const POPOUT = {x:7.0, y:4.7};               // 팝콘 받는 곳
+// 기계: 재료(src) 2개 → 물건(dst) 1개
+const MACHS = [
+  {id:'pop',   src:'carry', dst:'pop',   pos:{x:6.2, y:3.2}, inP:{x:5.0, y:4.7},  outP:{x:7.0, y:4.7},  srcE:'🌽', dstE:'🍿', inTxt:'옥수수 넣기', outTxt:'팝콘 받기'},
+  {id:'juice', src:'berry', dst:'juice', pos:{x:24,  y:3.2}, inP:{x:22.8, y:4.7}, outP:{x:25.2, y:4.7}, srcE:'🍓', dstE:'🧃', inTxt:'딸기 넣기',  outTxt:'주스 받기'},
+];
+MACHS.forEach(m => Object.assign(m, {on:false, hopper:0, out:0, t:0, puff:0}));
+const MACH = id => MACHS.find(m => m.id === id);
+const PRICE = {juice:600, pop:300, berry:200, corn:100};
 const SAVE_KEY = 'corn-farm-v1';
 
 /* ================= 상태 ================= */
 let S = {money:0, unlocked:[], paid:{}, played:0, earned:0, won:false};
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s) S = Object.assign(S, s); } catch(e) {}
 const has = id => id === 'f1' || S.unlocked.includes(id);
-const P = {x:10, y:5.8, carry:0, pop:0, cap:8, speed:3.4, bob:0, me:true};
+const newFarmer = (x, idx) => ({x, y:5.8, carry:0, pop:0, berry:0, juice:0, cap:8, speed:3.4, bob:0, me:true, idx, putT:0, payT:0, tm:{}});
+const P = newFarmer(10, 0);
+let P2 = null, mode = 1;
+const farmers = () => P2 ? [P, P2] : [P];
+const held = o => o.carry + (o.pop || 0) + (o.berry || 0) + (o.juice || 0);
 let tiles = [], workers = [], customers = [], coinPile = [];
-let stock = {corn:0, pop:0};
+let stock = {corn:0, pop:0, berry:0, juice:0};
+const stockSum = () => stock.corn + stock.pop + stock.berry + stock.juice;
 let floats = [], fly = [];
-let hopper = 0, popOut = 0, hopT = 0, grabT = 0;
-let spawnT = 1, spawnEvery = 3.4, cashier = false, popOn = false, popT = 0, cashT = 0;
+let spawnT = 1, spawnEvery = 3.4, maxCust = 9, cashier = false, cashT = 0;
 let started = false, mute = localStorage.getItem('corn-farm-mute') === '1';
 
 function addField(id, ripe){
   const f = FIELDS[id];
   for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++)
-    tiles.push({f:id, cx:f.x + x + .5, cy:f.y + y + .5, g: ripe ? 99 : Math.random() * 3, rt: 6 + Math.random() * 3, tg:null});
+    tiles.push({f:id, crop:f.crop, cx:f.x + x + .5, cy:f.y + y + .5, g: ripe ? 99 : Math.random() * 3, rt: (f.crop === 'berry' ? 7 : 6) + Math.random() * 3, tg:null});
 }
 function apply(id){
-  if (id[0] === 'f') addField(id, true);
-  if (id === 'bag') P.cap = Math.max(P.cap, 16);
-  if (id === 'bag2') P.cap = 30;
-  if (id === 'shoes') P.speed = 4.7;
+  if (FIELDS[id]) addField(id, true);
+  for (const f of farmers()) {
+    if (id === 'bag') f.cap = Math.max(f.cap, 16);
+    if (id === 'bag2') f.cap = 30;
+    if (id === 'shoes') f.speed = 4.7;
+  }
   if (id === 'w1') workers.push(mkWorker('w1', 2.3, 6));
   if (id === 'w2') workers.push(mkWorker('w2', 2.3, 6));
   if (id === 'tractor') workers.push(mkWorker('tractor', 4.2, 20, true));
+  if (id === 'w3' || id === 'w4') workers.push(mkWorker(id, 2.3, 6, false, 'berry'));
   if (id === 'sign') spawnEvery = 2.1;
   if (id === 'f3' || id === 'f4' || id === 'pop') spawnEvery = Math.max(1.1, spawnEvery - .35);
+  if (id === 's1' || id === 's2' || id === 's3' || id === 'juice') spawnEvery = Math.max(.8, spawnEvery - .15);
+  if (id === 'bus') { spawnEvery = Math.max(.55, spawnEvery * .6); maxCust = 13; }
   if (id === 'cash') cashier = true;
-  if (id === 'pop') popOn = true;
+  if (id === 'pop' || id === 'juice') MACH(id).on = true;
+  if (id === 'gate') WW = 40;
 }
-function mkWorker(kind, speed, cap, big){ return {kind, speed, cap, big, x:3.2, y:5, carry:0, st:'harvest', tgt:null, wait:0, bob:0}; }
+function mkWorker(kind, speed, cap, big, crop = 'corn'){ const b = crop === 'berry'; return {kind, speed, cap, big, crop, x:b ? 23 : 3.2, y:5, carry:0, st:'harvest', tgt:null, wait:0, bob:0}; }
 addField('f1', true);
 S.unlocked.forEach(id => apply(id));
 
@@ -201,11 +230,14 @@ setInterval(() => { if (started) save(); }, 2000);
 const keys = {};
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-let joy = null;
+const joys = [null, null];                      // 0: 1P, 1: 2P (둘이 할 땐 화면 왼쪽 반 / 오른쪽 반)
 const gl = $('gl');
-gl.addEventListener('pointerdown', e => { ac(); joy = {id:e.pointerId, bx:e.clientX, by:e.clientY, x:e.clientX, y:e.clientY}; try { gl.setPointerCapture(e.pointerId); } catch(_) {} });
-gl.addEventListener('pointermove', e => { if (joy && joy.id === e.pointerId) { joy.x = e.clientX; joy.y = e.clientY; } });
-const endJoy = e => { if (joy && joy.id === e.pointerId) joy = null; };
+gl.addEventListener('pointerdown', e => {
+  ac(); const k = mode === 2 && e.clientX > innerWidth / 2 ? 1 : 0;
+  joys[k] = {id:e.pointerId, bx:e.clientX, by:e.clientY, x:e.clientX, y:e.clientY}; try { gl.setPointerCapture(e.pointerId); } catch(_) {}
+});
+gl.addEventListener('pointermove', e => { for (const j of joys) if (j && j.id === e.pointerId) { j.x = e.clientX; j.y = e.clientY; } });
+const endJoy = e => { joys.forEach((j, k) => { if (j && j.id === e.pointerId) joys[k] = null; }); };
 gl.addEventListener('pointerup', endJoy); gl.addEventListener('pointercancel', endJoy);
 
 /* ================= 게임 진행 ================= */
@@ -220,18 +252,25 @@ function unlock(p){
   toast(`${p.icon} <b>${p.name}</b> 샀어요!<br><small>${p.desc}</small>`);
   if (window.THREE && scene) poofAt(p.x, p.y);
   if (p.id === 'tractor' && !S.won) { S.won = true; save(); setTimeout(() => { sfx('win'); showWin(); }, 900); }
+  if (p.id === 'balloon' && !S.won2) { S.won2 = true; save(); setTimeout(() => { sfx('win'); showWin(2); }, 900); }
+  if (p.id === 'gate') setTimeout(() => toast('🌉 새 땅이 열렸어요!<br><small>오른쪽으로 가 보세요 → 🍓</small>'), 2300);
 }
-function showWin(){
+function showWin(stage = 1){
   const m = Math.max(1, Math.round(S.played / 60));
-  $('winText').innerHTML = `밭 4개, 일꾼 2명, 팝콘 기계, 황금 트랙터까지!<br>지금까지 번 돈: <b>${won(S.earned)}</b><br>걸린 시간: 약 ${m}분`;
+  $('winIcon').textContent = stage === 2 ? '🎈🍓' : '🚜✨';
+  $('winTitle').textContent = stage === 2 ? '딸기 마을까지 완성!' : '옥수수 마을 완성!';
+  $('winText').innerHTML = (stage === 2 ? '딸기밭 3개, 주스 기계, 관광버스, 무지개 열기구까지!' : '밭 4개, 일꾼 2명, 팝콘 기계, 황금 트랙터까지!<br>🌉 새 땅도 열 수 있어요!') + `<br>지금까지 번 돈: <b>${won(S.earned)}</b><br>걸린 시간: 약 ${m}분`;
   $('winOv').classList.add('on');
   confetti(['🌽', '🍿', '🚜', '⭐', '🎉']);
 }
-function movePlayer(dt){
+const KEYSET = {arrow:['arrowleft', 'arrowright', 'arrowup', 'arrowdown'], wasd:['a', 'd', 'w', 's'], tfgh:['f', 'h', 't', 'g']};
+function movePlayer(P, dt){
   let dx = 0, dy = 0;
-  if (keys.arrowleft || keys.a) dx--; if (keys.arrowright || keys.d) dx++;
-  if (keys.arrowup || keys.w) dy--; if (keys.arrowdown || keys.s) dy++;
+  const sets = mode === 1 ? ['arrow', 'wasd', 'tfgh'] : P.idx === 0 ? ['wasd', 'tfgh'] : ['arrow'];
+  for (const k of sets) { const [l, r, u, d] = KEYSET[k]; if (keys[l]) dx--; if (keys[r]) dx++; if (keys[u]) dy--; if (keys[d]) dy++; }
+  dx = Math.max(-1, Math.min(1, dx)); dy = Math.max(-1, Math.min(1, dy));
   let mag = Math.hypot(dx, dy);
+  const joy = joys[P.idx];
   if (joy) {
     const jx = joy.x - joy.bx, jy = joy.y - joy.by, jd = Math.hypot(jx, jy);
     if (jd > 6) { dx = jx / jd; dy = jy / jd; mag = Math.min(jd / 45, 1); } else mag = 0;
@@ -243,11 +282,14 @@ function movePlayer(dt){
 }
 function harvestNear(who, r){
   for (const t of tiles) {
-    if (who.carry + (who.pop || 0) >= who.cap) return;
+    if (held(who) >= who.cap) return;
+    if (who.crop && t.crop !== who.crop) continue;
     if (ripe(t) && Math.abs(t.cx - who.x) < r && Math.abs(t.cy - who.y) < r) {
-      t.g = 0; t.rt = 6 + Math.random() * 3; t.tg = null; who.carry++;
-      if (who === P) sfx('pick');
-      fly.push({kind:'cob', x:t.cx, y:t.cy, h:.7, who, t:0, d:.3});
+      const b = t.crop === 'berry';
+      t.g = 0; t.rt = (b ? 7 : 6) + Math.random() * 3; t.tg = null;
+      if (b && !who.crop) who.berry++; else who.carry++;
+      if (who.me) sfx('pick');
+      fly.push({kind:b ? 'berry' : 'cob', x:t.cx, y:t.cy, h:.7, who, t:0, d:.3});
     }
   }
 }
@@ -260,7 +302,7 @@ function updateWorker(w, dt){
     if (!w.tgt || !ripe(w.tgt) || (w.tgt.tg && w.tgt.tg !== w)) {
       if (w.tgt && w.tgt.tg === w) w.tgt.tg = null;
       let best = null, bd = 1e9;
-      for (const t of tiles) if (ripe(t) && !t.tg) { const d = dist(w.x, w.y, t.cx, t.cy); if (d < bd) { bd = d; best = t; } }
+      for (const t of tiles) if (ripe(t) && !t.tg && t.crop === w.crop) { const d = dist(w.x, w.y, t.cx, t.cy); if (d < bd) { bd = d; best = t; } }
       w.tgt = best; if (best) best.tg = w;
     }
     if (w.tgt) { if (stepTo(w, w.tgt.cx, w.tgt.cy, dt)) { harvestNear(w, w.big ? .9 : .5); w.tgt = null; } }
@@ -270,7 +312,7 @@ function updateWorker(w, dt){
   } else {
     if (stepTo(w, w.dx || DROP.x, DROP.y, dt)) {
       w.wait += dt;
-      if (w.wait > .06 && w.carry) { w.wait = 0; w.carry--; stock.corn++; sfx('put'); }
+      if (w.wait > .06 && w.carry) { w.wait = 0; w.carry--; stock[w.crop]++; sfx('put'); }
       if (!w.carry) w.st = 'harvest';
     }
   }
@@ -278,10 +320,10 @@ function updateWorker(w, dt){
 function updateCustomers(dt){
   spawnT -= dt;
   const active = customers.filter(c => c.st !== 'out');
-  const rush = stock.corn + stock.pop > 60 ? .45 : stock.corn + stock.pop > 25 ? .7 : 1;  // 가게에 많이 쌓이면 손님이 더 자주 와요
-  if (spawnT <= 0 && active.length < 9) {
+  const rush = stockSum() > 60 ? .45 : stockSum() > 25 ? .7 : 1;  // 가게에 많이 쌓이면 손님이 더 자주 와요
+  if (spawnT <= 0 && active.length < maxCust) {
     spawnT = spawnEvery * rush * (.7 + Math.random() * .6);
-    customers.push({kind:KINDS[Math.floor(Math.random() * KINDS.length)], x:WW + .5, y:1.2, want:1 + Math.floor(Math.random() * (popOn ? 4 : 3)), st:'in', t:0, wait:0, bob:0, speed:2.6});
+    customers.push({kind:KINDS[Math.floor(Math.random() * KINDS.length)], x:WW + .5, y:1.2, want:1 + Math.floor(Math.random() * (MACH('juice').on ? 5 : MACH('pop').on ? 4 : 3)), st:'in', t:0, wait:0, bob:0, speed:WW > 20 ? 3.4 : 2.6});
   }
   let qi = 0;
   for (const c of customers) {
@@ -290,12 +332,13 @@ function updateCustomers(dt){
     const at = stepTo(c, tx, ty, dt);
     if (qi === 0 && at) {
       c.wait += dt;
-      if (stock.corn + stock.pop >= c.want) {
+      if (stockSum() >= c.want) {
         c.t += dt;
         if (c.t > .45) {
           let pay = 0, got = [];
           for (let k = 0; k < c.want; k++) {
-            if (stock.pop > 0) { stock.pop--; pay += 300; got.push('🍿'); } else { stock.corn--; pay += 100; got.push('🌽'); }
+            const it = ['juice', 'pop', 'berry', 'corn'].find(q => stock[q] > 0);
+            stock[it]--; pay += PRICE[it]; got.push({juice:'🧃', pop:'🍿', berry:'🍓', corn:'🌽'}[it]);
           }
           coinPile.push(...change(pay)); S.earned += pay;
           float(11.6, 2.4, '+' + won(pay), '#ffe14d', 2);
@@ -307,29 +350,27 @@ function updateCustomers(dt){
   }
   customers = customers.filter(c => { if (c.x > -1.5) return true; if (c.mesh) scene.remove(c.mesh); return false; });
 }
-function update(dt){
-  S.played += dt;
-  movePlayer(dt);
-  for (const t of tiles) t.g += dt;
+function farmerStep(P, dt){
+  movePlayer(P, dt);
   harvestNear(P, .62);
-  if ((P.carry || P.pop) && Math.abs(P.x - DROP.x) < 2.3 && Math.abs(P.y - DROP.y) < .9) {
-    putT += dt;
-    while (putT > .045 && (P.carry || P.pop)) { putT -= .045; if (P.pop) { P.pop--; stock.pop++; } else { P.carry--; stock.corn++; } sfx('put'); }
-  } else putT = 0;
+  if (held(P) && Math.abs(P.x - DROP.x) < 2.3 && Math.abs(P.y - DROP.y) < .9) {
+    P.putT += dt;
+    while (P.putT > .045 && held(P)) { P.putT -= .045; const k = ['juice', 'pop', 'berry', 'carry'].find(q => P[q] > 0); P[k]--; stock[k === 'carry' ? 'corn' : k]++; sfx('put'); }
+  } else P.putT = 0;
   if (coinPile.length && dist(P.x, P.y, COINS.x, COINS.y) < 1.2) collect('me');
-  if (cashier && coinPile.length) { cashT += dt; if (cashT > 1.6) { cashT = 0; collect('cash'); } }
-  if (popOn) {
-    // 기계: 옥수수 2개 → 팝콘 1통
-    popT += dt;
-    if (popT > .7 && hopper >= 2 && popOut < 30) { popT = 0; hopper -= 2; popOut++; sfx('pop'); popPuff = .4; fly.push({kind:'popc', x:POPM.x, y:POPM.y, h:2, tx:POPOUT.x, ty:POPOUT.y, t:0, d:.4}); }
+  for (const m of MACHS) {
+    if (!m.on) continue;
+    const ti = 'in' + m.id, to = 'out' + m.id;
     // 넣기
-    if (P.carry && dist(P.x, P.y, POPIN.x, POPIN.y) < .9 && hopper < 40) {
-      hopT += dt; while (hopT > .05 && P.carry && hopper < 40) { hopT -= .05; P.carry--; hopper++; sfx('put'); fly.push({kind:'cob', x:P.x, y:P.y, h:1.4, tx:POPM.x, ty:POPM.y, t:0, d:.25}); }
-    } else hopT = 0;
+    if (P[m.src] && dist(P.x, P.y, m.inP.x, m.inP.y) < .9 && m.hopper < 40) {
+      P.tm[ti] = (P.tm[ti] || 0) + dt;
+      while (P.tm[ti] > .05 && P[m.src] && m.hopper < 40) { P.tm[ti] -= .05; P[m.src]--; m.hopper++; sfx('put'); fly.push({kind:m.src === 'carry' ? 'cob' : 'berry', x:P.x, y:P.y, h:1.4, tx:m.pos.x, ty:m.pos.y, t:0, d:.25}); }
+    } else P.tm[ti] = 0;
     // 받기
-    if (popOut && dist(P.x, P.y, POPOUT.x, POPOUT.y) < .9 && P.carry + P.pop < P.cap) {
-      grabT += dt; while (grabT > .07 && popOut && P.carry + P.pop < P.cap) { grabT -= .07; popOut--; P.pop++; sfx('pick'); }
-    } else grabT = 0;
+    if (m.out && dist(P.x, P.y, m.outP.x, m.outP.y) < .9 && held(P) < P.cap) {
+      P.tm[to] = (P.tm[to] || 0) + dt;
+      while (P.tm[to] > .07 && m.out && held(P) < P.cap) { P.tm[to] -= .07; m.out--; P[m.dst]++; sfx('pick'); }
+    } else P.tm[to] = 0;
   }
   let onPad = null;
   for (const p of pads()) if (dist(P.x, P.y, p.x, p.y) < .95) onPad = p;
@@ -337,8 +378,22 @@ function update(dt){
     const left = onPad.cost - (S.paid[onPad.id] || 0);
     const amt = Math.min(left, S.money, Math.max(10, Math.ceil(onPad.cost * dt / 1.6 / 10) * 10));
     S.money -= amt; S.paid[onPad.id] = (S.paid[onPad.id] || 0) + amt; moneyUI(); sfx('pay');
-    payT += dt; if (payT > .1) { payT = 0; fly.push({kind:'coin', x:P.x, y:P.y, h:1.2, tx:onPad.x, ty:onPad.y, t:0, d:.35}); }
+    P.payT += dt; if (P.payT > .1) { P.payT = 0; fly.push({kind:'coin', x:P.x, y:P.y, h:1.2, tx:onPad.x, ty:onPad.y, t:0, d:.35}); }
     if (S.paid[onPad.id] >= onPad.cost) unlock(onPad);
+  }
+  return onPad;
+}
+function update(dt){
+  S.played += dt;
+  for (const t of tiles) t.g += dt;
+  let onPad = null;
+  for (const f of farmers()) { const o = farmerStep(f, dt); if (f === P) onPad = o; }
+  if (cashier && coinPile.length) { cashT += dt; if (cashT > 1.6) { cashT = 0; collect('cash'); } }
+  for (const m of MACHS) {
+    // 기계: 재료 2개 → 물건 1개
+    if (!m.on) continue;
+    m.t += dt;
+    if (m.t > .7 && m.hopper >= 2 && m.out < 30) { m.t = 0; m.hopper -= 2; m.out++; sfx('pop'); m.puff = .4; fly.push({kind:m.dst === 'pop' ? 'popc' : 'juicef', x:m.pos.x, y:m.pos.y, h:2, tx:m.outP.x, ty:m.outP.y, t:0, d:.4}); }
   }
   workers.forEach(w => updateWorker(w, dt));
   updateCustomers(dt);
@@ -362,17 +417,19 @@ function updateHint(onPad){
   const anyRipe = tiles.some(ripe);
   if (onPad) { const left = onPad.cost - (S.paid[onPad.id] || 0); txt = S.money ? `${onPad.icon} ${onPad.name}: ${won(left)} 남았어요` : `${onPad.icon} ${onPad.name}: 돈이 ${won(left)} 더 필요해요`; }
   else if (afford) { txt = `🛒 ${afford.icon} ${afford.name}을(를) 살 수 있어요! (${won(afford.cost)})`; tg = afford; }
-  else if (P.carry + P.pop >= P.cap && !P.pop && popOn && hopper < 20) { txt = '🍿 팝콘 기계에 옥수수를 넣어요!'; tg = POPIN; }
-  else if (P.carry + P.pop >= P.cap) { txt = P.pop ? '🍿 팝콘을 가게에 놓아요! (한 통에 300원)' : '🧺 가득 찼어요! 🏪 가게에 놓아요'; tg = DROP; }
-  else if (popOn && popOut >= 4 && !P.carry) { txt = `🍿 팝콘 ${popOut}통이 나왔어요! 가져가요`; tg = POPOUT; }
-  else if (P.pop && (popOut === 0 || P.carry)) { txt = '🍿 팝콘을 가게에 놓아요!'; tg = DROP; }
+  else if (held(P) >= P.cap && P.berry > P.carry && !P.pop && !P.juice && MACH('juice').on && MACH('juice').hopper < 20) { txt = '🧃 주스 기계에 딸기를 넣어요!'; tg = MACH('juice').inP; }
+  else if (held(P) >= P.cap && P.carry && !P.pop && !P.juice && MACH('pop').on && MACH('pop').hopper < 20) { txt = '🍿 팝콘 기계에 옥수수를 넣어요!'; tg = MACH('pop').inP; }
+  else if (held(P) >= P.cap) { txt = P.juice ? '🧃 주스를 가게에 놓아요! (한 병에 600원)' : P.pop ? '🍿 팝콘을 가게에 놓아요! (한 통에 300원)' : '🧺 가득 찼어요! 🏪 가게에 놓아요'; tg = DROP; }
+  else if (MACH('juice').on && MACH('juice').out >= 4 && !P.berry && !P.carry) { txt = `🧃 주스 ${MACH('juice').out}병이 나왔어요! 가져가요`; tg = MACH('juice').outP; }
+  else if (MACH('pop').on && MACH('pop').out >= 4 && !P.carry && !P.berry) { txt = `🍿 팝콘 ${MACH('pop').out}통이 나왔어요! 가져가요`; tg = MACH('pop').outP; }
+  else if ((P.pop || P.juice) && (P.carry || P.berry || (!MACH('pop').out && !MACH('juice').out))) { txt = P.juice ? '🧃 주스를 가게에 놓아요!' : '🍿 팝콘을 가게에 놓아요!'; tg = DROP; }
   else if (pileSum >= 300 && !cashier) { txt = '💰 돈을 주워요!'; tg = COINS; }
-  else if (P.carry && !anyRipe) { txt = '🏪 가게에 옥수수를 놓아요'; tg = DROP; }
+  else if (held(P) && !anyRipe) { txt = '🏪 가게에 놓아요'; tg = DROP; }
   else if (pileSum && !cashier) { txt = '💰 돈을 주워요!'; tg = COINS; }
   else if (anyRipe) {
     let best = null, bd = 1e9; for (const t of tiles) if (ripe(t)) { const d = dist(P.x, P.y, t.cx, t.cy); if (d < bd) { bd = d; best = t; } }
-    txt = `🌽 옥수수를 캐요! (${P.carry + P.pop}/${P.cap})`; tg = bd > 2.5 ? {x:best.cx, y:best.cy} : null;
-  } else txt = '🌱 옥수수가 자라는 중이에요…';
+    txt = `${best.crop === 'berry' ? '🍓 딸기를 따요!' : '🌽 옥수수를 캐요!'} (${held(P)}/${P.cap})`; tg = bd > 2.5 ? {x:best.cx, y:best.cy} : null;
+  } else txt = '🌱 자라는 중이에요…';
   if (h.textContent !== txt) h.textContent = txt;
   guide = tg && dist(P.x, P.y, tg.x, tg.y) > 1.6 ? tg : null;
 }
@@ -430,19 +487,32 @@ function resize3D(){
 }
 
 /* ---------- 세상 ---------- */
-let fieldMesh = {}, lockedField = {}, padMesh = {}, stockCobs = [], stockPops = [], coinMeshes = [], extras = {};
-let arrowDown, arrowGround, popMachine, popPile = [], hopperCobs = [];
+let fieldMesh = {}, lockedField = {}, padMesh = {}, stockCobs = [], stockPops = [], stockBerries = [], stockJuices = [], coinMeshes = [], extras = {};
+let arrowDown, arrowGround, midFence;
 function buildWorld(){
-  scene.add(mesh(G.box, M('#74bd4c'), 70, 1, 70, 10, -.5, 11, false));
-  scene.add(mesh(G.box, M('#82cc55'), WW + .4, .02, WH + .4, WW / 2, 0, WH / 2, false));
-  scene.add(mesh(G.box, M('#ead49b'), 70, .04, 1.4, 10, .01, 1.25, false));
-  for (let x = -24; x < 44; x += 1.4) scene.add(mesh(G.box, M('#d8bd7f'), .6, .05, .08, x, .02, 1.25, false));
+  scene.add(mesh(G.box, M('#74bd4c'), 90, 1, 70, 20, -.5, 11, false));
+  scene.add(mesh(G.box, M('#82cc55'), 20.4, .02, WH + .4, 10, 0, WH / 2, false));
+  scene.add(mesh(G.box, M('#8bd35e'), 20, .02, WH + .4, 30, 0, WH / 2, false));
+  scene.add(mesh(G.box, M('#cfe8a6'), 1.6, .03, WH - 5.4, 29.5, .01, 5.3 + (WH - 5.4) / 2, false));
+  scene.add(mesh(G.box, M('#ead49b'), 90, .04, 1.4, 20, .01, 1.25, false));
+  for (let x = -24; x < 64; x += 1.4) scene.add(mesh(G.box, M('#d8bd7f'), .6, .05, .08, x, .02, 1.25, false));
   scene.add(mesh(G.box, M('#cfe8a6'), 1.8, .03, WH - 5.4, 10, .01, 5.3 + (WH - 5.4) / 2, false));
   // 울타리
   const wood = M('#c9945a');
-  for (let x = .2; x < WW; x += 1.2) scene.add(mesh(G.box, wood, .1, .55, .1, x, .27, WH - .1));
-  scene.add(mesh(G.box, wood, WW, .08, .06, WW / 2, .42, WH - .1)); scene.add(mesh(G.box, wood, WW, .08, .06, WW / 2, .22, WH - .1));
-  for (let z = 2.2; z < WH; z += 1.2) { scene.add(mesh(G.box, wood, .1, .55, .1, .1, .27, z)); scene.add(mesh(G.box, wood, .1, .55, .1, WW - .1, .27, z)); }
+  for (let x = .2; x < 40; x += 1.2) scene.add(mesh(G.box, wood, .1, .55, .1, x, .27, WH - .1));
+  scene.add(mesh(G.box, wood, 40, .08, .06, 20, .42, WH - .1)); scene.add(mesh(G.box, wood, 40, .08, .06, 20, .22, WH - .1));
+  midFence = new THREE.Group();
+  for (let z = 2.2; z < WH; z += 1.2) { scene.add(mesh(G.box, wood, .1, .55, .1, .1, .27, z)); scene.add(mesh(G.box, wood, .1, .55, .1, 39.9, .27, z)); midFence.add(mesh(G.box, wood, .1, .55, .1, 19.9, .27, z)); }
+  midFence.add(mesh(G.box, wood, .06, .08, WH - 2.2, 19.9, .42, 2.2 + (WH - 2.2) / 2)); midFence.add(mesh(G.box, wood, .06, .08, WH - 2.2, 19.9, .22, 2.2 + (WH - 2.2) / 2));
+  scene.add(midFence); midFence.visible = !has('gate');
+  { // 딸기 마을 팻말
+    const g = new THREE.Group(); g.position.set(21.2, 0, 12.9);
+    g.add(mesh(G.cylL, M('#8b5a2b'), .06, 1.2, .06, 0, .6, 0));
+    const tx = texCanvas(320, 140, (q, w, h) => { q.fillStyle = '#fffbe8'; rrect(q, 6, 6, w - 12, h - 12, 22); q.fill(); q.lineWidth = 8; q.strokeStyle = '#d6336c'; q.stroke();
+      q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#000'; q.font = `52px ${EMOJI_FONT}`; q.fillText('🍓', 54, h / 2 + 2); q.fillStyle = '#c2255c'; q.font = 'bold 40px sans-serif'; q.fillText('딸기 마을', w / 2 + 30, h / 2 + 2); });
+    g.add(mesh(G.box, M('#b87a40'), 1.3, .58, .06, 0, 1.25, -.04));
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.22, .52), new THREE.MeshBasicMaterial({map:tx})); pl.position.set(0, 1.25, 0); g.add(pl); scene.add(g);
+  }
   // 집
   const house = new THREE.Group(); house.position.set(2.4, 0, 3.6);
   house.add(mesh(G.box, M('#fff1d6'), 2.4, 1.5, 1.7, 0, .75, 0));
@@ -451,8 +521,9 @@ function buildWorld(){
   house.add(mesh(G.box, M('#a9e1ff', {roughness:.2}), .45, .4, .06, -.55, .9, .86));
   house.add(mesh(G.box, M('#b54a3f'), .25, .6, .25, .6, 2.2, -.2));
   scene.add(house);
-  [[.9, 6.2], [.8, 12.8], [19.2, 6.3], [19.3, 12.8], [.9, 20.4], [19.1, 20.4], [6.3, 21.2], [13.7, 21.2], [18.8, 3.4], [4.8, 2.6], [-1.5, 8], [21.5, 10], [-1.6, 16], [21.6, 18], [-2, 3], [22, 3], [-3, 12], [23, 14]].forEach(([x, z], i) => tree(x, z, i));
-  [[1.3, 13.2], [18.6, 13.1], [8.6, 19.7], [11.6, 6.1], [8.5, 6.2], [11.6, 19.9], [1.4, 6.6], [18.6, 6.6]].forEach(([x, z], i) => flowers(x, z, i));
+  [[.9, 6.2], [.8, 12.8], [19.2, 6.3], [19.3, 13.6], [.9, 20.4], [19.1, 20.4], [6.3, 21.2], [13.7, 21.2], [18.8, 3.4], [4.8, 2.6], [-1.5, 8], [41.5, 10], [-1.6, 16], [41.6, 18], [-2, 3], [42, 3], [-3, 12], [43, 14],
+   [39.2, 6.3], [39.3, 12.8], [39.1, 20.4], [26.3, 21.2], [33.7, 21.2], [37.5, 3]].forEach(([x, z], i) => tree(x, z, i));
+  [[1.3, 13.2], [18.6, 13.1], [8.6, 19.7], [11.6, 6.1], [8.5, 6.2], [11.6, 19.9], [1.4, 6.6], [18.6, 6.6], [21.3, 6.6], [38.6, 13.1], [28.5, 20], [30.6, 6.1]].forEach(([x, z], i) => flowers(x, z, i));
   // 가게
   const cx = COUNTER.x + COUNTER.w / 2, cz = COUNTER.y + COUNTER.h / 2;
   scene.add(mesh(G.box, M('#b87a40'), COUNTER.w, .9, COUNTER.h, cx, .45, cz));
@@ -480,6 +551,8 @@ function buildWorld(){
   for (let i = 0; i < 9; i++) {
     const b = popBucket(); b.position.set(COUNTER.x + 3.05 + (i % 3) * .3, 1.0, COUNTER.y + .35 + Math.floor(i / 3) * .32); b.visible = false; scene.add(b); stockPops.push(b);
   }
+  for (let i = 0; i < 12; i++) { const b = berryBox(); b.position.set(COUNTER.x + .35 + i * .26, 1.12, COUNTER.y + .18); b.visible = false; scene.add(b); stockBerries.push(b); }
+  for (let i = 0; i < 8; i++) { const b = juiceBottle(); b.position.set(COUNTER.x + 3.9 - (i % 2) * .2, 1.0, COUNTER.y + .3 + Math.floor(i / 2) * .25); b.visible = false; scene.add(b); stockJuices.push(b); }
   const dz = texCanvas(512, 140, (g, w, h) => {
     g.setLineDash([26, 18]); g.lineWidth = 12; g.strokeStyle = 'rgba(255,255,255,.95)'; rrect(g, 10, 10, w - 20, h - 20, 36); g.stroke();
     g.fillStyle = 'rgba(255,255,255,.28)'; g.fill();
@@ -531,6 +604,26 @@ function popBucket(){
   g.add(mesh(G.cyl, M('#ffffff'), .121, .05, .121, 0, .17, 0, false));
   for (let k = 0; k < 5; k++) g.add(mesh(G.sphL, M('#fff7d6'), .06, .055, .06, Math.cos(k * 1.3) * .06, .25 + (k % 2) * .04, Math.sin(k * 1.3) * .06, false));
   return g;
+}
+function berryBox(){
+  const g = new THREE.Group();
+  g.add(mesh(G.box, M('#c98a4b'), .2, .08, .14, 0, .04, 0, false));
+  for (let k = 0; k < 4; k++) g.add(mesh(G.sphL, M('#e8263f', {roughness:.4}), .05, .055, .05, (k % 2 - .5) * .08, .1, (Math.floor(k / 2) - .5) * .06, false));
+  return g;
+}
+function juiceBottle(){
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .22, 10), M('#ff5c8a', {roughness:.3})); b.position.y = .11; b.castShadow = true; g.add(b);
+  g.add(mesh(G.cyl, M('#ffffff'), .071, .06, .071, 0, .12, 0, false));
+  g.add(mesh(G.cyl, M('#3fae4a'), .035, .05, .035, 0, .25, 0, false));
+  return g;
+}
+function berryPlant(t){
+  const g = new THREE.Group(); g.position.set(t.cx + (Math.random() - .5) * .12, .28, t.cy + (Math.random() - .5) * .12);
+  for (let k = 0; k < 5; k++) g.add(mesh(G.sphL, M(k % 2 ? '#4fae4a' : '#3f9a3a'), .17, .1, .17, Math.cos(k * 1.3) * .14, .1 + (k % 2) * .05, Math.sin(k * 1.3) * .14, false));
+  const fr = new THREE.Group();
+  for (let k = 0; k < 4; k++) { const b = mesh(G.cone, M('#e8263f', {roughness:.4}), .07, .12, .07, Math.cos(k * 1.6) * .16, .16, Math.sin(k * 1.6) * .16, false); b.rotation.x = Math.PI; fr.add(b); }
+  g.add(fr); g.userData.cob = fr; g.rotation.y = Math.random() * 6; scene.add(g); t.mesh = g;
 }
 function buildField(id){
   const f = FIELDS[id], grp = new THREE.Group();
@@ -613,18 +706,71 @@ function tractor(){
   g.userData = {body, stack, cobs:[]};
   return g;
 }
-function setStack(o, n, np = 0){
-  const u = o.mesh.userData; u.pops = u.pops || [];
-  const total = Math.min(n + np, 30), nc = Math.min(n, total), npp = total - nc, slot = i => [i < 15 ? 0 : .17, (i % 15) * .1];
-  while (u.cobs.length < nc) { const c = cob(); c.rotation.set(0, 0, Math.PI / 2); u.stack.add(c); u.cobs.push(c); }
-  while (u.pops.length < npp) { const b = popBucket(); b.scale.setScalar(.8); u.stack.add(b); u.pops.push(b); }
-  u.cobs.forEach((c, i) => { c.visible = i < nc; if (c.visible) { const [x, y] = slot(i); c.position.set(x, y, 0); } });
-  u.pops.forEach((b, i) => { b.visible = i < npp; if (b.visible) { const [x, y] = slot(nc + i); b.position.set(x, y - .05, 0); } });
-  u.stack.position.x = total > 15 ? -.085 : 0;
+const STACK_MAKE = [() => { const c = cob(); c.rotation.set(0, 0, Math.PI / 2); return c; }, () => berryBox(), () => { const b = popBucket(); b.scale.setScalar(.8); return b; }, () => juiceBottle()];
+function setStack(o, counts){                    // counts: [옥수수, 딸기, 팝콘, 주스]
+  const u = o.mesh.userData; u.pools = u.pools || [[], [], [], []];
+  const slot = i => [i < 15 ? 0 : .17, (i % 15) * .1], yoff = [0, -.04, -.05, -.07];
+  let i = 0;
+  counts.forEach((n, k) => {
+    const pool = u.pools[k]; n = Math.max(0, Math.min(n || 0, 30 - i));
+    while (pool.length < n) { const m = STACK_MAKE[k](); u.stack.add(m); pool.push(m); }
+    pool.forEach((m, j) => { m.visible = j < n; if (m.visible) { const [x, y] = slot(i + j); m.position.set(x, y + yoff[k], 0); } });
+    i += n;
+  });
+  u.stack.position.x = i > 15 ? -.085 : 0;
 }
+const farmerStack = f => [f.carry, f.berry, f.pop, f.juice];
 let popping = [], poofs = [];
 function popIn(o){ o.userData.t0 = performance.now(); o.userData.base = o.scale.x; o.scale.setScalar(.01); popping.push(o); }
 function poofAt(x, z){ for (let i = 0; i < 14; i++) { const m = mesh(G.sphL, new THREE.MeshStandardMaterial({color:'#ffffff', transparent:true, opacity:.9}), .2, .2, .2, x, .4, z, false); m.userData.v = [Math.cos(i * .45) * 2.4, 2 + Math.random() * 1.5, Math.sin(i * .45) * 2.4]; m.userData.t = 0; scene.add(m); poofs.push(m); } }
+
+/* ---------- 기계·버스·열기구 ---------- */
+function buildMachine(m){
+  const pop = m.id === 'pop', body = pop ? '#e53935' : '#ff6f9a', trim = pop ? '#ffeb3b' : '#ffffff';
+  const g = new THREE.Group(); g.position.set(m.pos.x, 0, m.pos.y);
+  g.add(mesh(G.box, M(body), 1, .8, .8, 0, .4, 0));
+  g.add(mesh(G.box, M(trim), .9, .06, .7, 0, .82, 0));
+  g.add(mesh(G.box, M('#d6f2ff', {transparent:true, opacity:.35, roughness:.1}), .9, .8, .7, 0, 1.25, 0, false));
+  if (pop) for (let k = 0; k < 18; k++) g.add(mesh(G.sphL, M('#fff7d6'), .08, .07, .08, (k % 6 - 2.5) * .13, .92 + Math.floor(k / 6) * .1, ((k * 7) % 5 - 2) * .1, false));
+  else { g.add(mesh(G.box, M('#ff3d6e', {transparent:true, opacity:.8}), .8, .4, .6, 0, 1.06, 0, false)); for (let k = 0; k < 5; k++) g.add(mesh(G.sphL, M('#e8263f'), .09, .1, .09, (k - 2) * .16, 1.32, (k % 2 - .5) * .2, false)); }
+  g.add(mesh(G.box, M(body), 1, .14, .8, 0, 1.72, 0));
+  if (pop) { const roofP = mesh(G.cone, M(trim), .7, .4, .7, 0, 2, 0); roofP.rotation.y = Math.PI / 4; g.add(roofP); }
+  else { g.add(mesh(G.sph, M('#e8263f', {roughness:.4}), .36, .42, .36, 0, 2.15, 0)); g.add(mesh(G.cone, M('#3fae4a'), .3, .2, .3, 0, 2.6, 0)); }
+  scene.add(g); m.mesh = g; popIn(g);
+  const zone = (pos, txt, col) => {
+    const t = texCanvas(256, 200, (q, w, h) => { q.fillStyle = col; rrect(q, 8, 8, w - 16, h - 16, 30); q.fill(); q.setLineDash([18, 12]); q.lineWidth = 10; q.strokeStyle = '#fff'; q.stroke();
+      q.fillStyle = '#fff'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = 'bold 40px sans-serif'; q.fillText(txt, w / 2, h / 2 + 2); });
+    const z = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.1), new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false}));
+    z.rotation.x = -Math.PI / 2; z.position.set(pos.x, .05, pos.y); scene.add(z); popIn(z);
+  };
+  zone(m.inP, m.inTxt, pop ? 'rgba(255,170,0,.55)' : 'rgba(232,38,63,.5)'); zone(m.outP, m.outTxt, pop ? 'rgba(230,60,60,.5)' : 'rgba(255,92,138,.55)');
+  const chute = mesh(G.box, M(trim), .5, .08, .9, m.pos.x + .55, .45, m.pos.y + .75); chute.rotation.x = .5; scene.add(chute);
+  m.pile = []; m.hop = [];
+  for (let i = 0; i < 20; i++) { const b = pop ? popBucket() : juiceBottle(); b.position.set(m.outP.x + (i % 3 - 1) * .27, .05 + Math.floor(i / 6) * .24, m.outP.y + (Math.floor(i / 3) % 2 - .5) * .27); b.visible = false; scene.add(b); m.pile.push(b); }
+  for (let i = 0; i < 12; i++) { const c = pop ? cob() : berryBox(); if (pop) c.rotation.set(0, i * .8, Math.PI / 2); c.position.set(m.pos.x - .7 + (i % 2) * .12, .15 + Math.floor(i / 2) * .1, m.pos.y + .3 + (i % 3) * .1); c.visible = false; scene.add(c); m.hop.push(c); }
+}
+function buildBus(){
+  const g = new THREE.Group(); g.position.set(34, 0, 3.2); g.rotation.y = -Math.PI / 2;
+  g.add(mesh(G.box, M('#ffcc1a', {roughness:.5}), 1.4, 1.1, 3.2, 0, .85, 0));
+  g.add(mesh(G.box, M('#a9e1ff', {roughness:.1}), 1.42, .38, 2.6, 0, 1.05, -.1));
+  g.add(mesh(G.box, M('#ff7043'), 1.42, .12, 3.2, 0, .55, 0));
+  for (const [x, z] of [[-.7, -1.05], [.7, -1.05], [-.7, 1.05], [.7, 1.05]]) { const w = mesh(G.cyl, M('#2b2b2b'), .3, .2, .3, x, .3, z); w.rotation.z = Math.PI / 2; g.add(w); }
+  g.add(mesh(G.sph, M('#fff3b0', {emissive:'#ffcc00', emissiveIntensity:.4}), .1, .1, .05, -.45, .6, 1.61)); g.add(mesh(G.sph, M('#fff3b0', {emissive:'#ffcc00', emissiveIntensity:.4}), .1, .1, .05, .45, .6, 1.61));
+  const st = new THREE.Group(); st.position.set(31.4, 0, 2.3);
+  st.add(mesh(G.cylL, M('#777'), .05, 1.6, .05, 0, .8, 0));
+  const tx = texCanvas(128, 128, (q, w, h) => { q.fillStyle = '#1e88e5'; q.beginPath(); q.arc(64, 64, 58, 0, 7); q.fill(); q.font = `64px ${EMOJI_FONT}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('🚌', 64, 68); });
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(.6, .6), new THREE.MeshBasicMaterial({map:tx, transparent:true})); pl.position.set(0, 1.7, .03); st.add(pl);
+  scene.add(g); scene.add(st); popIn(g); extras.bus = g;
+}
+function buildBalloon(){
+  const g = new THREE.Group(); g.position.set(34, 2.2, 17);
+  const cols = ['#ff5a5a', '#ffa53b', '#ffe14d', '#5ad16b', '#4aa8ff', '#9a6bff'];
+  for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(1.3, 16, 12, i * Math.PI / 3, Math.PI / 3), M(cols[i])); s.position.y = 2.2; s.scale.y = 1.15; s.castShadow = true; g.add(s); }
+  g.add(mesh(G.box, M('#a0703d'), .7, .5, .7, 0, 0, 0));
+  for (const [x, z] of [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]]) { const r = mesh(G.cylL, M('#5a4030'), .015, 1.3, .015, x * 1.6, .85, z * 1.6, false); r.rotation.set(z * .5, 0, -x * .5); g.add(r); }
+  const hat = person('#ff7043', 'straw', {overall:true}); hat.scale.setScalar(.6); hat.position.y = .1; g.add(hat);
+  scene.add(g); popIn(g); extras.balloon = g;
+}
 
 /* ---------- 살 수 있는 칸 ---------- */
 function drawPadTex(p, tex){
@@ -679,17 +825,19 @@ function render3D(dt){
   const now = performance.now();
   for (const id in FIELDS) if (has(id) && !fieldMesh[id]) buildField(id);
   for (const t of tiles) {
-    if (!t.mesh) plant(t);
+    if (!t.mesh) t.crop === 'berry' ? berryPlant(t) : plant(t);
     const k = Math.min(1, t.g / t.rt), r = k >= 1, s = r ? 1 : .15 + .7 * k;
     t.mesh.scale.set(s, s, s);
     t.mesh.userData.cob.visible = r;
     t.mesh.rotation.z = r ? Math.sin(now / 600 + t.cx * 2 + t.cy) * .05 : 0;
   }
   if (!P.mesh) { P.mesh = person('#ff7043', 'straw', {overall:true}); P.mesh.scale.setScalar(1.15); scene.add(P.mesh); }
-  P.mesh.position.set(P.x, 0, P.y); face(P, P.mesh, dt); setStack(P, P.carry, P.pop);
+  if (P2 && !P2.mesh) { P2.mesh = person('#f06292', 'straw', {overall:true}); P2.mesh.scale.setScalar(1.15); scene.add(P2.mesh); popIn(P2.mesh); }
+  for (const f of farmers()) { f.mesh.position.set(f.x, 0, f.y); face(f, f.mesh, dt); setStack(f, farmerStack(f)); }
+  if (midFence && midFence.visible && has('gate')) { midFence.visible = false; for (let z = 4; z < WH; z += 4) poofAt(19.9, z); }
   for (const w of workers) {
-    if (!w.mesh) { w.mesh = w.kind === 'tractor' ? tractor() : person(w.kind === 'w1' ? '#ab47bc' : '#26a69a', 'cap', {capColor: w.kind === 'w1' ? '#ffca28' : '#ef5350'}); w.mesh.position.set(w.x, 0, w.y); scene.add(w.mesh); popIn(w.mesh); }
-    w.mesh.position.set(w.x, 0, w.y); face(w, w.mesh, dt); setStack(w, w.carry);
+    if (!w.mesh) { const WC = {w1:['#ab47bc', '#ffca28'], w2:['#26a69a', '#ef5350'], w3:['#e91e63', '#ffffff'], w4:['#43a047', '#ff80ab']}[w.kind]; w.mesh = w.kind === 'tractor' ? tractor() : person(WC[0], 'cap', {capColor:WC[1]}); w.mesh.position.set(w.x, 0, w.y); scene.add(w.mesh); popIn(w.mesh); }
+    w.mesh.position.set(w.x, 0, w.y); face(w, w.mesh, dt); setStack(w, w.crop === 'berry' ? [0, w.carry] : [w.carry]);
   }
   for (const c of customers) {
     if (!c.mesh) { c.mesh = animal(c.kind); c.mesh.rotation.y = -Math.PI / 2; scene.add(c.mesh); }
@@ -697,7 +845,7 @@ function render3D(dt){
     face(c, c.mesh, dt, c.st === 'out' ? undefined : 0);
     if (c.st === 'out' && c.got && !c.gotShown) {
       c.gotShown = true; const st = c.mesh.userData.stack;
-      c.got.slice(0, 4).forEach((g, i) => { const it = g === '🍿' ? popBucket() : cob(); if (g !== '🍿') it.rotation.z = Math.PI / 2; it.position.y = i * .14; st.add(it); });
+      c.got.slice(0, 4).forEach((g, i) => { const it = g === '🍿' ? popBucket() : g === '🧃' ? juiceBottle() : g === '🍓' ? berryBox() : cob(); if (g === '🌽') it.rotation.z = Math.PI / 2; it.position.y = i * .14; st.add(it); });
     }
   }
   if (cashier && !extras.cash) { extras.cash = person('#5c6bc0', 'none', {tie:true}); extras.cash.position.set(14.4, 0, 4.5); extras.cash.rotation.y = -Math.PI / 2 + .5; scene.add(extras.cash); popIn(extras.cash); }
@@ -710,31 +858,20 @@ function render3D(dt){
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .75), new THREE.MeshBasicMaterial({map:tx})); pl.position.set(0, 1.5, 0); g.add(pl);
     scene.add(g); extras.sign = g; popIn(g);
   }
-  if (popOn && !popMachine) {
-    const g = new THREE.Group(); g.position.set(POPM.x, 0, POPM.y);
-    g.add(mesh(G.box, M('#e53935'), 1, .8, .8, 0, .4, 0));
-    g.add(mesh(G.box, M('#ffeb3b'), .9, .06, .7, 0, .82, 0));
-    g.add(mesh(G.box, M('#d6f2ff', {transparent:true, opacity:.35, roughness:.1}), .9, .8, .7, 0, 1.25, 0, false));
-    for (let k = 0; k < 18; k++) g.add(mesh(G.sphL, M('#fff7d6'), .08, .07, .08, (k % 6 - 2.5) * .13, .92 + Math.floor(k / 6) * .1, ((k * 7) % 5 - 2) * .1, false));
-    g.add(mesh(G.box, M('#e53935'), 1, .14, .8, 0, 1.72, 0));
-    const roofP = mesh(G.cone, M('#ffeb3b'), .7, .4, .7, 0, 2, 0); roofP.rotation.y = Math.PI / 4; g.add(roofP);
-    scene.add(g); popMachine = g; popIn(g);
-    const zone = (pos, txt, col) => {
-      const t = texCanvas(256, 200, (q, w, h) => { q.fillStyle = col; rrect(q, 8, 8, w - 16, h - 16, 30); q.fill(); q.setLineDash([18, 12]); q.lineWidth = 10; q.strokeStyle = '#fff'; q.stroke();
-        q.fillStyle = '#fff'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = 'bold 40px sans-serif'; q.fillText(txt, w / 2, h / 2 + 2); });
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.1), new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false}));
-      m.rotation.x = -Math.PI / 2; m.position.set(pos.x, .05, pos.y); scene.add(m); popIn(m);
-    };
-    zone(POPIN, '옥수수 넣기', 'rgba(255,170,0,.55)'); zone(POPOUT, '팝콘 받기', 'rgba(230,60,60,.5)');
-    const chute = mesh(G.box, M('#ffeb3b'), .5, .08, .9, POPM.x + .55, .45, POPM.y + .75); chute.rotation.x = .5; scene.add(chute);
-    for (let i = 0; i < 20; i++) { const b = popBucket(); b.position.set(POPOUT.x + (i % 3 - 1) * .27, .05 + Math.floor(i / 6) * .24, POPOUT.y + (Math.floor(i / 3) % 2 - .5) * .27); b.visible = false; scene.add(b); popPile.push(b); }
-    for (let i = 0; i < 12; i++) { const c = cob(); c.rotation.set(0, i * .8, Math.PI / 2); c.position.set(POPM.x - .7 + (i % 2) * .12, .15 + Math.floor(i / 2) * .1, POPM.y + .3 + (i % 3) * .1); c.visible = false; scene.add(c); hopperCobs.push(c); }
+  for (const m of MACHS) {
+    if (m.on && !m.mesh) buildMachine(m);
+    if (!m.mesh) continue;
+    m.pile.forEach((b, i) => b.visible = i < m.out);
+    m.hop.forEach((c, i) => c.visible = i < Math.ceil(m.hopper / 3));
+    if (!popping.includes(m.mesh)) { m.puff = Math.max(0, m.puff - dt); m.mesh.scale.set(1, 1 + m.puff * .25, 1); }
   }
-  popPile.forEach((b, i) => b.visible = i < popOut);
-  hopperCobs.forEach((c, i) => c.visible = i < Math.ceil(hopper / 3));
-  if (popMachine && !popping.includes(popMachine)) { popPuff = Math.max(0, popPuff - dt); popMachine.scale.set(1, 1 + popPuff * .25, 1); }
+  if (has('bus') && !extras.bus) buildBus();
+  if (has('balloon') && !extras.balloon) buildBalloon();
+  if (extras.balloon) { extras.balloon.position.y = 2.2 + Math.sin(now / 900) * .25; extras.balloon.rotation.y += dt * .3; }
   stockCobs.forEach((c, i) => c.visible = i < stock.corn);
   stockPops.forEach((c, i) => c.visible = i < stock.pop);
+  stockBerries.forEach((c, i) => c.visible = i < stock.berry);
+  stockJuices.forEach((c, i) => c.visible = i < stock.juice);
   coinMeshes.forEach((m, i) => {
     const v = coinPile[i];
     if (v === undefined) { m.visible = false; return; }
@@ -749,13 +886,15 @@ function render3D(dt){
   syncPads();
   popping = popping.filter(o => { const k = Math.min(1, (now - o.userData.t0) / 450), e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); o.scale.setScalar(Math.max(.01, e) * (o.userData.base || 1)); return k < 1; });
   poofs = poofs.filter(m => { const u = m.userData; u.t += dt; m.position.x += u.v[0] * dt; m.position.y += u.v[1] * dt; m.position.z += u.v[2] * dt; u.v[1] -= 3 * dt; m.material.opacity = Math.max(0, .9 - u.t * 1.5); m.scale.setScalar(.2 + u.t * .4); if (u.t > .6) { scene.remove(m); return false; } return true; });
-  if (guide) {
+  if (guide && mode === 1) {
     arrowDown.visible = true; arrowDown.position.set(guide.x, 1.6 + Math.abs(Math.sin(now / 250)) * .3, guide.y);
     const a = Math.atan2(guide.x - P.x, guide.y - P.y);
     arrowGround.visible = true; arrowGround.position.set(P.x + Math.sin(a) * 1.1, .06, P.y + Math.cos(a) * 1.1); arrowGround.rotation.y = a + Math.PI;
   } else { arrowDown.visible = false; arrowGround.visible = false; }
-  const back = ch > cw ? 1.5 : 1;
-  const tx = Math.max(4, Math.min(WW - 4, P.x)), tz = Math.max(3.5, Math.min(WH - 3, P.y));
+  const fs = farmers(), mx = fs.reduce((a, f) => a + f.x, 0) / fs.length, mz = fs.reduce((a, f) => a + f.y, 0) / fs.length;
+  const spread = P2 ? Math.max(Math.abs(P.x - P2.x) / (cw / ch), Math.abs(P.y - P2.y) * 1.3) : 0;
+  const back = (ch > cw ? 1.5 : 1) * (1 + Math.max(0, Math.min(.9, (spread - 5) / 10)));
+  const tx = Math.max(4, Math.min(WW - 4, mx)), tz = Math.max(3.5, Math.min(WH - 3, mz));
   camPos.lerp(tmpA.set(tx, 10.5 * back, tz + 8 * back), Math.min(1, dt * 5));
   camLook.lerp(tmpB.set(tx, 0, tz - .6), Math.min(1, dt * 5));
   camera.position.copy(camPos); camera.lookAt(camLook);
@@ -779,39 +918,42 @@ function drawFx(){
   fx.clearRect(0, 0, cw, ch); fx.textAlign = 'center'; fx.textBaseline = 'middle';
   for (const f of fly) {
     const k = f.t / f.d; let x, z, h;
-    if (f.kind === 'cob' && f.tx !== undefined) { x = f.x + (f.tx - f.x) * k; z = f.y + (f.ty - f.y) * k; h = f.h + Math.sin(k * Math.PI) * .8; }
-    else if (f.kind === 'popc') { x = f.x + (f.tx - f.x) * k; z = f.y + (f.ty - f.y) * k; h = f.h + Math.sin(k * Math.PI) * .6 - k * 1.4; }
-    else if (f.kind === 'cob') { const w = f.who; x = f.x + (w.x - f.x) * k; z = f.y + (w.y - f.y) * k; h = f.h + Math.sin(k * Math.PI) * .8 + k * .5; }
-    else { x = f.x + (f.tx - f.x) * k; z = f.y + (f.ty - f.y) * k; h = f.h + Math.sin(k * Math.PI) * .9 - k; }
+    if (f.who) { const w = f.who; x = f.x + (w.x - f.x) * k; z = f.y + (w.y - f.y) * k; h = f.h + Math.sin(k * Math.PI) * .8 + k * .5; }
+    else if (f.kind === 'popc' || f.kind === 'juicef') { x = f.x + (f.tx - f.x) * k; z = f.y + (f.ty - f.y) * k; h = f.h + Math.sin(k * Math.PI) * .6 - k * 1.4; }
+    else if (f.kind === 'coin') { x = f.x + (f.tx - f.x) * k; z = f.y + (f.ty - f.y) * k; h = f.h + Math.sin(k * Math.PI) * .9 - k; }
+    else { x = f.x + (f.tx - f.x) * k; z = f.y + (f.ty - f.y) * k; h = f.h + Math.sin(k * Math.PI) * .8; }
     const [sx, sy] = scr(x, h, z);
-    fx.font = `${f.kind === 'coin' ? 18 : 22}px ${EMOJI_FONT}`; fx.fillStyle = '#000'; fx.fillText(f.kind === 'cob' ? '🌽' : f.kind === 'popc' ? '🍿' : '🪙', sx, sy);
+    fx.font = `${f.kind === 'coin' ? 18 : 22}px ${EMOJI_FONT}`; fx.fillStyle = '#000'; fx.fillText({cob:'🌽', berry:'🍓', popc:'🍿', juicef:'🧃', coin:'🪙'}[f.kind], sx, sy);
   }
   for (const c of customers) {
     const [sx, sy] = scr(c.x, 1.45, c.y);
     if (c.st === 'out') { if (c.x > 4) bubble('😋', sx, sy); }
-    else if (c.wait > 2 && stock.corn + stock.pop < c.want) bubble(`🌽 ${c.want}개 주세요!`, sx, sy);
+    else if (c.wait > 2 && stockSum() < c.want) bubble(`🌽 ${c.want}개 주세요!`, sx, sy);
     else bubble(`🌽×${c.want}`, sx, sy);
   }
-  const held = P.carry + P.pop;
-  if (held) {
-    const [sx, sy] = scr(P.x, 1.85 + Math.min(held, 15) * .115, P.y);
-    label(`${held}/${P.cap}`, sx, sy, 17, held >= P.cap ? '#ff5252' : '#fff');
-    if (held >= P.cap) label('가득!', sx, sy - 20, 15, '#ffeb3b');
+  for (const f of farmers()) {
+    const n = held(f), [sx, sy] = scr(f.x, 1.85 + Math.min(n, 15) * .115, f.y);
+    const who = P2 ? (f.idx ? '2P ' : '1P ') : '', wc = f.idx ? '#ffb3d6' : '#ffd0a8';
+    if (n) { label(`${who}${n}/${f.cap}`, sx, sy, 17, n >= f.cap ? '#ff5252' : P2 ? wc : '#fff'); if (n >= f.cap) label('가득!', sx, sy - 20, 15, '#ffeb3b'); }
+    else if (P2) { const [px, py] = scr(f.x, 1.75, f.y); label(who.trim(), px, py, 17, wc); }
   }
-  if (popOn) {
-    const [ax, ay] = scr(POPM.x, 2.6, POPM.y); label(`🌽 ${hopper} → 🍿`, ax, ay, 15, '#fff');
-    if (popOut) { const [bx, by] = scr(POPOUT.x, 1.3, POPOUT.y); label(`🍿 ${popOut}`, bx, by, 16, '#ffe14d'); }
+  for (const m of MACHS) {
+    if (!m.on) continue;
+    const [ax, ay] = scr(m.pos.x, 2.9, m.pos.y); label(`${m.srcE} ${m.hopper} → ${m.dstE}`, ax, ay, 15, '#fff');
+    if (m.out) { const [bx, by] = scr(m.outP.x, 1.3, m.outP.y); label(`${m.dstE} ${m.out}`, bx, by, 16, '#ffe14d'); }
   }
-  { const [sx, sy] = scr(10, .3, COUNTER.y + COUNTER.h + .1); label(`🌽 ${stock.corn}` + (popOn ? `   🍿 ${stock.pop}` : ''), sx, sy, 15, '#fff'); }
+  { const [sx, sy] = scr(10, .3, COUNTER.y + COUNTER.h + .1);
+    label(`🌽 ${stock.corn}` + (MACH('pop').on ? `   🍿 ${stock.pop}` : '') + (has('s1') ? `   🍓 ${stock.berry}` : '') + (MACH('juice').on ? `   🧃 ${stock.juice}` : ''), sx, sy, 15, '#fff'); }
   for (const f of floats) {
     const [sx, sy] = scr(f.x, f.h + f.t * 1.2, f.y);
     fx.globalAlpha = 1 - f.t / 1.1; label(f.text, sx, sy, 22, f.color); fx.globalAlpha = 1;
   }
-  if (joy) {
+  for (const joy of joys) if (joy) {
     fx.fillStyle = 'rgba(255,255,255,.28)'; fx.beginPath(); fx.arc(joy.bx, joy.by, 46, 0, 7); fx.fill();
     const jx = joy.x - joy.bx, jy = joy.y - joy.by, jd = Math.min(Math.hypot(jx, jy), 46) / (Math.hypot(jx, jy) || 1);
     fx.fillStyle = 'rgba(255,255,255,.8)'; fx.beginPath(); fx.arc(joy.bx + jx * jd, joy.by + jy * jd, 22, 0, 7); fx.fill();
   }
+  if (mode === 2 && started) { fx.strokeStyle = 'rgba(255,255,255,.25)'; fx.lineWidth = 2; fx.setLineDash([8, 10]); fx.beginPath(); fx.moveTo(cw / 2, 70); fx.lineTo(cw / 2, ch - 10); fx.stroke(); fx.setLineDash([]); }
 }
 
 /* ================= 반복 ================= */
@@ -829,8 +971,14 @@ function confetti(list){
 }
 if (!window.THREE) $('loading').textContent = '인터넷 연결이 필요해요 (3D 그림을 불러오지 못했어요)';
 else { init3D(); $('loading').remove(); requestAnimationFrame(loop); }
-if (S.unlocked.length || S.money) $('startBtn').textContent = '이어서 하기!';
-$('startBtn').onclick = () => { ac(); started = true; $('startOv').classList.remove('on'); sfx('sell'); moneyUI(); };
+if (S.unlocked.length || S.money) { $('startBtn').textContent = '혼자 이어서 하기'; $('startBtn2').textContent = '둘이 이어서 하기 👫'; }
+function startFarm(m){
+  ac(); mode = m;
+  if (m === 2 && !P2) { P2 = newFarmer(11.2, 1); P2.cap = P.cap; P2.speed = P.speed; }
+  started = true; $('startOv').classList.remove('on'); sfx('sell'); moneyUI();
+}
+$('startBtn').onclick = () => startFarm(1);
+$('startBtn2').onclick = () => startFarm(2);
 $('sndBtn').textContent = mute ? '🔇' : '🔊';
 $('sndBtn').onclick = () => { mute = !mute; localStorage.setItem('corn-farm-mute', mute ? '1' : '0'); $('sndBtn').textContent = mute ? '🔇' : '🔊'; ac(); sfx('sell'); };
 $('setBtn').onclick = () => {
