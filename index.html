@@ -104,14 +104,15 @@
 <script>
 /* ===== 🚀 우주 탐험 지도: 배움 놀이를 행성으로 잇고, 사람별로 모은 별을 보여 줘요 ===== */
 const PLANETS = [   // x, y는 지도 안 위치(%)
-  {site:'earth-orbit',   e:'🌍', name:'지구 궤도',     c:'#3d8bff', x:9,  y:62, max:0},
-  {site:'four-forces',   e:'🧲', name:'네 가지 힘',    c:'#8a5cff', x:24, y:26, max:20},
-  {site:'element-craft', e:'🧪', name:'원소 공방',     c:'#2aa5a0', x:40, y:68, max:6},
-  {site:'lens-lab',      e:'🔭', name:'렌즈 실험실',   c:'#ff9a3d', x:55, y:28, max:0},
-  {site:'lens-lab-3d',   e:'🔮', name:'3D 렌즈',       c:'#e0609a', x:68, y:70, max:0},
-  {site:'coord-craft',   e:'📍', name:'좌표 크래프트', c:'#5aa84a', x:79, y:28, max:0},
-  {site:'block-quiz',    e:'🧮', name:'마크 박사',     c:'#b07a3a', x:91, y:64, max:3},
-  {site:'block-words',   e:'🔤', name:'마크 영어',     c:'#4a7ac8', x:91, y:16, max:3}
+  {site:'earth-orbit',   e:'🌍', name:'지구 궤도',     c:'#3d8bff', x:7,  y:62, max:0},
+  {site:'four-forces',   e:'🧲', name:'네 가지 힘',    c:'#8a5cff', x:18, y:26, max:20},
+  {site:'element-craft', e:'🧪', name:'원소 공방',     c:'#2aa5a0', x:29, y:68, max:6},
+  {site:'lens-lab',      e:'🔭', name:'렌즈 실험실',   c:'#ff9a3d', x:40, y:28, max:0},
+  {site:'lens-lab-3d',   e:'🔮', name:'3D 렌즈',       c:'#e0609a', x:51, y:70, max:0},
+  {site:'coord-craft',   e:'📍', name:'좌표 크래프트', c:'#5aa84a', x:62, y:28, max:0},
+  {site:'block-quiz',    e:'🧮', name:'마크 박사',     c:'#b07a3a', x:73, y:68, max:3},
+  {site:'block-words',   e:'🔤', name:'마크 영어',     c:'#4a7ac8', x:84, y:26, max:3},
+  {site:'ggulkkeok-hole-2', url:'ggulkkeok-hole/2/', e:'🕳️', name:'꿀꺽 구멍 2', c:'#2b2b4a', x:93, y:68, max:0}
 ];
 const RANKS = [[0, '🧑‍🚀 꼬마 우주인'], [3, '🛰️ 견습 탐험가'], [8, '🚀 우주 탐험가'], [16, '🪐 행성 박사'], [26, '🌌 우주 박사']];
 const STAR_MAX = PLANETS.reduce((a, p) => a + p.max, 0);
@@ -130,7 +131,7 @@ function renderSpace(){
       : `<div class="sp-rank"><small>이름을 고르면 행성마다 모은 ⭐ 별과 칭호가 보여요</small></div>`}
     <div class="sp-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#ffffff40" stroke-width=".5" stroke-dasharray="1.6 1.4" vector-effect="non-scaling-stroke" style="stroke-width:3px"/></svg>
       ${PLANETS.map(p => { const n = per(p.site);
-        return `<a class="pl${me && !seen[p.site] ? ' unseen' : ''}" href="${p.site}/" data-site="${p.site}" style="left:${p.x}%;top:${p.y}%">
+        return `<a class="pl${me && !seen[p.site] ? ' unseen' : ''}" href="${p.url || p.site + '/'}" data-site="${p.site}" style="left:${p.x}%;top:${p.y}%">
           <span class="ball" style="background:${p.c}">${p.e}${me && !seen[p.site] ? '<span class="q">?</span>' : ''}</span><b>${p.name}</b>
           <small>${me ? (p.max ? `⭐ ${n}/${p.max}` : seen[p.site] ? '✔ 가 봤어요' : '처음 가 봐요!') : ''}</small></a>`; }).join('')}
     </div>
