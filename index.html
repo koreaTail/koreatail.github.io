@@ -57,6 +57,36 @@
   .sub-links a { font-size: 15px; font-weight: 600; color: var(--ink); background: #fff1de;
                  padding: 8px 12px; border-radius: 12px; text-decoration: none; }
   .empty { grid-column: 1 / -1; text-align: center; color: var(--sub); padding: 40px; }
+  /* 🚀 우주 탐험 지도 */
+  .space { max-width: 1100px; margin: 0 auto 22px; border-radius: 26px; padding: 16px 18px 18px; color: #fff; position: relative; overflow: hidden;
+           background: radial-gradient(circle at 20% 10%, #3b2f8a 0, transparent 45%), radial-gradient(circle at 85% 90%, #1f5a8a 0, transparent 45%), #121838; box-shadow: var(--shadow); }
+  .space::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .8;
+           background-image: radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 55% 15%, #fff, transparent),
+             radial-gradient(1px 1px at 70% 55%, #fff, transparent), radial-gradient(1.5px 1.5px at 90% 30%, #fff, transparent), radial-gradient(1px 1px at 45% 90%, #fff, transparent), radial-gradient(1px 1px at 80% 80%, #fff, transparent); }
+  .sp-top { position: relative; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sp-top h2 { margin: 0; font-size: 24px; flex: 1; min-width: 200px; }
+  .sp-who { border: 0; border-radius: 999px; background: #ffffff22; color: #fff; font: inherit; font-weight: 800; font-size: 16px; padding: 8px 14px; cursor: pointer; }
+  .sp-rank { position: relative; margin: 8px 0 4px; font-size: 17px; font-weight: 700; }
+  .sp-bar { position: relative; height: 12px; border-radius: 999px; background: #ffffff1c; overflow: hidden; margin-bottom: 6px; }
+  .sp-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd84d, #ff8a3d); border-radius: 999px; }
+  .sp-map { position: relative; height: 340px; margin-top: 6px; }
+  .sp-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pl { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: #fff; width: 120px; text-align: center; }
+  .pl .ball { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; font-size: 40px; box-shadow: inset -10px -10px 0 #0003, 0 0 0 4px #ffffff22; transition: transform .15s; }
+  .pl:active .ball { transform: scale(.92); }
+  @media (hover: hover) { .pl:hover .ball { transform: scale(1.08); } }
+  .pl.unseen .ball { filter: grayscale(.6) brightness(.8); }
+  .pl .ball { position: relative; }
+  .pl .q { position: absolute; top: -4px; right: -4px; background: #ff5a5a; border-radius: 999px; font-size: 14px; font-weight: 900; width: 24px; height: 24px; display: grid; place-items: center; filter: none; }
+  .pl b { font-size: 15px; line-height: 1.2; text-shadow: 0 2px 0 #0008; }
+  .pl small { font-size: 13px; font-weight: 700; color: #ffd84d; min-height: 16px; }
+  .sp-note { position: relative; margin: 6px 0 0; font-size: 14px; opacity: .75; }
+  @media (max-width: 640px) {
+    .sp-map { height: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 12px 6px; }
+    .sp-map svg { display: none; }
+    .pl { position: static; transform: none; width: auto; }
+  }
+  #plBadge { display: none !important; }   /* 첫 화면은 지도 위 이름 버튼을 써요 */
   footer { max-width: 1100px; margin: 28px auto 0; color: var(--sub); font-size: 13px; text-align: center; }
 </style>
 </head>
@@ -65,11 +95,54 @@
   <h1>🎈 우리 집 놀이터</h1>
   <p>눌러서 들어가 보세요</p>
 </header>
+<section class="space" id="space" aria-label="우주 탐험 지도"></section>
 <nav class="chips" id="chips"></nav>
 <main id="list"><div class="empty">불러오는 중…</div></main>
 <footer>새 페이지는 sites.json에 한 줄 추가하면 여기에 나타나요</footer>
 
+<script src="players.js"></script>
 <script>
+/* ===== 🚀 우주 탐험 지도: 배움 놀이를 행성으로 잇고, 사람별로 모은 별을 보여 줘요 ===== */
+const PLANETS = [   // x, y는 지도 안 위치(%)
+  {site:'earth-orbit',   e:'🌍', name:'지구 궤도',     c:'#3d8bff', x:9,  y:62, max:0},
+  {site:'four-forces',   e:'🧲', name:'네 가지 힘',    c:'#8a5cff', x:24, y:26, max:20},
+  {site:'element-craft', e:'🧪', name:'원소 공방',     c:'#2aa5a0', x:40, y:68, max:6},
+  {site:'lens-lab',      e:'🔭', name:'렌즈 실험실',   c:'#ff9a3d', x:55, y:28, max:0},
+  {site:'lens-lab-3d',   e:'🔮', name:'3D 렌즈',       c:'#e0609a', x:68, y:70, max:0},
+  {site:'coord-craft',   e:'📍', name:'좌표 크래프트', c:'#5aa84a', x:79, y:28, max:0},
+  {site:'block-quiz',    e:'🧮', name:'마크 박사',     c:'#b07a3a', x:91, y:64, max:3},
+  {site:'block-words',   e:'🔤', name:'마크 영어',     c:'#4a7ac8', x:91, y:16, max:3}
+];
+const RANKS = [[0, '🧑‍🚀 꼬마 우주인'], [3, '🛰️ 견습 탐험가'], [8, '🚀 우주 탐험가'], [16, '🪐 행성 박사'], [26, '🌌 우주 박사']];
+const STAR_MAX = PLANETS.reduce((a, p) => a + p.max, 0);
+function renderSpace(){
+  const box = document.getElementById('space'), me = Players.cur;
+  const stars = me ? Players.starsOf(me.id) : {}, seen = me ? Players.seenOf(me.id) : {};
+  const per = site => Object.values(stars).filter(s => s.site === site).length;
+  const total = Object.keys(stars).length, been = PLANETS.filter(p => seen[p.site]).length;
+  const ri = RANKS.reduce((k, r, i) => total >= r[0] ? i : k, 0), next = RANKS[ri + 1];
+  const pts = PLANETS.map(p => `${p.x},${p.y}`).join(' ');
+  box.innerHTML = `<div class="sp-top"><h2>🚀 우주 탐험 지도</h2>
+      <button class="sp-who" id="spWho">${me ? `${esc(me.e)} ${esc(me.name)} · 바꾸기` : '🙋 누가 탐험하나요?'}</button></div>
+    ${me ? `<div class="sp-rank">${RANKS[ri][1]} · ⭐ ${total}개 · 🪐 ${been}/${PLANETS.length} 행성${been === PLANETS.length ? ' · 🌟 모든 행성 다녀옴!' : ''}
+        <br><small>${next ? `별 ${next[0] - total}개 더 모으면 ${next[1]}` : '최고 칭호! 대단해요'}</small></div>
+      <div class="sp-bar"><i style="width:${Math.min(100, total / STAR_MAX * 100)}%"></i></div>`
+      : `<div class="sp-rank"><small>이름을 고르면 행성마다 모은 ⭐ 별과 칭호가 보여요</small></div>`}
+    <div class="sp-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#ffffff40" stroke-width=".5" stroke-dasharray="1.6 1.4" vector-effect="non-scaling-stroke" style="stroke-width:3px"/></svg>
+      ${PLANETS.map(p => { const n = per(p.site);
+        return `<a class="pl${me && !seen[p.site] ? ' unseen' : ''}" href="${p.site}/" data-site="${p.site}" style="left:${p.x}%;top:${p.y}%">
+          <span class="ball" style="background:${p.c}">${p.e}${me && !seen[p.site] ? '<span class="q">?</span>' : ''}</span><b>${p.name}</b>
+          <small>${me ? (p.max ? `⭐ ${n}/${p.max}` : seen[p.site] ? '✔ 가 봤어요' : '처음 가 봐요!') : ''}</small></a>`; }).join('')}
+    </div>
+    <p class="sp-note">문제를 통과하면 ⭐ 별이 생겨요. 기록은 이 기기 안에만 남아요.</p>`;
+  document.getElementById('spWho').onclick = () => Players.ask();
+}
+document.getElementById('space').addEventListener('click', e => {
+  const a = e.target.closest('.pl'); if (a && Players.cur) Players.visit(a.dataset.site);
+});
+Players.quiet({site: 'hub', onChange: renderSpace});
+renderSpace();
+
 const NEW_DAYS = 14;
 let sites = [], filter = '전체';
 

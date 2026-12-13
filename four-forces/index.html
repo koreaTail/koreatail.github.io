@@ -173,6 +173,13 @@ details.qa p{margin:8px 0 2px}
 .pqi{background:#ffffff12;border-radius:12px;padding:8px 12px}
 .pqi summary{cursor:pointer;font-weight:800;font-size:16px}
 .pqi p{margin:6px 0 2px;font-size:15px}
+.pqg{font-size:13px;background:#ffd84d33;border-radius:8px;padding:1px 6px}
+.pql{display:inline-block;margin:6px 0 4px;background:#ffd84d;color:#2b2420;font-weight:900;font-size:15px;text-decoration:none;border-radius:12px;padding:8px 12px}
+.links{display:grid;gap:10px;margin-bottom:12px}
+.lk{display:flex;gap:12px;align-items:center;background:#ffffff14;border:2px solid #ffffff2a;border-radius:18px;padding:12px 14px;color:inherit;text-decoration:none}
+.lk:active{transform:scale(.98)}
+.lk .e{font-size:42px;line-height:1}
+.lk b{display:block;font-size:19px}.lk small{display:block;font-size:15px;opacity:.85;margin-top:2px}
 .pqn{font-size:13px;opacity:.75;margin:8px 0 0}
 .dadlink{display:block;margin:18px auto 0;border:0;background:none;color:#ffffff66;font-size:14px;text-decoration:underline}
 #plBadge{top:auto;bottom:10px}
@@ -270,6 +277,8 @@ const SITE = 'four-forces';
 let PASS = {}, NOTES = [];
 function loadMe(){
   PASS = Players.get(SITE, 'pass', {});
+  // 별이 생기기 전에 통과한 단계도 별로 챙겨 줘요 (조용히)
+  FORCES.forEach(f => { for (let lv = 0; lv < (PASS[f.id] || 0); lv++) Players.star(SITE, f.id + '-' + lv, `${f.e} ${f.name} ${lv + 1}단계 통과`, true); });
   NOTES = Players.get(SITE, 'notes', []);
   try {   // 예전(사람 구분 전) 공책은 처음 들어온 사람에게 옮겨요
     const old = JSON.parse(localStorage.getItem('ff-notes') || 'null');
@@ -355,6 +364,7 @@ function renderForce(silent){
     box.insertAdjacentHTML('beforeend', `<h3>✅ ${CUR.lv < 2 ? '문제를 맞혀 봐요' : '이제 답할 수 있을까?'}</h3>${GATE.mission ? `<div class="mission" id="mis">🎯 미션: ${GATE.mission} — 성공하면 문제가 나와요!</div>` : ''}<div class="qwrap${GATE.mission ? ' wait' : ''}" id="qz2"></div>`);
     quiz($('qz2'), q2);
   }
+  box.insertAdjacentHTML('beforeend', linksHTML(CUR.f));
   bridgeBlock(box);
   if (GATE.mission && passed(CUR.f) > CUR.lv) missionDone(true);
   if (CUR.lv === 0 && READ && !silent) say(READ);
@@ -676,11 +686,39 @@ const PREREQ = {
   weak:[['🧲 힉스 메커니즘','대칭이 깨지면서 W·Z가 질량을 얻는 과정. 4단계의 W·Z 질량을 알고 오면 좋아요.']]
 }
 };
+/* 🎒 준비물 → 놀이터에서 연습해 볼 수 있는 곳 (낱말 앞부분으로 찾아요) */
+const PRACTICE = [
+  ['곱하기·나누기', 'block-quiz', '🧮 마크 박사 시험의 "마크 수학"으로 연습'],
+  ['거리와 미터',   'coord-craft', '📍 좌표 크래프트에서 몇 칸 떨어졌나 세어 보기'],
+  ['원자 번호',     'element-craft', '🗺️ 원소 블록 공방의 원소 지도(주기율표) 보기'],
+  ['⚛️ 원자',       'element-craft', '🔍 원소 블록 공방의 "들여다보기"로 원자 크게 보기'],
+  ['양성자와 중성자', 'element-craft', '🧪 원소 블록 공방에서 원소 블록 만져 보기'],
+  ['빛은 전자기파', 'lens-lab', '🔭 렌즈 실험실에서 빛 옮겨 보기']
+];
+const practiceOf = t => PRACTICE.find(([k]) => t.includes(k));
+const goLink = (site, label, cls) => `<a class="${cls}" href="../${site}/" onclick="Players.visit('${site}')">${label} ↗</a>`;
+
+/* 🪐 이 힘이 일하는 다른 놀이 */
+const LINKS = {
+  grav:  [['earth-orbit', '🌍', '지구의 자전과 공전', '지구가 태양 둘레를 도는 것도 중력! 로켓 쏘기의 동그란 궤도처럼, 지구도 태양 쪽으로 떨어지면서 계속 돌아요.']],
+  em:    [['element-craft', '🧪', '원소 블록 공방', '수소 2개와 산소 1개가 붙어 물이 돼요. 원자끼리 붙잡는 힘이 바로 전자기력이에요.'],
+          ['lens-lab', '🔭', '렌즈 실험실', '빛은 전자기력이 만드는 물결이에요. 렌즈로 빛을 휘어 그림을 옮겨 봐요.'],
+          ['lens-lab-3d', '🔭', '3D 렌즈 실험실', '빛이 렌즈를 지나며 꺾이는 길을 입체로 돌려 봐요.']],
+  strong:[['element-craft', '🧪', '원소 블록 공방', '별의 부엌에서 만든 탄소와 산소로 이산화탄소를 만들어 봐요. 원소 지도의 칸 번호 = 원자핵 속 양성자 수예요.']],
+  weak:  [['element-craft', '🧪', '원소 블록 공방', '탄소 블록 중 아주 조금은 탄소-14예요. 약한 핵력 때문에 천천히 질소로 바뀌어요.'],
+          ['earth-orbit', '☀️', '지구의 자전과 공전', '태양이 빛나는 첫걸음(수소 → 헬륨)에 약한 핵력이 꼭 필요해요. 그 햇빛을 받으며 도는 지구를 봐요.']]
+};
+function linksHTML(f){
+  const L = LINKS[f]; if (!L) return '';
+  return `<h3>🪐 이 힘이 일하는 다른 놀이</h3><div class="links">${L.map(([site, e, name, why]) =>
+    `<a class="lk" href="../${site}/" onclick="Players.visit('${site}')"><span class="e">${e}</span><span><b>${name} ↗</b><small>${why}</small></span></a>`).join('')}</div>`;
+}
+
 function prereqHTML(lv, f){
   const P = PREREQ[lv]; if (!P) return '';
   const items = [...(P.all || []), ...(P[f] || [])];
   return `<details class="prereq"${lv >= 3 ? ' open' : ''}><summary>🎒 들어가기 전에 알아 두면 좋아요 <small>(${items.length}가지 · 눌러서 보기)</small></summary>
-    <div class="pq">${items.map(([t, d]) => `<details class="pqi"><summary>${t}</summary><p>${d}</p></details>`).join('')}</div>
+    <div class="pq">${items.map(([t, d]) => `<details class="pqi"><summary>${t}${practiceOf(t) ? ' <span class="pqg">🎮</span>' : ''}</summary><p>${d}</p>${practiceOf(t) ? goLink(practiceOf(t)[1], practiceOf(t)[2], 'pql') : ''}</details>`).join('')}</div>
     <p class="pqn">모르는 게 있어도 괜찮아요. 하나씩 눌러 읽고, 더 궁금하면 📓 질문 공책에 적어 두세요.</p></details>`;
 }
 
@@ -692,6 +730,7 @@ function gateCheck(){
   if (now && !was) {
     PASS[CUR.f] = CUR.lv + 1; savePass();
     Players.log(SITE, {kind: 'pass', f: CUR.f, lv: CUR.lv, what: `${FC[CUR.f].name} ${CUR.lv + 1}단계 통과`});
+    Players.star(SITE, CUR.f + '-' + CUR.lv, `${FC[CUR.f].e} ${FC[CUR.f].name} ${CUR.lv + 1}단계 통과`);
     setTimeout(() => { sfx.win(); say(CUR.lv < NL - 1 ? '통과! 다음 단계가 열렸어요.' : '마지막 단계까지 통과했어요! 대단해요.'); }, 900);
     renderTabs();
   }
@@ -1538,7 +1577,10 @@ const QUIZ2 = {
         {q:'CKM 행렬에 지울 수 없는 CP 깨짐 위상이 생기려면 최소 몇 세대?', o:['2세대','3세대','4세대'], a:1, ex:'고바야시·마스카와가 보였어요(2008 노벨상). 2세대에서는 모든 위상을 지울 수 있어요.'}]
 }
 };
-Players.start({site: SITE, onChange: () => { hush(); cleanup(); loadMe(); renderMenu(); show('menu'); }});
+/* 다른 놀이에서 #em 처럼 힘 이름을 달고 오면 그 힘의 놀이 화면으로 바로 가요 */
+let DEEP = (location.hash.match(/^#(grav|em|strong|weak)$/) || [])[1];
+Players.start({site: SITE, onChange: () => { hush(); cleanup(); loadMe(); renderMenu(); show('menu');
+  if (DEEP) { const f = DEEP; DEEP = null; history.replaceState(null, '', location.pathname); openLevel(Math.min(passed(f), 1), f); } }});
 </script>
 </body>
 </html>

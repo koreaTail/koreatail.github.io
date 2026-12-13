@@ -293,6 +293,7 @@ const MODES = [
 const ROUND = 10;
 const $ = id => document.getElementById(id);
 let best = {}; try { best = JSON.parse(localStorage.getItem('block-words-best') || '{}'); } catch(e) {}
+setTimeout(() => MODES.forEach(m => { if (best[m.id] === 3) Players.star('block-words', m.id, `${m.ic} 마크 영어 ${m.name} 별 셋`, true); }));   // 예전 기록도 별로
 let mute = localStorage.getItem('block-words-mute') === '1';
 
 /* ===== Pictures from Minecraft Wiki (cached a week) ===== */
@@ -620,6 +621,7 @@ function finish(){
     if (sc >= 9 && v.cur < v.max) v.cur++;
     saveLV();
   }
+  if (!REV && stars === 3) Players.star('block-words', M.id, `${M.ic} 마크 영어 ${M.name} 별 셋`);
   if (!REV && (best[M.id] === undefined || stars > best[M.id])) { best[M.id] = stars; localStorage.setItem('block-words-best', JSON.stringify(best)); }
   Players.log('block-words', {kind:'round', mode:M.id, what:`${M.name || M.id} ${Math.round(sc * 10) / 10}/${Q.length}${REV ? ' (복습)' : ''}`});
   show('result'); sfx.win();

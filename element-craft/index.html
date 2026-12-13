@@ -348,6 +348,9 @@ const fits = (pot, m) => Object.keys(pot).every(k => (m.cnt[k] || 0) >= pot[k]);
 const KEY = 'element-craft-v1';
 let SAVE = {found:[], lv:{max:1, cur:1}, best:{}, unl:[]};
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) {}
+/* ⭐ 탐험 별: 도감 5·10·20개 모으기, 미션 단계마다 별 셋 */
+const ecFound = quiet => [5, 10, 20].forEach(n => { if (SAVE.found.length >= n) Players.star('element-craft', 'found' + n, `🧪 원소 공방 도감 ${n}개 모으기`, quiet); });
+ecFound(true);
 const unlocked = m => !m.adv || SAVE.lv.max >= 3 || SAVE.unl.includes(m.id);
 const lockMsg = m => m.adv === 'stove' ? '🔍 들여다보기의 가스레인지 불꽃을 보면 만들 수 있어요' : '🔒 이 물질은 미션 어려움 단계가 열리면 만날 수 있어요';
 const save = () => localStorage.setItem(KEY, JSON.stringify(SAVE));
@@ -396,7 +399,8 @@ function renderMenu(){
     <button class="mbtn" style="background:#e86b3f" data-go="mission"><span class="e">🎯</span><span><b>미션</b><small>${LEVELS[L.cur - 1].tip}</small></span><span class="st">${LEVELS[L.cur - 1].name}</span></button>
     <div class="lvrow">${LEVELS.map((l, i) => `<button class="lvb${i + 1 === L.cur ? ' on' : ''}" data-lv="${i + 1}" ${i + 1 > L.max ? 'disabled' : ''}>${i + 1 > L.max ? '🔒' : l.name}</button>`).join('')}</div>
     <button class="mbtn" style="background:#4aa35a" data-go="book"><span class="e">📒</span><span><b>물질 도감</b><small>만든 물질을 모아 봐요</small></span></button>
-    <button class="mbtn" style="background:#8a5cd6" data-go="table"><span class="e">🗺️</span><span><b>원소 지도</b><small>주기율표에서 원소들이 사는 곳</small></span></button>`;
+    <button class="mbtn" style="background:#8a5cd6" data-go="table"><span class="e">🗺️</span><span><b>원소 지도</b><small>주기율표에서 원소들이 사는 곳</small></span></button>
+    <a class="mbtn" style="background:#3a3f8f;color:#fff;text-decoration:none" href="../four-forces/#strong"><span class="e">🌟</span><span><b>원소는 어디서 왔을까? ↗</b><small>네 가지 힘 탐험: 별의 부엌에서 탄소·산소 만들기</small></span></a>`;
 }
 $('menuBox').onclick = e => {
   ac();
@@ -484,7 +488,7 @@ function card(m, btn, isNew){
 async function success(m){
   sfx.win(); msg('');
   const isNew = !SAVE.found.includes(m.id);
-  if (isNew) { SAVE.found.push(m.id); save(); }
+  if (isNew) { SAVE.found.push(m.id); save(); ecFound(); }
   Players.log('element-craft', MODE === 'mission' ? {kind:'quiz', q:m.ko + ' 만들기', ok:!cur.miss} : {kind:'make', what:m.ko + (isNew ? ' (새로 모음)' : '')});
   setTimeout(() => say(`${m.ko}! ${m.w}`), 450);
   if (MODE === 'mission') {
@@ -523,6 +527,7 @@ function nextMission(){
   drawPot(); say(`${eul(m.ko)} 만들어 봐요`);
 }
 function finish(){
+  const lvNow = SAVE.lv.cur;
   const sc = res.reduce((a, b) => a + b, 0), stars = sc >= 9.5 ? 3 : sc >= 7 ? 2 : 1;
   $('rStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
   let lvup = '';
@@ -530,6 +535,7 @@ function finish(){
   save();
   $('rScore').innerHTML = `${Math.round(sc * 10) / 10} / ${Q.length}${lvup}`;
   Players.log('element-craft', {kind:'round', what:`미션 ${Math.round(sc * 10) / 10}/${Q.length}`});
+  if (stars === 3) Players.star('element-craft', 'mission' + lvNow, `⚗️ 원소 공방 미션 ${LEVELS[lvNow - 1].name} 별 셋`);
   show('result'); sfx.win(); say(stars === 3 ? '완벽해요!' : '잘했어요!');
   if (stars === 3) for (let k = 0; k < 30; k++) { const e = document.createElement('div'); e.className = 'conf'; e.textContent = ['⚗️','✨','💧','🧂','⭐'][k % 5];
     e.style.left = Math.random() * 100 + 'vw'; e.style.animationDuration = (1.8 + Math.random() * 1.5) + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 4000); }

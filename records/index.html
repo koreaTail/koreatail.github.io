@@ -42,7 +42,7 @@ th{opacity:.7}
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-const SITES = {'four-forces': '🧲 네 가지 힘 탐험', 'block-words': '🔤 마크 영어 단어', 'block-quiz': '🧱 마크 박사 시험', 'element-craft': '⚗️ 원소 블록 공방', 'coord-craft': '📍 좌표 크래프트'};
+const SITES = {'four-forces': '🧲 네 가지 힘 탐험', 'block-words': '🔤 마크 영어 단어', 'block-quiz': '🧱 마크 박사 시험', 'element-craft': '⚗️ 원소 블록 공방', 'coord-craft': '📍 좌표 크래프트', 'earth-orbit': '🌍 지구의 자전과 공전', 'lens-lab': '🔭 렌즈 실험실', 'lens-lab-3d': '🔮 3D 렌즈 실험실'};
 const siteName = s => SITES[s] || s;
 const fmt = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 let sel = null;
@@ -50,9 +50,10 @@ function render(){
   const list = Players.list();
   if (!list.length) { $('people').innerHTML = ''; $('detail').innerHTML = '<div class="card empty">아직 아무도 없어요. 놀이를 시작하면 "누가 하나요?"에서 이름을 적게 돼요.</div>'; return; }
   if (!sel || !list.find(p => p.id === sel)) sel = list[0].id;
-  $('people').innerHTML = list.map(p => { const n = Players.logOf(p.id).length;
-    return `<button class="pp${p.id === sel ? ' on' : ''}" data-id="${p.id}"><span>${esc(p.e)}</span>${esc(p.name)}<small>기록 ${n}개</small></button>`; }).join('');
+  $('people').innerHTML = list.map(p => { const n = Players.logOf(p.id).length, s = Object.keys(Players.starsOf(p.id)).length;
+    return `<button class="pp${p.id === sel ? ' on' : ''}" data-id="${p.id}"><span>${esc(p.e)}</span>${esc(p.name)}<small>⭐ ${s} · 기록 ${n}개</small></button>`; }).join('');
   const p = list.find(x => x.id === sel), log = Players.logOf(p.id);
+  const stars = Object.values(Players.starsOf(p.id)).sort((a, b) => b.t - a.t), seen = Players.seenOf(p.id);
   const by = {};
   log.forEach(e => { const s = by[e.site] = by[e.site] || {q: 0, ok: 0, pass: [], last: 0}; if (e.kind === 'quiz' && !e.miss) { s.q++; if (e.ok) s.ok++; } if (e.kind === 'pass') s.pass.push(e.what || ''); if (e.kind === 'round') s.rounds = (s.rounds || 0) + 1; s.last = Math.max(s.last, e.t); });
   // 처음에 틀린 문제는 miss 기록으로 따로 남아요 → 맞힌 문제 수 기준으로 "처음에 바로 맞힌 비율"
@@ -60,11 +61,14 @@ function render(){
     ${Object.keys(by).length ? `<div class="sites">${Object.entries(by).map(([s, v]) => `<div class="st"><b>${esc(siteName(s))}</b>
       <span class="n">${v.q}</span> 문제 · 처음에 바로 맞힘 ${v.q ? Math.round(v.ok / v.q * 100) : 0}%<br>${v.rounds ? `한 판 끝까지 ${v.rounds}번<br>` : ''}
       ${v.pass.length ? `통과 ${v.pass.length}개<br>` : ''}<small style="opacity:.7">마지막 ${fmt(v.last)}</small></div>`).join('')}</div>` : '<p class="empty">아직 기록이 없어요.</p>'}
+    <h3>⭐ 탐험 별 ${stars.length}개 <small style="opacity:.7;font-weight:600">· 가 본 놀이 ${Object.keys(seen).filter(s => s !== 'hub').length}곳</small></h3>
+    ${stars.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px">${stars.map(s => `<span style="background:#ffd84d22;border:1px solid #ffd84d66;border-radius:999px;padding:4px 10px;font-size:14px">${esc(s.label)} <small style="opacity:.6">${fmt(s.t)}</small></span>`).join('')}</div>` : '<p class="empty">아직 별이 없어요. 놀이에서 문제를 통과하면 생겨요.</p>'}
     <h3>최근 기록</h3>
     <div style="overflow-x:auto"><table><tr><th>때</th><th>놀이</th><th>내용</th></tr>
     ${log.slice(-80).reverse().map(e => `<tr><td>${fmt(e.t)}</td><td>${esc(siteName(e.site))}</td><td>${
       e.kind === 'pass' ? '🎉 ' + esc(e.what || '통과') :
       e.kind === 'quiz' ? (e.miss ? '<span class="no">✗ 처음엔 틀림</span> ' : e.wrong ? '<span class="no">✗ 틀림</span> ' : e.ok ? '<span class="ok">✓ 바로 맞힘</span> ' : '<span class="ok">✓ 다시 풀어 맞힘</span> ') + esc(e.q || '') :
+      e.kind === 'star' ? '⭐ ' + esc(e.what || '') :
       e.kind === 'note' ? '📓 질문: ' + esc(e.q || '') :
       e.kind === 'round' ? '🏁 한 판: ' + esc(e.what || '') : esc(e.what || e.q || e.kind || '')}</td></tr>`).join('')}</table></div>
     <div class="tools"><button id="exp">⬇️ 이 사람 기록 파일로 저장</button><button class="del" id="del">🗑 이 사람 지우기</button></div></div>`;

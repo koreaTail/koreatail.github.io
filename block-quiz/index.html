@@ -325,6 +325,8 @@ const LEVELS = [
 ];
 const BEST_KEY = 'block-quiz-best';
 let best = {}; try { best = JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch(e) {}
+const quizStar = (lv, quiet) => { const l = LEVELS.find(x => x.lv === +lv); if (l) Players.star('block-quiz', 'lv' + l.lv, `${l.em} 마크 박사 ${l.name} 8점 넘기`, quiet); };
+Object.keys(best).forEach(lv => { if (best[lv] >= 8) quizStar(lv, true); });   // 예전 기록도 별로
 let mute = localStorage.getItem('block-quiz-mute') === '1';
 let Q = [], qi = 0, L = null, results = [], cur = null;
 const $ = id => document.getElementById(id);
@@ -624,6 +626,7 @@ function showResult(){
   $('rMsg').textContent = prev === undefined ? `${L.name} 첫 기록!` : score > prev ? `🏆 새 기록! (전에는 ${prev}점)` : `최고 기록 ${prev}점`;
   $('rReview').innerHTML = results.map((r, i) => `<div>${r.pt === 1 ? '✅' : r.pt ? '🟨' : '❌'} ${i + 1}. ${r.q}${r.pt === 1 ? '' : `<br><small>${r.ans}</small>`}</div>`).join('');
   show('result'); sfx.levelup();
+  if (score >= 8) quizStar(L.lv);
   if (score >= 8) confetti(['💎', '⭐', '⛏️', '✨']);
   if (L.speak) speak(`${score}점! ${msg}`);
 }
