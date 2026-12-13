@@ -104,6 +104,15 @@
     ]
   },
   {
+    "id": "ggulkkeok-hole-2",
+    "title": "꿀꺽 구멍 2 원자에서 우주까지",
+    "desc": "원자처럼 아주 작은 것부터 행성과 은하까지 꿀꺽 삼키며 커지는 구멍 게임, 크기 도감도 있어요",
+    "date": "2026-12-12",
+    "icon": "🌌",
+    "group": "놀이",
+    "url": "https://koreatail.github.io/ggulkkeok-hole/2/"
+  },
+  {
     "id": "ggulkkeok-hole",
     "title": "꿀꺽 구멍",
     "desc": "구멍을 움직여 도시를 꿀꺽 삼키는 게임",
