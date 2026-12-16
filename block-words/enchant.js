@@ -137,6 +137,18 @@ const ENCH = [
     s:() => ground() + sp('steve', 30, 16, 34, 'die') + sp('sword', 54, 30, 14, 'vanish') + fx('💀', 34, 4, 10, 'flash')}
 ];
 const EGROUPS = {armor:'🛡️', sword:'⚔️', tool:'⛏️', bow:'🏹', crossbow:'🎯', trident:'🔱', fishing:'🎣', mace:'🔨', curse:'💀'};
+/* 인챈트마다 붙일 수 있는 최대 레벨 (Java 에디션 기준) */
+const EMAX = {
+  'Protection':4, 'Fire Protection':4, 'Blast Protection':4, 'Projectile Protection':4, 'Feather Falling':4, 'Thorns':3,
+  'Respiration':3, 'Aqua Affinity':1, 'Depth Strider':3, 'Frost Walker':2, 'Soul Speed':3, 'Swift Sneak':3,
+  'Sharpness':5, 'Smite':5, 'Bane of Arthropods':5, 'Knockback':2, 'Fire Aspect':2, 'Looting':3, 'Sweeping Edge':3,
+  'Efficiency':5, 'Silk Touch':1, 'Fortune':3, 'Unbreaking':3, 'Mending':1,
+  'Power':5, 'Punch':2, 'Flame':1, 'Infinity':1, 'Multishot':1, 'Piercing':4, 'Quick Charge':3,
+  'Loyalty':3, 'Riptide':3, 'Channeling':1, 'Impaling':5, 'Luck of the Sea':3, 'Lure':3,
+  'Density':5, 'Breach':4, 'Wind Burst':3, 'Curse of Binding':1, 'Curse of Vanishing':1
+};
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
+const emax = e => `<span class="emax" title="최대 ${EMAX[e.n]}레벨">max ${ROMAN[EMAX[e.n]] || '?'}</span>`;
 const EID = n => 'e_' + n.toLowerCase().replace(/ /g, '_');
 const stage = e => `<div class="stg">${e.s()}</div>`;
 const qmark = e => `<span class="qm" tabindex="0" data-ko="${e.ko}">?</span>`;
@@ -158,7 +170,7 @@ async function enchLearn(){
   $('learnBox').innerHTML = `
     <div class="lhead"><b>✨ Enchant</b><button class="mc" id="allBtn">🔊 All</button><button class="mc green" id="eQuizBtn">▶ Quiz</button></div>
     <div class="lcats">${Object.entries(EGROUPS).map(([g, ic]) => `<button class="lcat${g === eGroup ? ' on' : ''}" data-g="${g}">${ic} ${g}</button>`).join('')}</div>
-    <div class="egrid" id="lgrid">${list.map((e, i) => `<div class="ecard" data-i="${i}">${stage(e)}<div class="ename"><span>${e.n}</span>${qmark(e)}</div></div>`).join('')}</div>`;
+    <div class="egrid" id="lgrid">${list.map((e, i) => `<div class="ecard" data-i="${i}">${stage(e)}<div class="ename"><span>${e.n}</span>${qmark(e)}</div><div class="emaxrow">${emax(e)}</div></div>`).join('')}</div>`;
   const cards = [...$('lgrid').children];
   const hl = i => cards.forEach((c, j) => c.classList.toggle('on', j === i));
   $('lgrid').onclick = ev => { if (ev.target.closest('.qm')) return; const c = ev.target.closest('.ecard'); if (!c) return; learnTok = null; const i = +c.dataset.i; hl(i); play([EID(list[i].n)]); };
@@ -205,7 +217,7 @@ function enchNext(){
   ecur.opts = shuffle([e, ...others]);
   const lvTag = `<div class="stage">✨ Lv ${LV.enchant.cur}</div>`;
   if (S.pick === 'scene') {
-    $('card').innerHTML = `${lvTag}<div class="prompt"><div class="ebig">${e.n}</div>${S.sound ? '<button class="say small" id="sayBtn">🔊</button>' : ''}</div>
+    $('card').innerHTML = `${lvTag}<div class="prompt"><div class="ebig">${e.n}</div>${emax(e)}${S.sound ? '<button class="say small" id="sayBtn">🔊</button>' : ''}</div>
       <div class="eopts n${S.n}">${ecur.opts.map((o, i) => `<button class="eopt" data-i="${i}">${stage(o)}</button>`).join('')}</div>`;
     if (S.sound) { $('sayBtn').onclick = () => play([EID(e.n)]); play([EID(e.n)]); }
   } else {
