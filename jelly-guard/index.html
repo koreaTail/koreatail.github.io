@@ -588,7 +588,7 @@ function hurt(j, dmg, el) {
   }
 }
 // 손가락으로 톡! 젤리를 직접 도와요 (지켜보는 시간도 놀이)
-function tapDmg() { return .5 + G.wi * .1; }   // 톡톡은 힘은 아주 조금, 대신 젤리가 어질어질 느려져요
+function tapDmg() { return (.5 + G.wi * .1) / 3; }   // 톡톡은 힘은 아주 조금, 대신 젤리가 어질어질 느려져요
 function tapJelly(j) {
   hurt(j, tapDmg(), null); j.dizzy = .7; j.hitT = .2;
   G.tapN = (G.t - (G.tapT || 0) < .8) ? (G.tapN || 0) + 1 : 0; G.tapT = G.t;
