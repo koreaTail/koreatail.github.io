@@ -433,6 +433,15 @@ function drawCastle(x, y, L) {
 }
 
 // ── 젤리
+// 체력 줄: 발밑에 (위쪽 숫자·글씨와 안 겹치게), 모든 그림 위에 따로 그려요
+function drawHpBar(j) {
+  if (j.st !== 'walk' || j.hp >= j.max) return;
+  const [x, y] = iso(j.c, j.r), sc = KIND[j.kind].sc, k = Math.max(0, j.hp / j.max);
+  const bw = 26 * Math.max(1, sc * .85), bh = 7, by = y + 4 + 4 * sc;
+  ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.strokeStyle = OL; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.roundRect(x - bw / 2, by, bw, bh, 3.5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = k > .6 ? '#5cc85c' : k > .3 ? '#ffb020' : '#ff4f6b';
+  ctx.beginPath(); ctx.roundRect(x - bw / 2 + 1.5, by + 1.5, (bw - 3) * k, bh - 3, 2); ctx.fill();
+}
 function jellyBody(w, h) { ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.bezierCurveTo(-w / 2, -h * 1.33, w / 2, -h * 1.33, w / 2, 0); ctx.quadraticCurveTo(0, h * .16, -w / 2, 0); ctx.closePath(); }
 function drawJelly(j) {
   const [x, y] = iso(j.c, j.r), K = KIND[j.kind], e = EL[j.el];
@@ -455,11 +464,6 @@ function drawJelly(j) {
   ctx.restore();
   if (j.dizzy > 0 && j.st === 'walk') for (let i = 0; i < 3; i++) { const a = G.t * 7 + i * 2.1; starPath(x + Math.cos(a) * 11 * sc, y - 30 * sc + Math.sin(a) * 3, 3.2, a); ctx.fillStyle = '#ffe066'; ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.stroke(); }
   if (j.slow > 0 && j.st === 'walk') for (let i = 0; i < 3; i++) { const a = G.t * 3 + i * 2.1; ell(x + Math.cos(a) * 14 * sc, y - 8 * sc + Math.sin(a) * 4, 2.2, 2.6, 'rgba(124,200,255,.85)', OL, 1); }
-  if (j.st === 'walk' && j.hp < j.max) {
-    const bw = 24 * Math.max(1, sc * .8), by = y - 34 * sc - 6;
-    ctx.fillStyle = '#fff'; ctx.strokeStyle = OL; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.roundRect(x - bw / 2, by, bw, 6, 3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = e.dark; ctx.beginPath(); ctx.roundRect(x - bw / 2 + 1.2, by + 1.2, (bw - 2.4) * Math.max(0, j.hp / j.max), 3.6, 2); ctx.fill();
-  }
 }
 
 // ── 수비대 (단계마다 받침이 커져요)
@@ -538,6 +542,7 @@ function render() {
   }
   for (const j of G.jellies) { const [x, y] = iso(j.c, j.r), [fx, fy] = rdir(j.dc || 1, j.dr || 0); j.face = fx - fy >= 0 ? 1 : -1; ents.push([depth(j.c, j.r) - .5, () => big(x, y, CH, () => drawJelly(j))]); }
   ents.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
+  for (const j of G.jellies) { const [x, y] = iso(j.c, j.r); big(x, y, CH, () => drawHpBar(j)); }
   G.shots.forEach(drawShot);
   if (G.st === 'build') G.queuesNext.forEach((q, i) => { // 다음 파도 표지판 (굴 위)
     if (!q.length || !ROUTES[i]) return; const [cc, cr] = ROUTES[i].cave, [x, y] = iso(cc + .5, cr + .5), b = Math.sin(G.t * 3 + i) * 2;
