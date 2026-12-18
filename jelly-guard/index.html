@@ -29,6 +29,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .btn{font-family:inherit;font-size:22px;color:var(--ol);background:#fff;border:3px solid var(--ol);border-radius:18px;padding:8px 18px;box-shadow:0 4px 0 var(--ol);cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ol)}
 .btn.go{background:#ffe066;font-size:24px;padding:8px 22px}
+.btn.skill{background:#ffc2d6;font-size:22px;padding:7px 16px}
+.btn.skill:disabled{opacity:.45}
+@media (max-width:560px){.btn.skill .lbl,#bGo .en{display:none}.bottom{gap:5px!important;padding-left:4px!important;padding-right:4px!important}.btn.small{padding:4px 8px;font-size:16px}.btn.go{font-size:20px;padding:6px 14px}.btn.skill{font-size:18px;padding:5px 10px}}
+.btn.skill.ready{animation:wob 1.2s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg) scale(1.05)}75%{transform:rotate(4deg) scale(1.05)}}
 .btn.small{font-size:18px;padding:5px 12px;border-radius:14px}
 .btn:disabled{opacity:.45}
 .bottom{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:10px;padding:8px 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none;flex-wrap:wrap}
@@ -46,6 +51,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .pk{font-family:inherit;border:3px solid var(--ol);border-radius:20px;padding:10px 4px;background:#fff;box-shadow:0 4px 0 var(--ol);cursor:pointer;color:var(--ol);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:18px}
 .pk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ol)}
 .pk:disabled{opacity:.4}
+.picks.two{grid-template-columns:repeat(2,1fr);margin:6px 0 4px}
 .pk svg.big{width:50px;height:50px}
 .pk .note{font-size:14px;opacity:.8;line-height:1.25}
 .pk .note svg{width:15px;height:15px;vertical-align:-3px}
@@ -79,6 +85,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 <div class="bottom hidden" id="bottom">
   <button class="btn small" id="bMenu">🏠</button>
   <button class="btn go" id="bGo">Go!</button>
+  <button class="btn skill hidden" id="bSkill">🍬<span class="lbl"> 사탕 비</span> <b id="spN">1</b></button>
   <button class="btn small" id="bRot" aria-label="섬 돌리기">🔄</button>
   <button class="btn small" id="bFast">🐢</button>
   <button class="btn small" id="bSnd">🔊</button>
@@ -142,6 +149,13 @@ const TOWER = {
   grass: {name:'나뭇잎 수비대', en:'Leaf', cost:25, dmg:3, rate:.42, range:2.6, note:'멀리, 빠르게 쏴요'},
   farm:  {name:'동전 밭',       en:'Coin farm', cost:40, note:'파도를 막을 때마다 동전이 열려요'},
 };
+// 3단계 갈래: 돌탑이 될 때 둘 중 하나를 골라요
+const BR = {
+  water: [{id: 'ice', name: '얼음 탑', en: 'Ice', icon: '❄️', note: '맞은 젤리가 꽁꽁! 잠깐 멈춰요'}, {id: 'wave', name: '파도 탑', en: 'Wave', icon: '🌊', note: '젤리를 뒤로 쓸어 밀어내요'}],
+  fire:  [{id: 'volcano', name: '화산 탑', en: 'Volcano', icon: '🌋', note: '쾅! 더 넓고 더 세게'}, {id: 'rapid', name: '불꽃놀이 탑', en: 'Fireworks', icon: '🎆', note: '아주아주 빨리 쏴요'}],
+  grass: [{id: 'vine', name: '덩굴 탑', en: 'Vine', icon: '🌿', note: '덩굴로 젤리를 꽉 붙잡아요'}, {id: 'thorn', name: '가시 탑', en: 'Thorn', icon: '🌵', note: '아주 멀리! 단단한 젤리에 세게'}],
+};
+const brOf = t => t.br && BR[t.el] ? BR[t.el].find(b => b.id === t.br) : null;
 const FARM_GIVE = [0, 6, 11, 17];
 const UPCOST = [0, 35, 60];
 const LVNAME = ['', '방석', '나무 망루', '돌탑'];
@@ -215,7 +229,7 @@ function fitView() { // 보이는 땅에 맞춰 카메라 (땅이 넓어지면 �
 addEventListener('resize', resize);
 
 // ── 상태
-const G = {st: 'menu', diff: 0, wi: 0, land: 0, Rv: LAND_R[0], rise: {}, hearts: 10, maxHearts: 10, coins: 80, queues: [], queuesNext: [], jellies: [], towers: {}, shots: [], parts: [], floats: [], rings: [], fast: false, t: 0, paused: false, sel: null, pick: null, taught: {}, best: {}};
+const G = {st: 'menu', diff: 0, wi: 0, land: 0, Rv: LAND_R[0], rise: {}, hearts: 10, maxHearts: 10, coins: 80, queues: [], queuesNext: [], jellies: [], towers: {}, shots: [], parts: [], floats: [], rings: [], candy: [], fast: false, t: 0, paused: false, sel: null, pick: null, taught: {}, best: {}};
 let SOUND = true;
 const revealed = (c, r) => dist(c, r) <= LAND_R[G.land];
 const roadOpen = (c, r) => ROADS.some(rd => rd.open <= G.land && rd.cells.some(([a, b]) => a === c && b === r));
@@ -462,6 +476,8 @@ function drawJelly(j) {
   if (j.kind === 'boss') { ctx.fillStyle = '#ffd34d'; ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.beginPath(); const cw = w * .26, cy = -h * 1.02; ctx.moveTo(-cw, cy); ctx.lineTo(-cw, cy - 9); ctx.lineTo(-cw * .5, cy - 4); ctx.lineTo(0, cy - 11); ctx.lineTo(cw * .5, cy - 4); ctx.lineTo(cw, cy - 9); ctx.lineTo(cw, cy); ctx.closePath(); ctx.fill(); ctx.stroke(); ell(0, cy - 4, 2, 2, '#ff6f9c'); }
   face(0, -h * .45, .85 * Math.min(sc, 1.3), j.blink > 0 && j.st === 'walk', j.st === 'poof' ? 'happy' : 'naughty');
   ctx.restore();
+  if (j.ice > 0 && j.st === 'walk') { ctx.globalAlpha = .55; ell(x, y - 9 * sc, 17 * sc, 14 * sc, '#d6f0ff', '#7cc8ff', 2); ctx.globalAlpha = 1; ell(x - 6 * sc, y - 16 * sc, 3, 2, '#fff'); }
+  if (j.vine > 0 && j.st === 'walk') { ctx.strokeStyle = '#3f9a3f'; ctx.lineWidth = 3; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sx * 12 * sc, y + 2); ctx.quadraticCurveTo(x + sx * 16 * sc, y - 8 * sc, x + sx * 4 * sc, y - 12 * sc); ctx.stroke(); ell(x + sx * 10 * sc, y - 6 * sc, 3.2, 2, '#7ccf5a', OL, 1); } }
   if (j.dizzy > 0 && j.st === 'walk') for (let i = 0; i < 3; i++) { const a = G.t * 7 + i * 2.1; starPath(x + Math.cos(a) * 11 * sc, y - 30 * sc + Math.sin(a) * 3, 3.2, a); ctx.fillStyle = '#ffe066'; ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.stroke(); }
   if (j.slow > 0 && j.st === 'walk') for (let i = 0; i < 3; i++) { const a = G.t * 3 + i * 2.1; ell(x + Math.cos(a) * 14 * sc, y - 8 * sc + Math.sin(a) * 4, 2.2, 2.6, 'rgba(124,200,255,.85)', OL, 1); }
 }
@@ -497,6 +513,7 @@ function drawTower(t) {
   ell(0, 0, bw, bh, col, OL, 2); ell(-bw * .38, -bh * .48, 3.6, 2.4, 'rgba(255,255,255,.7)'); ell(0, bh * .42, bw * .5, bh * .36, shade(col, .45));
   ctx.restore();
   face(x, by - 3, .75 * lv, t.blink > 0, t.sq > .3 ? 'happy' : null);
+  const b = brOf(t); if (b) { const bx = x - 15, byy = y - hb - 6; ell(bx, byy, 9, 9, '#fff', OL, 2); ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.icon, bx, byy + 1); }
 }
 function drawFarm(x, y, t) {
   poly([iso(t.c + .12, t.r + .12), iso(t.c + .88, t.r + .12), iso(t.c + .88, t.r + .88), iso(t.c + .12, t.r + .88)], '#c99a6c', OL);
@@ -510,8 +527,9 @@ function drawFarm(x, y, t) {
   }
   if (t.lv >= 2) { ctx.strokeStyle = PAL.wood2; ctx.lineWidth = 2.5; const a = iso(t.c + .05, t.r + .95), b = iso(t.c + .95, t.r + .95), c2 = iso(t.c + .95, t.r + .05); ctx.beginPath(); ctx.moveTo(a[0], a[1] - 5); ctx.lineTo(b[0], b[1] - 5); ctx.lineTo(c2[0], c2[1] - 5); ctx.stroke(); }
 }
-function rangeOf(t) { return TOWER[t.el].range + (t.lv - 1) * .3; }
-function dmgOf(t) { return TOWER[t.el].dmg * Math.pow(1.7, t.lv - 1); }
+function rangeOf(t) { return TOWER[t.el].range + (t.lv - 1) * .3 + (t.br === 'thorn' ? 1.2 : 0); }
+function dmgOf(t) { return TOWER[t.el].dmg * Math.pow(1.7, t.lv - 1) * ({volcano: 1.3, rapid: .75, thorn: 1.3}[t.br] || 1); }
+function rateOf(t) { return TOWER[t.el].rate * (t.br === 'rapid' ? .45 : 1); }
 function drawShot(s) {
   const [x, y] = iso(s.c, s.r, s.z);
   if (s.el === 'water') icon('water', x, y, .55, Math.atan2(s.vy, s.vx) + Math.PI / 2);
@@ -559,6 +577,7 @@ function render() {
     else { starPath(x, y, p.s, p.rot); ctx.fillStyle = p.col; ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 1.2; ctx.stroke(); }
     ctx.globalAlpha = 1;
   }
+  for (const k of G.candy) { const [x, y] = iso(k.c, k.r, k.z); ctx.save(); ctx.translate(x, y); ctx.rotate(k.rot); ell(0, 0, 6, 4.5, k.col, OL, 1.5); poly([[-6, 0], [-11, -4], [-11, 4]], k.col, OL); poly([[6, 0], [11, -4], [11, 4]], k.col, OL); ctx.restore(); }
   for (const g of G.rings) { const [x, y] = iso(g.c, g.r, 12), k = 1 - g.life / .35; ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(x, y, 10 + k * 26, 5 + k * 13, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
   for (const f of G.floats) {
     const [x, y] = iso(f.c, f.r, f.z); ctx.globalAlpha = Math.min(1, f.life * 2);
@@ -592,6 +611,25 @@ function hurt(j, dmg, el) {
     if (G.combo >= 5 && G.t - shoutT > 6) { const [en, ko] = PRAISE[Math.floor(Math.random() * PRAISE.length)]; shout(en, ko); G.combo = 0; }
   }
 }
+// 🍬 필살기 '사탕 비': 화면의 젤리가 모두 꽁꽁 멈추고 조금 아파요 (파도 3번마다 하나 더, 최대 3개)
+const SP_MAX = 3;
+function candyRain() {
+  if (G.st !== 'wave' || G.sp <= 0 || G.paused) return;
+  G.sp--; renderSkill(); save();
+  shout('Candy rain!', '사탕 비!');
+  [784, 988, 1175, 1568, 1319, 1760].forEach((f, i) => tone(f, .18, 'triangle', .06, i * .07, 1)); noise(1.2, .05, 'highpass', 5000, 9000, 1);
+  const R = LAND_R[G.land] + .5;
+  for (let i = 0; i < 90; i++) G.candy.push({c: PC + (Math.random() * 2 - 1) * R, r: PC + (Math.random() * 2 - 1) * R, z: 160 + Math.random() * 260, col: ['#ff8fb1', '#ffe066', '#8ec5ff', '#b5e48c', '#c7b8ff'][i % 5], rot: Math.random() * 6});
+  G.rainT = .45;
+}
+function rainHit() {
+  for (const j of G.jellies) { if (j.st !== 'walk') continue; const boss = j.kind === 'boss'; j.stop = Math.max(j.stop || 0, boss ? 1.6 : 3); j.ice = j.stop; hurt(j, j.max * (boss ? .08 : .2), null); } SND.boom(0);
+}
+function renderSkill() {
+  const b = $('bSkill'); if (!b) return; $('spN').textContent = G.sp;
+  b.classList.toggle('hidden', !(G.st === 'build' || G.st === 'wave'));
+  b.disabled = G.st !== 'wave' || G.sp <= 0; b.classList.toggle('ready', G.st === 'wave' && G.sp > 0);
+}
 // 손가락으로 톡! 젤리를 직접 도와요 (지켜보는 시간도 놀이)
 function tapDmg() { return (.5 + G.wi * .1) / 3; }   // 톡톡은 힘은 아주 조금, 대신 젤리가 어질어질 느려져요
 function tapJelly(j) {
@@ -616,13 +654,16 @@ function update(dt) {
   for (const j of G.jellies) {
     j.ph += sdt * .5; j.blink -= sdt; j.hitT -= sdt; j.txtT -= sdt; if (Math.random() < sdt * .4) j.blink = .15;
     if (j.st === 'walk') {
-      j.slow -= sdt; j.dizzy = (j.dizzy || 0) - sdt; j.d += j.sp * (j.dizzy > 0 ? .35 : j.slow > 0 ? .5 : 1) * sdt;
+      j.slow -= sdt; j.dizzy = (j.dizzy || 0) - sdt; j.stop = (j.stop || 0) - sdt; j.ccT = (j.ccT || 0) - sdt; j.ice = (j.ice || 0) - sdt; j.vine = (j.vine || 0) - sdt;
+      j.d += j.sp * (j.stop > 0 ? 0 : j.dizzy > 0 ? .35 : j.slow > 0 ? .5 : 1) * sdt;
       const [c, r, dc, dr] = routeAt(j.rt, j.d); j.c = c; j.r = r; j.dc = dc; j.dr = dr;
       if (j.d >= j.rt.len) { j.st = 'eat'; j.k = 0; eaten(j); }
     } else j.k += sdt * 1.6;
   }
   G.jellies = G.jellies.filter(j => j.st === 'walk' || j.k < 1);
   for (const g of G.rings) g.life -= dt; G.rings = G.rings.filter(g => g.life > 0);
+  if (G.rainT > 0) { G.rainT -= dt; if (G.rainT <= 0) rainHit(); }
+  for (const k of G.candy) { k.z -= 520 * dt; k.rot += dt * 6; } G.candy = G.candy.filter(k => k.z > -4);
   for (const key in G.towers) {
     const t = G.towers[key]; t.sq = Math.max(0, t.sq - sdt * 3); t.blink -= sdt; if (Math.random() < sdt * .3) t.blink = .15;
     if (t.el === 'farm') continue;
@@ -634,7 +675,7 @@ function update(dt) {
       const m = mult(t.el, j.el), score = j.d / j.rt.len + (m > 1 ? 10 : m < 1 ? -10 : 0);
       if (score > bestScore) { bestScore = score; best = j; }
     }
-    if (best) { G.shots.push({el: t.el, c: tc, r: tr, z: 22 + (t.lv - 1) * 12, j: best, dmg: dmgOf(t), lv: t.lv, vx: 0, vy: 0, t0: 0, dist: Math.hypot(best.c - tc, best.r - tr)}); t.cool = TOWER[t.el].rate; t.sq = 1; SND[t.el](panOf(tc, tr)); }
+    if (best) { G.shots.push({el: t.el, c: tc, r: tr, z: 22 + (t.lv - 1) * 12, j: best, dmg: dmgOf(t), lv: t.lv, br: t.br, vx: 0, vy: 0, t0: 0, dist: Math.hypot(best.c - tc, best.r - tr)}); t.cool = rateOf(t); t.sq = 1; SND[t.el](panOf(tc, tr)); }
   }
   for (const s of G.shots) {
     const tgt = s.j, dx = tgt.c - s.c, dy = tgt.r - s.r, d = Math.hypot(dx, dy), step = (s.el === 'fire' ? 4 : 7) * sdt;
@@ -651,8 +692,15 @@ function update(dt) {
   if (G.st === 'wave' && G.queues.every(q => !q.length) && !G.jellies.length) waveDone();
 }
 function land(s, j) {
-  if (s.el === 'fire') { const R = .85 + (s.lv - 1) * .12; G.parts.push({c: s.c, r: s.r, z: 4, s: R * 34, life: 1, ring: true, col: 'rgba(255,155,115,.9)'}); for (const o of G.jellies) if (o.st === 'walk' && Math.hypot(o.c - s.c, o.r - s.r) <= R) hurt(o, s.dmg, 'fire'); }
-  else if (j) { if (s.el === 'water') { j.slow = 1.3 + (s.lv - 1) * .3; G.parts.push({c: j.c, r: j.r, z: 10, s: 16, life: .6, ring: true, col: 'rgba(124,200,255,.9)'}); } hurt(j, s.dmg, s.el); }
+  if (s.el === 'fire') { const R = (.85 + (s.lv - 1) * .12) * (s.br === 'volcano' ? 1.5 : 1); G.parts.push({c: s.c, r: s.r, z: 4, s: R * 34, life: 1, ring: true, col: s.br === 'volcano' ? 'rgba(255,90,60,.95)' : 'rgba(255,155,115,.9)'}); for (const o of G.jellies) if (o.st === 'walk' && Math.hypot(o.c - s.c, o.r - s.r) <= R) hurt(o, s.dmg, 'fire'); if (s.br === 'volcano') SND.boom(panOf(s.c, s.r)); }
+  else if (j) {
+    if (s.el === 'water') { j.slow = 1.3 + (s.lv - 1) * .3; G.parts.push({c: j.c, r: j.r, z: 10, s: 16, life: .6, ring: true, col: 'rgba(124,200,255,.9)'}); }
+    const boss = j.kind === 'boss', ready = !(j.ccT > 0);
+    if (s.br === 'ice' && ready) { j.stop = boss ? .35 : .7; j.ccT = 1.6; j.ice = j.stop; G.floats.push({c: j.c, r: j.r, z: 44, t: '꽁꽁!', life: .9, col: '#3aa0e8', size: 17}); }
+    if (s.br === 'wave' && ready) { j.d = Math.max(0, j.d - (boss ? .25 : .6)); j.ccT = 1.3; G.parts.push({c: j.c, r: j.r, z: 6, s: 26, life: .8, ring: true, col: 'rgba(80,170,255,.95)'}); }
+    if (s.br === 'vine' && ready) { j.stop = boss ? .4 : .9; j.ccT = 2; j.vine = j.stop; G.floats.push({c: j.c, r: j.r, z: 44, t: '꽉!', life: .9, col: '#3f9a3f', size: 17}); }
+    hurt(j, s.dmg * (s.br === 'thorn' && (j.kind === 'tough' || boss) ? 1.6 : 1), s.el);
+  }
 }
 function eaten(j) {
   G.hearts = Math.max(0, G.hearts - (j.kind === 'boss' ? 3 : 1)); SND.ouch(); renderHud();
@@ -667,6 +715,7 @@ function waveDone() {
   let farm = 0; for (const k in G.towers) { const t = G.towers[k]; if (t.el === 'farm') { const g = FARM_GIVE[t.lv]; farm += g; G.floats.push({c: t.c + .5, r: t.r + .5, z: 34, t: '+' + g, life: 1.4, col: '#d49a00', size: 18}); t.sq = 1; } }
   G.coins += 10 + farm; if (farm) SND.coin();
   G.wi = done; G.st = 'build';
+  if (done % 3 === 0 && G.sp < SP_MAX) { G.sp++; setTimeout(() => showToast(`🍬 사탕 비가 하나 더 생겼어요! (${G.sp}개)`, 2200), 2700); }
   if (LAND_AFTER[done] != null) grow(LAND_AFTER[done]);
   else { showToast(`파도를 막았어요! 🪙+${10 + farm}`, 2600); shout('Wave clear!', '파도를 막았어요!'); }
   G.queuesNext = waveQueues(G.wi); setGo(); save();
@@ -690,7 +739,7 @@ function finish() {
 // ── 저장 (파도 사이마다)
 function save() {
   if (!window.Players) return;
-  Players.set(SITE, 'save', {diff: G.diff, wi: G.wi, land: G.land, hearts: G.hearts, maxHearts: G.maxHearts, coins: G.coins, taught: G.taught, towers: Object.values(G.towers).map(t => [t.c, t.r, t.el, t.lv, t.spent])});
+  Players.set(SITE, 'save', {diff: G.diff, wi: G.wi, land: G.land, hearts: G.hearts, maxHearts: G.maxHearts, coins: G.coins, taught: G.taught, towers: Object.values(G.towers).map(t => [t.c, t.r, t.el, t.lv, t.spent, t.br || null]), sp: G.sp});
 }
 function clearSave() { if (window.Players) Players.set(SITE, 'save', null); }
 
@@ -704,7 +753,7 @@ function renderHud() {
   $('hearts').textContent = `💗 ${G.hearts}`; $('coins').textContent = `🪙 ${G.coins}`;
   $('wave').innerHTML = `파도 ${G.wi + 1}/${WAVES.length}` + (G.st === 'build' && G.queuesNext.length ? ' · ' + previewHTML(G.queuesNext) : '');
 }
-function setGo() { const b = $('bGo'); b.classList.toggle('hidden', G.st !== 'build'); b.innerHTML = `Go! <span class="en">파도 ${G.wi + 1}</span>`; renderHud(); }
+function setGo() { renderSkill(); const b = $('bGo'); b.classList.toggle('hidden', G.st !== 'build'); b.innerHTML = `Go! <span class="en">파도 ${G.wi + 1}</span>`; renderHud(); }
 let toastT = 0;
 function showToast(html, ms = 2500, bigT) { const t = $('toast'); t.innerHTML = html; t.classList.toggle('big', !!bigT); t.classList.remove('hidden'); t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.classList.add('hidden'), 300); }, ms); }
 function chartSVG() {
@@ -723,10 +772,11 @@ document.querySelectorAll('.mode').forEach(b => b.onclick = () => { ac(); startG
 function show(id, on) { $(id).classList.toggle('hidden', !on); }
 function startGame(diff, sv) {
   ac(); musicStart();
-  Object.assign(G, {diff, wi: 0, land: 0, rise: {}, st: 'build', hearts: 10, maxHearts: 10, coins: DIFF[diff].coins, jellies: [], towers: {}, shots: [], parts: [], floats: [], rings: [], paused: false, sel: null, pick: null, taught: {}, queues: []});
+  Object.assign(G, {diff, wi: 0, land: 0, rise: {}, st: 'build', hearts: 10, maxHearts: 10, coins: DIFF[diff].coins, sp: 1, jellies: [], towers: {}, shots: [], parts: [], floats: [], rings: [], candy: [], paused: false, sel: null, pick: null, taught: {}, queues: []});
   if (sv) {
     Object.assign(G, {wi: sv.wi, land: sv.land, hearts: sv.hearts, maxHearts: sv.maxHearts, coins: sv.coins, taught: sv.taught || {}});
-    for (const [c, r, el, lv, spent] of sv.towers) G.towers[c + ',' + r] = {c, r, el, lv, spent, cool: 0, sq: 0, blink: 0};
+    for (const [c, r, el, lv, spent, br] of sv.towers) G.towers[c + ',' + r] = {c, r, el, lv, spent, br: br || undefined, cool: 0, sq: 0, blink: 0};
+    if (sv.sp != null) G.sp = sv.sp;
   }
   G.Rv = LAND_R[G.land]; buildRoutes(); G.queuesNext = waveQueues(G.wi);
   show('menu', false); show('info', false); show('hud', true); show('bottom', true); show('chart', true);
@@ -737,6 +787,7 @@ function startGame(diff, sv) {
 }
 function go() {
   if (G.st !== 'build') return; ac(); G.st = 'wave'; G.hint = null; G.queues = G.queuesNext; G.queues.forEach(q => q.t = 1.8); setGo();
+  renderSkill(); if (!G.taught.sp) { G.taught.sp = 1; setTimeout(() => showToast('위험할 땐 🍬 <b>사탕 비</b> 버튼! 젤리가 모두 꽁꽁 멈춰요', 3200), 2200); }
   shout('Ready~', '준비~'); setTimeout(() => { if (G.st === 'wave') { shout('Go!', '출발!'); SND.go(); } }, 1000); SND.ready();
   if (G.queues.some(q => q.some(e => e[1] === 'boss'))) setTimeout(() => { if (G.st === 'wave') shout('Big boss!', '왕 젤리가 와요!'); }, 2600);
 }
@@ -752,11 +803,13 @@ function openPicker(c, r) {
     $('pkCard').querySelectorAll('.pk').forEach(b => b.onclick = () => place(b.dataset.el));
   } else {
     G.sel = t; const up = UPCOST[t.lv], sell = Math.round(t.spent * .6), farm = t.el === 'farm';
-    const desc = farm ? `파도를 막을 때마다 🪙${FARM_GIVE[t.lv]}${t.lv < 3 ? ` → 키우면 🪙${FARM_GIVE[t.lv + 1]}` : ''}` : `${svgIcon(EL[t.el].beats)} ${EL[EL[t.el].beats].name}에 강하고, ${svgIcon(weakTo(t.el))} ${EL[weakTo(t.el)].name}에는 약해요<br>${t.lv < 3 ? `다음: <b>${LVNAME[t.lv + 1]}</b> (더 세고 더 멀리)` : '최고 단계 돌탑이에요! 👑'}`;
-    $('pkCard').innerHTML = `<h2>${svgIcon(t.el)} ${TOWER[t.el].name}</h2><div class="lv">${'★'.repeat(t.lv)}${'☆'.repeat(3 - t.lv)}</div><p class="sub">${desc}</p>
-      <div class="row">${t.lv < 3 ? `<button class="btn go" id="pkUp" ${G.coins < up ? 'disabled' : ''}>⭐ 키우기 🪙${up}</button>` : ''}<button class="btn" id="pkSell">팔기 🪙${sell}</button></div>
+    const desc = farm ? `파도를 막을 때마다 🪙${FARM_GIVE[t.lv]}${t.lv < 3 ? ` → 키우면 🪙${FARM_GIVE[t.lv + 1]}` : ''}` : `${svgIcon(EL[t.el].beats)} ${EL[EL[t.el].beats].name}에 강하고, ${svgIcon(weakTo(t.el))} ${EL[weakTo(t.el)].name}에는 약해요<br>${t.lv === 1 ? `다음: <b>${LVNAME[2]}</b> (더 세고 더 멀리)` : t.lv === 2 ? '다음은 <b>돌탑</b>! 둘 중 하나를 골라요 👇' : brOf(t) ? `${brOf(t).icon} <b>${brOf(t).name}</b> · ${brOf(t).note}` : '최고 단계 돌탑이에요! 👑'}`;
+    const brs = !farm && t.lv === 2 ? `<div class="picks two">${BR[t.el].map(b => `<button class="pk" data-br="${b.id}" ${G.coins < up ? 'disabled' : ''}><span style="font-size:34px">${b.icon}</span><b>${b.name}</b><span class="en">${b.en}</span><span class="note">${b.note}</span><span>🪙${up}</span></button>`).join('')}</div>` : '';
+    $('pkCard').innerHTML = `<h2>${svgIcon(t.el)} ${TOWER[t.el].name}</h2><div class="lv">${'★'.repeat(t.lv)}${'☆'.repeat(3 - t.lv)}</div><p class="sub">${desc}</p>${brs}
+      <div class="row">${t.lv < 3 && !brs ? `<button class="btn go" id="pkUp" ${G.coins < up ? 'disabled' : ''}>⭐ 키우기 🪙${up}</button>` : ''}<button class="btn" id="pkSell">팔기 🪙${sell}</button></div>
       <div class="row"><button class="btn small" id="pkX">닫기</button></div>`;
     if ($('pkUp')) $('pkUp').onclick = () => { if (G.coins < up) return; G.coins -= up; t.spent += up; t.lv++; t.sq = 1; SND.up(); burst(t, '#ffd34d'); renderHud(); closePicker(); save(); shout('Level up!', '더 강해졌어요!'); };
+    $('pkCard').querySelectorAll('[data-br]').forEach(bt => bt.onclick = () => { if (G.coins < up) return; const b = BR[t.el].find(x => x.id === bt.dataset.br); G.coins -= up; t.spent += up; t.lv = 3; t.br = b.id; t.sq = 1; SND.up(); burst(t, '#ffd34d'); renderHud(); closePicker(); save(); shout(b.en + '!', b.name + '!'); });
     $('pkSell').onclick = () => { G.coins += sell; delete G.towers[c + ',' + r]; SND.coin(); renderHud(); closePicker(); save(); };
   }
   $('pkX').onclick = closePicker;
@@ -804,6 +857,7 @@ cv.addEventListener('pointerdown', e => {
   else if (cell(c, r) === 'p' && revealed(c, r)) showToast(roadOpen(c, r) ? '길에는 지을 수 없어요' : '여기는 나중에 새 길이 생겨요 🛤️', 1600);
 });
 $('bGo').onclick = go;
+$('bSkill').onclick = candyRain;
 function turn(d) { ROT.k += d; SND.ui(); tone(d > 0 ? 520 : 440, .25, 'sine', .04, 0, d > 0 ? 1.6 : .65); if (!G.taught.rot) { G.taught.rot = 1; showToast('🔄 섬을 돌려서 가려진 자리도 볼 수 있어요', 2200); } }
 $('bRot').onclick = () => turn(1);
 addEventListener('keydown', e => { if (G.st !== 'build' && G.st !== 'wave') return; if (e.key === 'q' || e.key === 'Q') turn(-1); if (e.key === 'e' || e.key === 'E' || e.key === 'r' || e.key === 'R') turn(1); });
