@@ -79,6 +79,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 <div class="bottom hidden" id="bottom">
   <button class="btn small" id="bMenu">🏠</button>
   <button class="btn go" id="bGo">Go!</button>
+  <button class="btn small" id="bRot" aria-label="섬 돌리기">🔄</button>
   <button class="btn small" id="bFast">🐢</button>
   <button class="btn small" id="bSnd">🔊</button>
 </div>
@@ -193,13 +194,20 @@ const WAVES = [
 ];
 
 // ── 화면
-const iso = (c, r, z = 0) => [(c - r) * TW / 2, (c + r) * TH / 2 - z];
+const ROT = {k: 0, ang: 0, cos: 1, sin: 0}, PC = MID + .5;   // 🔄 섬 돌리기 (90도씩, 돌아가는 동안은 부드럽게)
+function setAng(a) { ROT.ang = a; ROT.cos = Math.cos(a); ROT.sin = Math.sin(a); }
+const rot = (c, r) => { const dc = c - PC, dr = r - PC; return [PC + dc * ROT.cos - dr * ROT.sin, PC + dc * ROT.sin + dr * ROT.cos]; };
+const unrot = (c, r) => { const dc = c - PC, dr = r - PC; return [PC + dc * ROT.cos + dr * ROT.sin, PC - dc * ROT.sin + dr * ROT.cos]; };
+const rdir = (dc, dr) => [dc * ROT.cos - dr * ROT.sin, dc * ROT.sin + dr * ROT.cos];
+const depth = (c, r) => { const [a, b] = rot(c, r); return a + b; };
+const iso = (c, r, z = 0) => { const [a, b] = rot(c, r); return [(a - b) * TW / 2, (a + b) * TH / 2 - z]; };
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const view = {s: 1, ox: 0, oy: 0}; let dpr = 1, VW = 0, VH = 0;
 function resize() { dpr = Math.min(window.devicePixelRatio || 1, 2.5); VW = innerWidth; VH = innerHeight; cv.width = VW * dpr; cv.height = VH * dpr; }
 function fitView() { // 보이는 땅에 맞춰 카메라 (땅이 넓어지면 천천히 물러나요)
   const R = G.Rv + .5, c0 = MID + .5 - R, c1 = MID + .5 + R;
-  const minX = iso(c0, c1)[0] - 10, maxX = iso(c1, c0)[0] + 10, minY = iso(c0, c0)[1] - 80, maxY = iso(c1, c1)[1] + DEPTH + 14;
+  const cs = [[c0, c0], [c1, c0], [c1, c1], [c0, c1]].map(([a, b]) => iso(a, b));
+  const minX = Math.min(...cs.map(p => p[0])) - 10, maxX = Math.max(...cs.map(p => p[0])) + 10, minY = Math.min(...cs.map(p => p[1])) - 80, maxY = Math.max(...cs.map(p => p[1])) + DEPTH + 14;
   const tall = VH > VW * 1.3, top = tall ? 104 : 60, bot = 76, aw = (VW - 16) * (VH > VW * 1.7 ? 1.12 : 1), ah = VH - top - bot;
   const s = Math.min(aw / (maxX - minX), ah / (maxY - minY), 2.4);
   view.s = s; view.ox = VW / 2 - (minX + maxX) / 2 * s; view.oy = top + (ah - (maxY - minY) * s) / 2 - minY * s;
@@ -363,9 +371,13 @@ function drawTile(c, r) {
   const T = iso(c, r, z), R = iso(c + 1, r, z), B = iso(c + 1, r + 1, z), L = iso(c, r + 1, z);
   const isPath = ch === 'p' && roadOpen(c, r), down = (p, d) => [p[0], p[1] + d];
   const side = (cc, rr) => (revealed(cc, rr) && riseK(cc, rr) >= 1) ? Math.max(0, z - elev(cc, rr)) : z + DEPTH;
-  const hL = side(c, r + 1), hR = side(c + 1, r);
-  if (hL > 0) { poly([L, B, down(B, hL), down(L, hL)], PAL.soilL); poly([L, B, down(B, Math.min(6, hL)), down(L, Math.min(6, hL))], isPath ? PAL.path2 : PAL.gSideL); }
-  if (hR > 0) { poly([B, R, down(R, hR), down(B, hR)], PAL.soilR); poly([B, R, down(R, Math.min(6, hR)), down(B, Math.min(6, hR))], isPath ? shade(PAL.path2, -.08) : PAL.gSideR); }
+  for (const [P1, P2, nc, nr] of [[R, B, 1, 0], [B, L, 0, 1], [L, T, -1, 0], [T, R, 0, -1]]) {
+    const [nx, ny] = rdir(nc, nr); if (nx + ny < .05) continue;           // 뒤쪽 면은 안 보여요
+    const h = side(c + nc, r + nr); if (h <= 0) continue;
+    const left = nx - ny < 0;
+    poly([P1, P2, down(P2, h), down(P1, h)], left ? PAL.soilL : PAL.soilR);
+    poly([P1, P2, down(P2, Math.min(6, h)), down(P1, Math.min(6, h))], isPath ? (left ? PAL.path2 : shade(PAL.path2, -.08)) : (left ? PAL.gSideL : PAL.gSideR));
+  }
   poly([T, R, B, L], isPath ? ((c + r) % 2 ? PAL.path : PAL.path2) : ((c + r) % 2 ? PAL.grass : PAL.grass2));
   if (isPath) { const [cx, cy] = iso(c + .5, r + .5, z); ell(cx - 9, cy - 2, 3, 1.6, 'rgba(204,154,108,.35)'); ell(cx + 8, cy + 4, 2.2, 1.2, 'rgba(204,154,108,.35)'); }
   if (G.pick && G.pick[0] === c && G.pick[1] === r) poly([T, R, B, L], 'rgba(255,255,255,.45)', '#ff6f9c');
@@ -373,9 +385,10 @@ function drawTile(c, r) {
 }
 function drawGround() {
   const R = G.Rv + .5, c0 = MID + .5 - R, c1 = MID + .5 + R;
-  const [a] = iso(c0, c1), [b] = iso(c1, c0), [, ya] = iso(c0, c0), [, yb] = iso(c1, c1);
-  ell((a + b) / 2, (ya + yb) / 2 + DEPTH + 26, (b - a) * .52, (yb - ya) * .52, 'rgba(74,59,92,.12)');
-  for (let s = 0; s <= 2 * (N - 1); s++) for (let c = 0; c < N; c++) { const r = s - c; if (r >= 0 && r < N) drawTile(c, r); }
+  const [gx, gy] = iso(PC, PC);
+  ell(gx, gy + DEPTH + 26, 2 * R * TW * .52, 2 * R * TH * .52, 'rgba(74,59,92,.12)');
+  const tiles = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (revealed(c, r)) tiles.push([depth(c + .5, r + .5), c, r]);
+  tiles.sort((a, b) => a[0] - b[0]).forEach(([, c, r]) => drawTile(c, r));
   ctx.strokeStyle = 'rgba(80,150,80,.55)'; ctx.lineWidth = 1.4;
   for (const [tc, tr, c, r] of TUFTS) { if (!revealed(tc, tr) || riseK(tc, tr) < 1 || G.towers[tc + ',' + tr]) continue; const [x, y] = iso(c, r, elev(tc, tr)); ctx.beginPath(); ctx.moveTo(x - 3, y - 4); ctx.lineTo(x - 1, y); ctx.lineTo(x + 1, y - 5); ctx.lineTo(x + 2, y); ctx.lineTo(x + 4, y - 3); ctx.stroke(); }
 }
@@ -513,16 +526,16 @@ function render() {
   drawGround();
   if (G.sel && G.sel.el !== 'farm') { const t = G.sel, [x, y] = iso(t.c + .5, t.r + .5), R = rangeOf(t); ell(x, y, R * TW / 2 * Math.SQRT2, R * TH / 2 * Math.SQRT2, 'rgba(255,255,255,.25)', 'rgba(255,111,156,.9)', 2); }
   const ents = [];
-  for (const rt of ROUTES) if (rt) ents.push([rt.cave[0] + rt.cave[1] + .5, () => drawCave(rt.cave[0], rt.cave[1])]);
+  for (const rt of ROUTES) if (rt) ents.push([depth(rt.cave[0] + .5, rt.cave[1] + .5) - .5, () => drawCave(rt.cave[0], rt.cave[1])]);
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     if (!revealed(c, r) || riseK(c, r) < 1) continue;
-    const ch = cell(c, r), d = c + r + 1, [x, y] = iso(c + .5, r + .5), k = c * 7 + r, t = G.towers[c + ',' + r];
+    const ch = cell(c, r), d = depth(c + .5, r + .5), [x, y] = iso(c + .5, r + .5), k = c * 7 + r, t = G.towers[c + ',' + r];
     if (t) ents.push([d - .01, () => big(x, y, CH, () => drawTower(t))]);
     else if (ch === 't') ents.push([d, () => drawTree(x, y + 2 - elev(c, r), k)]);
     else if (ch === 'f') ents.push([d, () => drawFlower(x, y, k)]);
     else if (ch === 'C') ents.push([d + .3, () => big(x, y, 1.25 + G.land * .1, () => drawCastle(x, y, G.land + 1))]);
   }
-  for (const j of G.jellies) { const [x, y] = iso(j.c, j.r); ents.push([j.c + j.r, () => big(x, y, CH, () => drawJelly(j))]); }
+  for (const j of G.jellies) { const [x, y] = iso(j.c, j.r), [fx, fy] = rdir(j.dc || 1, j.dr || 0); j.face = fx - fy >= 0 ? 1 : -1; ents.push([depth(j.c, j.r) - .5, () => big(x, y, CH, () => drawJelly(j))]); }
   ents.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
   G.shots.forEach(drawShot);
   if (G.st === 'build') G.queuesNext.forEach((q, i) => { // 다음 파도 표지판 (굴 위)
@@ -590,6 +603,7 @@ function teach(atk, def, strong) {
 }
 function update(dt) {
   G.t += dt; G.Rv += (LAND_R[G.land] - G.Rv) * Math.min(1, dt * 1.6);
+  { const goal = ROT.k * Math.PI / 2, d = goal - ROT.ang; setAng(Math.abs(d) < .002 ? goal : ROT.ang + d * Math.min(1, dt * 9)); }
   if (G.paused) return;
   const sdt = dt * (G.fast ? 2 : 1);
   if (G.st === 'wave') G.queues.forEach((q, p) => { if (!q.length) return; q.t = (q.t || 0) - sdt; if (q.t <= 0) { const [el, kind] = q.shift(); spawnJelly(p, el, kind); q.t = KIND[kind].gap; } });
@@ -597,7 +611,7 @@ function update(dt) {
     j.ph += sdt * .5; j.blink -= sdt; j.hitT -= sdt; j.txtT -= sdt; if (Math.random() < sdt * .4) j.blink = .15;
     if (j.st === 'walk') {
       j.slow -= sdt; j.d += j.sp * (j.slow > 0 ? .5 : 1) * sdt;
-      const [c, r, dc, dr] = routeAt(j.rt, j.d); j.c = c; j.r = r; j.face = (dc - dr) >= 0 ? 1 : -1;
+      const [c, r, dc, dr] = routeAt(j.rt, j.d); j.c = c; j.r = r; j.dc = dc; j.dr = dr;
       if (j.d >= j.rt.len) { j.st = 'eat'; j.k = 0; eaten(j); }
     } else j.k += sdt * 1.6;
   }
@@ -618,7 +632,7 @@ function update(dt) {
   }
   for (const s of G.shots) {
     const tgt = s.j, dx = tgt.c - s.c, dy = tgt.r - s.r, d = Math.hypot(dx, dy), step = (s.el === 'fire' ? 4 : 7) * sdt;
-    s.vx = dx - dy; s.vy = (dx + dy) / 2;
+    { const [a, b] = rdir(dx, dy); s.vx = a - b; s.vy = (a + b) / 2; }
     if (s.el === 'fire') { s.t0 += step; s.z = 22 + Math.sin(Math.min(1, s.t0 / Math.max(.5, s.dist)) * Math.PI) * 26; }
     if (d <= step || tgt.st !== 'walk') { s.done = true; land(s, tgt.st === 'walk' ? tgt : null); }
     else { s.c += dx / d * step; s.r += dy / d * step; }
@@ -769,6 +783,7 @@ function toMenu() { hideInfo(); closePicker(); G.st = 'menu'; G.jellies = []; G.
 
 cv.addEventListener('pointerdown', e => {
   if (G.st !== 'build' && G.st !== 'wave') return; ac();
+  if (fingers.size > 1) return;                                   // 두 손가락은 돌리기
   const wx = (e.clientX - view.ox) / view.s, wy = (e.clientY - view.oy) / view.s;
   if (G.st === 'wave') {
     let best = null, bd = 34 / Math.min(1.4, view.s) + 6;
@@ -776,13 +791,26 @@ cv.addEventListener('pointerdown', e => {
     if (best) { tapJelly(best); return; }
   }
   for (const k in G.towers) { const t = G.towers[k], [x, y] = iso(t.c + .5, t.r + .5), hb = t.el === 'farm' ? 0 : [0, 12, 22][t.lv - 1]; if (Math.hypot(wx - x, wy - (y - (14 + hb) * CH)) < 24) { openPicker(t.c, t.r); return; } }
-  const c = Math.floor((wy / (TH / 2) + wx / (TW / 2)) / 2), r = Math.floor((wy / (TH / 2) - wx / (TW / 2)) / 2);
+  const [uc, ur] = unrot((wy / (TH / 2) + wx / (TW / 2)) / 2, (wy / (TH / 2) - wx / (TW / 2)) / 2), c = Math.floor(uc), r = Math.floor(ur);
   if (G.towers[c + ',' + r]) openPicker(c, r);
   else if (canBuild(c, r)) openPicker(c, r);
   else if (cell(c, r) === 't' && revealed(c, r)) showToast('나무에는 지을 수 없어요 🌳', 1400);
   else if (cell(c, r) === 'p' && revealed(c, r)) showToast(roadOpen(c, r) ? '길에는 지을 수 없어요' : '여기는 나중에 새 길이 생겨요 🛤️', 1600);
 });
 $('bGo').onclick = go;
+function turn(d) { ROT.k += d; SND.ui(); tone(d > 0 ? 520 : 440, .25, 'sine', .04, 0, d > 0 ? 1.6 : .65); if (!G.taught.rot) { G.taught.rot = 1; showToast('🔄 섬을 돌려서 가려진 자리도 볼 수 있어요', 2200); } }
+$('bRot').onclick = () => turn(1);
+addEventListener('keydown', e => { if (G.st !== 'build' && G.st !== 'wave') return; if (e.key === 'q' || e.key === 'Q') turn(-1); if (e.key === 'e' || e.key === 'E' || e.key === 'r' || e.key === 'R') turn(1); });
+// 두 손가락으로 비틀어 돌리기
+const fingers = new Map(); let twist0 = null;
+const twistAng = () => { const [a, b] = [...fingers.values()]; return Math.atan2(b.y - a.y, b.x - a.x); };
+cv.addEventListener('pointerdown', e => { fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (fingers.size === 2) twist0 = twistAng(); }, true);
+cv.addEventListener('pointermove', e => {
+  if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (fingers.size === 2 && twist0 != null) { let d = twistAng() - twist0; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > .5) { turn(d > 0 ? -1 : 1); twist0 = twistAng(); closePicker(); } }
+});
+const lift = e => { fingers.delete(e.pointerId); if (fingers.size < 2) twist0 = null; };
+cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 $('bMenu').onclick = toMenu;
 $('bFast').onclick = () => { G.fast = !G.fast; $('bFast').textContent = G.fast ? '🐇' : '🐢'; };
 $('bSnd').onclick = () => { SOUND = !SOUND; $('bSnd').textContent = SOUND ? '🔊' : '🔇'; if (!SOUND && window.speechSynthesis) speechSynthesis.cancel(); if (SOUND) { ac(); musicStart(); } };
