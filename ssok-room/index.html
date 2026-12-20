@@ -33,7 +33,9 @@ h1{margin:0;font-size:52px;font-weight:normal;text-shadow:0 3px 0 #fff}
 .cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 .card{font-family:inherit;color:var(--ol);width:200px;padding:16px 10px;border:3px solid var(--ol);border-radius:24px;background:#fff;box-shadow:0 5px 0 var(--ol);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
 .card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ol)}
-.card .em{font-size:64px;line-height:1.1}
+.card .em{font-size:64px;line-height:1.1;height:150px;display:flex;align-items:center}
+.card .em img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(74,59,92,.2))}
+.card.lock .em img{filter:grayscale(1) opacity(.5)}
 .card .nm{font-size:28px}
 .card .en{font-size:20px;opacity:.7}
 .card .st{font-size:22px;min-height:28px}
@@ -279,7 +281,7 @@ const PRAISE = ['Good!', 'Nice!', 'Yay!', 'Super!', 'Wow!', 'Awesome!'];
 
 /* ───────── 그림 불러오기 ───────── */
 const IMG = {};
-function loadImg(key, src) { if (IMG[key] !== undefined) return; IMG[key] = null; const im = new Image(); im.onload = () => { IMG[key] = im; }; im.src = src; }
+function loadImg(key, src) { if (IMG[key] !== undefined) return; IMG[key] = null; const im = new Image(); im.onload = () => { IMG[key] = im; if (typeof G !== 'undefined' && G.scene === 'menu') { clearTimeout(loadImg.t); loadImg.t = setTimeout(renderMenu, 200); } }; im.src = src; }
 function loadRoom(r) {
   if (!r.pic) return; const dir = r.pic.replace(/[^/]+$/, '');
   loadImg(r.id + ':bg', r.pic);
@@ -567,7 +569,10 @@ cv.addEventListener('pointerdown', e => {
   }
   const hit = itemAt(x, y, room().items.filter(it => (it.vars || it.col) && G.placed[it.id]));
   if (hit) { G.pick = hit; sfx.pick(); return; }
-  const fr = G.done && itemAt(x, y, room().items.filter(it => it.friend));
+  const pl = !G.done && itemAt(x, y, room().items.filter(it => G.placed[it.id] && !it.vars && !it.col));
+  if (pl) { G.placed[pl.id] = G.t; tone(760, .08, 'sine', .08, 0, 1.3); say(pl.en); return; }
+  const fr = G.done && itemAt(x, y, room().items.filter(it => G.placed[it.id]));
+  if (fr && !fr.friend) { G.placed[fr.id] = G.t; tone(760, .08, 'sine', .08, 0, 1.3); say(fr.en); return; }
   if (fr) { G.placed[fr.id] = G.t; tone(880, .1, 'sine', .1, 0, 1.4); say(['Hi!', 'Hello!', 'I love it!'][Math.floor(Math.random() * 3)]); burst(...anchor(fr), 8); }
 });
 cv.addEventListener('pointermove', e => { if (!G.drag) return; const [x, y] = pos(e); G.drag.x = x; G.drag.y = y + G.drag.oy; });
@@ -608,6 +613,18 @@ function updHud() {
   $('pRoom').textContent = r.em + ' ' + r.ko; $('pCnt').textContent = n + ' / ' + r.items.length;
   const pw = $('pWave'); if (r.waves && !G.done) { pw.classList.remove('hide'); pw.textContent = (curWave() + 1) + '단계 · ' + r.waves[curWave()]; } else pw.classList.add('hide');
 }
+/* 첫 화면 카드: 아이가 꾸민 모습 그대로 작은 그림으로 */
+function thumb(r, sv) {
+  const bg = IMG[r.id + ':bg'], placed = (sv && sv.placed) || [];
+  if (!bg || !placed.length) return r.pic;
+  const c = document.createElement('canvas'), w = 300, h = Math.round(300 / r.ratio); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.drawImage(bg, 0, 0, w, h);
+  r.items.filter(it => placed.includes(it.id)).sort((a, b) => a.z - b.z).forEach(it => {
+    const im = IMG[r.id + ':' + (it.vars ? it.vars[(sv.col && sv.col[it.id]) || 0] : it.img)]; if (!im) return;
+    const iw = it.w * w, ih2 = iw * im.height / im.width; x.drawImage(im, it.cx * w - iw / 2, it.cy * h - ih2, iw, ih2);
+  });
+  try { return c.toDataURL('image/png'); } catch (e) { return r.pic; }
+}
 function unlocked(i) { return i === 0 || (G.saved[ROOMS[i - 1].id] && G.saved[ROOMS[i - 1].id].done); }
 function renderMenu() {
   G.scene = 'menu'; $('menu').classList.remove('hide'); $('done').classList.add('hide'); $('hud').classList.add('hide');
@@ -615,7 +632,7 @@ function renderMenu() {
   ROOMS.forEach((r, i) => {
     const sv = G.saved[r.id] || {}, open = unlocked(i), n = (sv.placed || []).filter(id => r.items.some(it => it.id === id)).length;
     const b = document.createElement('button'); b.className = 'card' + (open ? '' : ' lock');
-    b.innerHTML = `<div class="em">${open ? r.em : '🔒'}</div><div class="nm">${r.ko}</div><div class="en">${r.en}</div><div class="st">${sv.done ? '⭐ 다 꾸몄어요' : n ? n + ' / ' + r.items.length : ''}</div>`;
+    b.innerHTML = `<div class="em">${r.pic ? `<img src="${thumb(r, sv)}" alt="">` : open ? r.em : '🔒'}</div><div class="nm">${open || !r.pic ? '' : '🔒 '}${r.ko}</div><div class="en">${r.en}</div><div class="st">${sv.done ? '⭐ 다 꾸몄어요' : n ? n + ' / ' + r.items.length : ''}</div>`;
     b.onclick = () => { ac(); if (!open) { $('mMsg').textContent = '앞 방을 먼저 다 꾸미면 열려요!'; sfx.miss(); return; } startRoom(i); };
     c.appendChild(b);
   });
