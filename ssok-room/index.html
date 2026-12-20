@@ -54,6 +54,8 @@ h1{margin:0;font-size:52px;font-weight:normal;text-shadow:0 3px 0 #fff}
   <div class="pill" id="pCnt">0 / 8</div>
   <div class="pill hide" id="pWave"></div>
   <div class="sp"></div>
+  <button class="ib hide" id="bPhoto" title="크게 보기">📷</button>
+  <button class="ib hide" id="bRedo" title="다시 꾸미기">🔄</button>
   <button class="ib hide" id="bNight" title="밤/낮">🌙</button>
   <button class="ib" id="bHint" title="힌트">💡</button>
   <button class="ib" id="bSnd" title="소리">🔊</button>
@@ -314,7 +316,7 @@ const MELODY = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1046, 988
 const BASS = [131, 175, 220, 196];
 let musI = 0;
 setInterval(() => {
-  if (!SOUND || !AC || G.scene !== 'play' || document.hidden) return;
+  if (!SOUND || !AC || AC.state !== 'running' || G.scene !== 'play' || G.photo || document.hidden) return;
   const n = MELODY[musI % MELODY.length], night = G.nightOn ? .7 : 1;
   if (n) tone(n * night, .5, 'sine', .022, 0, 1);
   if (musI % 8 === 0) tone(BASS[(musI / 8) % 4] * night, 1.6, 'triangle', .02);
@@ -330,7 +332,7 @@ function say(t, lang = 'en-US') {
 }
 
 /* ───────── 상태 ───────── */
-const G = {scene: 'menu', ri: 0, placed: {}, col: {}, drag: null, back: [], pick: null, hint: 0, miss: {}, fx: [], t: 0, done: false, saved: {}, banner: null, doneT: 0, wave: 0};
+const G = {sway: {}, scene: 'menu', ri: 0, placed: {}, col: {}, drag: null, back: [], pick: null, hint: 0, miss: {}, fx: [], t: 0, done: false, saved: {}, banner: null, doneT: 0, wave: 0};
 let W = 0, H = 0, DPR = 1, U = 40, OX = 0, OY = 0, WH = 4.3, TRAY = {x: 0, y: 0, w: 0, h: 0, vert: true};
 let RX = 0, RY = 0, RW = 1, RH = 1;
 const room = () => ROOMS[G.ri];
@@ -341,7 +343,7 @@ function layout() {
   const top = 66, vert = W >= H * 1.05;
   if (vert) { const tw = Math.max(180, Math.min(250, W * .21)); TRAY = {x: W - tw - 10, y: top, w: tw, h: H - top - 12, vert: true}; }
   else { const th = Math.max(160, Math.min(210, H * .23)); TRAY = {x: 10, y: H - th - 10, w: W - 20, h: th, vert: false}; }
-  const ax = 8, ay = top, aw = (vert ? TRAY.x : W) - 16, ah = (vert ? H - 8 : TRAY.y - 6) - top;
+  const ph = G.photo, ax = 8, ay = ph ? 10 : top, aw = (vert && !ph ? TRAY.x : W) - 16, ah = (ph ? H - 10 : vert ? H - 8 : TRAY.y - 6) - ay;
   U = Math.min(aw / 13, ah / (6 + WH + .6));
   OX = ax + aw / 2; OY = ay + (ah - (6 + WH) * U) / 2 + WH * U;
   const ratio = room().ratio || 1;
@@ -503,7 +505,8 @@ function drawScene() {
       const pop = G.placed[it.id] > 0 ? Math.max(0, 1 - (G.t - G.placed[it.id]) * 4) : 0;
       let sx = 1 + pop * .22, sy = 1 - pop * .1, dy = 0;
       if (G.done && it.friend) { const k = (G.t * 2.2 + it.cx * 7) % 1; dy = -Math.abs(Math.sin(k * Math.PI)) * sizePx(it)[1] * .18; sy *= 1 + Math.sin(k * Math.PI * 2) * .04; }
-      ctx.save(); ctx.translate(x, y + dy); ctx.scale(sx, sy); drawItem(it, 0, 0); ctx.restore();
+      const sw = G.sway[it.id] != null ? G.t - G.sway[it.id] : 9, rot = sw < 1.2 ? Math.sin(sw * 16) * .05 * (1.2 - sw) : 0;
+      ctx.save(); ctx.translate(x, y + dy); ctx.rotate(rot); ctx.scale(sx, sy); drawItem(it, 0, 0); ctx.restore();
     } else {
       const pk = G.peek && G.peek.it === it && G.t - G.peek.t < 1.3 ? G.peek : null;
       const v = dragIt === it ? G.drag.v : pk ? pk.v : hs && hs.it === it ? hs.v : null;
@@ -526,10 +529,11 @@ function drawScene() {
     ctx.beginPath(); ctx.moveTo(f.x, hs.y + hs.h * .45); ctx.lineTo(tx, ty - (hs.it.flat ? 0 : th * .5)); ctx.stroke(); ctx.restore();
   }
   if (G.night > 0) drawNight();
+  if (G.photo) { drawBanner(); for (const f of G.fx) { ctx.globalAlpha = Math.max(0, f.life); ctx.fillStyle = f.c; ctx.beginPath(); star(f.x, f.y, f.r); ctx.fill(); } ctx.globalAlpha = 1; return; }
   drawTray();
   if (G.pick) drawPicker();
   drawBanner();
-  for (const f of G.fx) { ctx.globalAlpha = Math.max(0, f.life); ctx.fillStyle = f.c; ctx.beginPath(); star(f.x, f.y, f.r); ctx.fill(); }
+  for (const f of G.fx) { ctx.globalAlpha = Math.max(0, f.life); ctx.fillStyle = f.c; ctx.beginPath(); if (f.heart) heart(f.x, f.y, f.r); else star(f.x, f.y, f.r); ctx.fill(); }
   ctx.globalAlpha = 1;
   if (G.drag) { const d = G.drag; ctx.save(); ctx.shadowColor = 'rgba(74,59,92,.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 8; drawItem(d.it, d.x, d.y, 1.06, '', d.v); ctx.restore(); }
   for (const b of G.back) drawItem(b.it, b.x, b.y, 1, '', b.v);
@@ -539,14 +543,15 @@ function drawNight() {
   const a = G.night, r = room();
   ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#6f62b8'; ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'source-over';
-  for (let i = 0; i < 30; i++) { const sx = (i * 197.3) % W, sy = (i * 83.7) % (H * .95), tw = .5 + .5 * Math.sin(G.t * 2 + i); if (sx > TRAY.x - 6 && sx < TRAY.x + TRAY.w + 6 && sy > TRAY.y - 6 && sy < TRAY.y + TRAY.h + 6) continue; if (r.pic && sx > RX + RW * .08 && sx < RX + RW * .92 && sy > RY && sy < RY + RH) continue; ctx.fillStyle = `rgba(255,246,190,${.35 + .5 * tw})`; ctx.beginPath(); star(sx, sy, 4 + 3 * tw); ctx.fill(); }
+  for (let i = 0; i < 30; i++) { const sx = (i * 197.3) % W, sy = (i * 83.7) % (H * .95), tw = .5 + .5 * Math.sin(G.t * 2 + i); if (!G.photo && sx > TRAY.x - 6 && sx < TRAY.x + TRAY.w + 6 && sy > TRAY.y - 6 && sy < TRAY.y + TRAY.h + 6) continue; if (r.pic && sx > RX + RW * .08 && sx < RX + RW * .92 && sy > RY && sy < RY + RH) continue; ctx.fillStyle = `rgba(255,246,190,${.35 + .5 * tw})`; ctx.beginPath(); star(sx, sy, 4 + 3 * tw); ctx.fill(); }
   ctx.globalCompositeOperation = 'lighter';
   const glow = (x, y, rad, c) => { const g = ctx.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, c); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill(); };
   const lamp = r.items.find(it => it.id === 'lamp' && G.placed[it.id]);
-  if (lamp) { const [x, y] = anchor(lamp), h = sizePx(lamp)[1]; glow(x, y - h * .65, RW * (.26 + Math.sin(G.t * 3) * .01), 'rgba(255,190,100,.75)'); }
+  if (lamp && !G.lampOff) { const [x, y] = anchor(lamp), h = sizePx(lamp)[1]; glow(x, y - h * .65, RW * (.26 + Math.sin(G.t * 3) * .01), 'rgba(255,190,100,.75)'); }
   if (r.pic) glow(RX + RW * .3, RY + RH * .3, RW * .14, 'rgba(170,200,255,.25)');
   ctx.restore();
 }
+function heart(x, y, r) { ctx.moveTo(x, y + r * .7); ctx.bezierCurveTo(x - r * 1.3, y - r * .2, x - r * .6, y - r * 1.2, x, y - r * .45); ctx.bezierCurveTo(x + r * .6, y - r * 1.2, x + r * 1.3, y - r * .2, x, y + r * .7); }
 function star(x, y, r) { for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr2 = i % 2 ? r * .45 : r; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } ctx.closePath(); }
 function burst(x, y, n = 14) { const cs = ['#ffd23f', '#ff8fb1', '#9fd8ff', '#b8e6a8', '#fff']; for (let i = 0; i < n; i++) { const a = Math.random() * 7, v = 2 + Math.random() * 5; G.fx.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, r: 5 + Math.random() * 8, c: cs[i % cs.length], life: 1}); } }
 
@@ -593,6 +598,7 @@ function itemAt(x, y, list) {
 cv.addEventListener('pointerdown', e => {
   if (G.scene !== 'play') return; ac();
   if (G.drag) return;
+  if (G.photo) { G.photo = false; $('hud').classList.remove('hide'); layout(); return; }
   const [x, y] = pos(e);
   if (G.pick) {
     const sw = pickSwatches(), i = sw.findIndex(s => Math.abs(s.x - x) < PK / 2 + 4 && Math.abs(s.y - y) < PK / 2 + 4);
@@ -603,16 +609,27 @@ cv.addEventListener('pointerdown', e => {
   if (sl) {
     if (G.drag) return;
     const [, h] = sizePx(sl.it, sl.v), oy = (sl.it.flat ? 0 : h * .5) - LIFT;
-    G.drag = {it: sl.it, v: sl.v, x, y: y + oy, oy, pid: e.pointerId, sx: x, sy: y, t0: G.t}; sfx.pick(); cv.setPointerCapture(e.pointerId); return;
+    G.peek = null; G.drag = {it: sl.it, v: sl.v, x, y: y + oy, oy, pid: e.pointerId, sx: x, sy: y, t0: G.t}; sfx.pick(); cv.setPointerCapture(e.pointerId); return;
   }
-  const hit = itemAt(x, y, room().items.filter(it => (it.vars || it.col) && G.placed[it.id]));
-  if (hit) { G.pick = hit; sfx.pick(); return; }
-  const pl = !G.done && itemAt(x, y, room().items.filter(it => G.placed[it.id] && !it.vars && !it.col));
-  if (pl) { G.placed[pl.id] = G.t; tone(760, .08, 'sine', .08, 0, 1.3); say(pl.en); return; }
-  const fr = G.done && itemAt(x, y, room().items.filter(it => G.placed[it.id]));
-  if (fr && !fr.friend) { G.placed[fr.id] = G.t; tone(760, .08, 'sine', .08, 0, 1.3); say(fr.en); return; }
-  if (fr) { G.placed[fr.id] = G.t; tone(880, .1, 'sine', .1, 0, 1.4); say(['Hi!', 'Hello!', 'I love it!'][Math.floor(Math.random() * 3)]); burst(...anchor(fr), 8); }
+  const hit = itemAt(x, y, room().items.filter(it => G.placed[it.id]));   // 맨 앞에 있는 소품 하나만
+  if (!hit) return;
+  if (hit.id === 'lamp' && G.night > .5) { G.lampOff = !G.lampOff; tone(G.lampOff ? 420 : 620, .05, 'square', .06); say(G.lampOff ? 'Off!' : 'On!'); return; }
+  if (hit.vars || hit.col) { G.pick = hit; sfx.pick(); return; }
+  react(hit);
 });
+/* 놓은 소품을 누르면: 소품마다 다른 작은 반응 + 영어 이름 */
+function react(it) {
+  const [x, y] = anchor(it), h = sizePx(it)[1], cy = y - (it.flat ? 0 : h * .55);
+  G.placed[it.id] = G.t;
+  if (it.friend && G.done) { tone(880, .1, 'sine', .1, 0, 1.4); say(['Hi!', 'Hello!', 'I love it!'][Math.floor(Math.random() * 3)]); burst(x, cy, 8); return; }
+  if (/cake|cup/.test(it.id)) { hearts(x, cy, 6); tone(988, .1, 'sine', .09); tone(1318, .14, 'sine', .07, .08); }
+  else if (/plant|curtain|towel/.test(it.id)) { G.sway[it.id] = G.t; G.placed[it.id] = -1; tone(600, .25, 'sine', .06, 0, 1.25); }
+  else if (/mirror|polaroid|window|frame/.test(it.id)) { sparkle(x, cy, it); tone(1568, .08, 'sine', .07); tone(2093, .1, 'sine', .05, .07); }
+  else tone(760, .08, 'sine', .08, 0, 1.3);
+  say(it.en);
+}
+function hearts(x, y, n) { for (let i = 0; i < n; i++) G.fx.push({x: x + (Math.random() - .5) * 30, y, vx: (Math.random() - .5) * 2, vy: -2 - Math.random() * 2, r: 9 + Math.random() * 5, c: '#ff6f9c', life: 1, heart: 1, g: -.02}); }
+function sparkle(x, y, it) { const [w, h] = sizePx(it); for (let i = 0; i < 4; i++) G.fx.push({x: x + (Math.random() - .5) * w * .6, y: y + (Math.random() - .5) * h * .5, vx: 0, vy: 0, r: 7 + Math.random() * 7, c: '#fffbe0', life: 1, g: 0}); }
 cv.addEventListener('pointermove', e => { if (!G.drag || e.pointerId !== G.drag.pid) return; const [x, y] = pos(e); G.drag.x = x; G.drag.y = y + G.drag.oy; });
 const LIFT = 30;   // 끄는 소품을 손가락보다 조금 위에 그려서 손에 안 가려요
 const snapR = (it, v) => Math.max(74, sizePx(it, v)[0] * .45);
@@ -640,7 +657,12 @@ function endDrag(e) {
     if (G.miss[d.it.id] >= 2) { G.hint = 3.5; G.hintId = d.it.id; G.hintV = d.v; say('Look! Here!'); }
   }
 }
-cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', e => {   // 알림·스와이프로 끊기면 조용히 상자로
+  if (!G.drag || e.pointerId !== G.drag.pid) return; const d = G.drag; G.drag = null;
+  const sl = traySlots().find(s => s.it === d.it && s.v === d.v) || {x: TRAY.x, y: TRAY.y, w: TRAY.w, h: 80};
+  G.back.push({it: d.it, v: d.v, x: d.x, y: d.y, tx: sl.x + sl.w / 2, ty: sl.y + sl.h * .65, k: 0});
+});
 
 /* 방을 나가면 취소되는 타이머 */
 let TIMERS = [];
@@ -661,6 +683,7 @@ function updHud() {
   const r = room(), n = r.items.filter(it => G.placed[it.id]).length;
   $('pRoom').textContent = r.em + ' ' + r.ko; $('pCnt').textContent = n + ' / ' + r.items.length;
   $('bNight').classList.toggle('hide', !(G.done && r.pic));
+  $('bPhoto').classList.toggle('hide', !G.done); $('bRedo').classList.toggle('hide', !G.done);
   const pw = $('pWave'); if (r.waves && !G.done) { pw.classList.remove('hide'); pw.textContent = (curWave() + 1) + '단계 · ' + r.waves[curWave()]; } else pw.classList.add('hide');
 }
 /* 첫 화면 카드: 아이가 꾸민 모습 그대로 작은 그림으로 */
@@ -688,7 +711,7 @@ function renderMenu() {
   });
 }
 function startRoom(i, fresh = false) {
-  clearLater(); G.runId = (G.runId || 0) + 1; G.peek = null; G.nightOn = false; G.night = 0; $('bNight').textContent = '🌙';
+  clearLater(); G.runId = (G.runId || 0) + 1; G.peek = null; G.photo = false; G.lampOff = false; G.sway = {}; G.redoAsk = 0; G.nightOn = false; G.night = 0; $('bNight').textContent = '🌙';
   G.ri = i; layout(); const r = room(), sv = G.saved[r.id] || {};
   G.placed = {}; G.col = Object.assign({}, fresh ? {} : sv.col || {});
   if (!fresh) (sv.placed || []).forEach(id => { if (r.items.some(it => it.id === id)) G.placed[id] = -1; });
@@ -713,6 +736,11 @@ function win() {
 $('bNext').onclick = () => { const n = G.ri + 1; const sv = G.saved[ROOMS[n].id]; startRoom(n, !!(sv && sv.done)); };
 $('bLook').onclick = () => { $('done').classList.add('hide'); };
 $('bNight').onclick = () => { ac(); G.nightOn = !G.nightOn; $('bNight').textContent = G.nightOn ? '☀️' : '🌙'; if (G.nightOn) { tone(523, .3, 'sine', .08); tone(392, .4, 'sine', .07, .15); say('Good night!'); } else { tone(659, .15, 'triangle', .09); tone(880, .2, 'triangle', .08, .1); say('Good morning!'); } };
+$('bRedo').onclick = () => {
+  ac(); if (G.redoAsk && G.t - G.redoAsk < 2.5) { G.redoAsk = 0; startRoom(G.ri, true); return; }
+  G.redoAsk = G.t; banner('한 번 더 누르면 처음부터!', true); tone(500, .1, 'sine', .08);
+};
+$('bPhoto').onclick = () => { ac(); G.photo = true; $('hud').classList.add('hide'); layout(); tone(1200, .05, 'square', .05); tone(900, .08, 'square', .05, .05); };
 $('bAgain').onclick = () => { startRoom(G.ri, true); };
 $('bMenu').onclick = () => { if (window.speechSynthesis) speechSynthesis.cancel(); renderMenu(); };
 $('bHome').onclick = () => { if (window.speechSynthesis) speechSynthesis.cancel(); renderMenu(); };
@@ -725,7 +753,7 @@ function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; G.t += dt;
   if (G.hint > 0) G.hint -= dt;
   G.night = Math.max(0, Math.min(1, (G.night || 0) + (G.nightOn && G.done ? dt : -dt) * 1.5));
-  for (const f of G.fx) { f.x += f.vx; f.y += f.vy; f.vy += .25; f.life -= dt * 1.4; }
+  for (const f of G.fx) { f.x += f.vx; f.y += f.vy; f.vy += f.g != null ? f.g : .25; f.life -= dt * 1.4; }
   G.fx = G.fx.filter(f => f.life > 0);
   for (const b of G.back) { b.k += dt * 4; b.x += (b.tx - b.x) * .25; b.y += (b.ty - b.y) * .25; }
   G.back = G.back.filter(b => b.k < 1);
