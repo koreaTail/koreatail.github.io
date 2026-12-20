@@ -90,7 +90,7 @@ const cv = $('cv'), ctx = cv.getContext('2d');
    그림 방(pic): 배경 그림 위에 cx(가로 가운데)·cy(아래 끝)·w(너비)를 배경 크기 비율로. z 가 클수록 앞.
      vars: 모양이 다른 3가지(아이가 소품 상자에서 하나 골라 끌어 놓음) / img: 하나짜리 / friend: 완성하면 춤춰요 / on: 이 소품을 먼저 놓아야 나와요 */
 const ROOMS = [
-  {id: 'r0', em: '🧸', ko: '곰돌이 방', en: 'Bear Room', pic: 'art/r0/room.png', ratio: 764 / 803,
+  {id: 'r0', em: '🧸', ko: '곰돌이 방', en: 'Bear Room', pic: 'art/r0/room.webp', ratio: 764 / 803,
     waves: ['큰 가구 고르기', '방 꾸미기', '친구 초대하기'],
     items: [
       {id: 'bed', ko: '침대', en: 'Bed', wave: 0, cx: .388, cy: .625, w: .315, z: 40, vars: ['bed_pink', 'bed_blue', 'bed_yellow'], vko: ['딸기 핑크', '하늘 곰돌이', '버터 별님']},
@@ -107,7 +107,7 @@ const ROOMS = [
       {id: 'bear', ko: '곰돌이', en: 'Bear', wave: 2, cx: .510, cy: .798, w: .136, z: 70, img: 'bear', friend: 1},
       {id: 'penguin', ko: '펭귄', en: 'Penguin', wave: 2, cx: .708, cy: .795, w: .116, z: 72, img: 'penguin', friend: 1},
     ]},
-  {id: 'r1', em: '🍰', ko: '부엌', en: 'Kitchen', pic: 'art/r1/room.png', ratio: 761 / 800, win: [.27, .33],
+  {id: 'r1', em: '🍰', ko: '부엌', en: 'Kitchen', pic: 'art/r1/room.webp', ratio: 761 / 800, win: [.27, .33],
     waves: ['큰 가구 놓기', '부엌 꾸미기', '간식 친구 초대'],
     items: [
       {id: 'table', ko: '식탁', en: 'Table', wave: 0, cx: .50, cy: .82, w: .27, z: 40, vars: ['table_pink', 'table_wood', 'table_blue'], vko: ['딸기 동그라미', '따뜻한 원목', '하늘 꽃무늬']},
@@ -121,7 +121,7 @@ const ROOMS = [
       {id: 'teapot', on: 'table', ko: '찻주전자', en: 'Teapot', wave: 2, cx: .565, cy: .665, cyv: [.665, .69, .665], w: .10, z: 52, img: 'teapot'},
       {id: 'cat', ko: '고양이', en: 'Cat', wave: 2, cx: .24, cy: .87, w: .11, z: 60, img: 'cat', friend: 1},
     ]},
-  {id: 'r2', em: '🛁', ko: '욕실', en: 'Bathroom', pic: 'art/r2/room.png', ratio: 766 / 800, win: [.73, .33],
+  {id: 'r2', em: '🛁', ko: '욕실', en: 'Bathroom', pic: 'art/r2/room.webp', ratio: 766 / 800, win: [.73, .33],
     waves: ['큰 가구 놓기', '욕실 꾸미기', '목욕 친구 초대'],
     items: [
       {id: 'bath', ko: '욕조', en: 'Bathtub', wave: 0, cx: .26, cy: .71, w: .37, z: 30, vars: ['bath_pink', 'bath_white', 'bath_yellow'], vko: ['딸기 핑크', '구름 하양', '오리 노랑']},
@@ -144,7 +144,7 @@ function loadImg(key, src) { if (IMG[key] !== undefined) return; IMG[key] = null
 function loadRoom(r) {
   if (!r.pic) return; const dir = r.pic.replace(/[^/]+$/, '');
   loadImg(r.id + ':bg', r.pic);
-  r.items.forEach(it => (it.vars || [it.img]).forEach(n => loadImg(r.id + ':' + n, dir + n + '.png')));
+  r.items.forEach(it => (it.vars || [it.img]).forEach(n => loadImg(r.id + ':' + n, dir + n + '.webp')));
 }
 ROOMS.forEach(loadRoom);
 
