@@ -111,19 +111,26 @@ const ROOMS = [
       {id: 'bear', ko: '곰돌이', en: 'Bear', wave: 2, cx: .510, cy: .798, w: .136, z: 70, img: 'bear', friend: 1},
       {id: 'penguin', ko: '펭귄', en: 'Penguin', wave: 2, cx: .708, cy: .795, w: .116, z: 72, img: 'penguin', friend: 1},
     ]},
-  {id: 'r1', em: '🍰', ko: '부엌', en: 'Kitchen', pic: 'art/r1/room.webp', ratio: 761 / 800, win: [.27, .33],
-    waves: ['큰 가구 놓기', '부엌 꾸미기', '간식 친구 초대'],
+  /* 부엌: Antigravity가 완성된 부엌을 그리고 소품을 몇 개씩 지운 그림을 차례로 그렸어요. 앞뒤 그림을 비교해 잘라서 자리가 원래 그림 그대로예요 */
+  {id: 'r1', em: '🍰', ko: '부엌', en: 'Kitchen', pic: 'art/r1/room.webp', full: 'art/r1/full.webp', ratio: 944 / 992, win: [.17, .32],
+    waves: ['큰 가구 놓기', '벽 꾸미기', '간식과 친구'],
     items: [
-      {id: 'table', ko: '식탁', en: 'Table', wave: 0, cx: .50, cy: .82, w: .27, z: 40, vars: ['table_pink', 'table_wood', 'table_blue'], vko: ['딸기 동그라미', '따뜻한 원목', '하늘 꽃무늬']},
-      {id: 'fridge', ko: '냉장고', en: 'Fridge', wave: 0, cx: .60, cy: .60, w: .17, z: 30, img: 'fridge'},
-      {id: 'stove', ko: '가스레인지', en: 'Stove', wave: 0, cx: .735, cy: .67, w: .19, z: 32, img: 'stove'},
-      {id: 'sink', ko: '싱크대', en: 'Sink', wave: 0, cx: .875, cy: .745, w: .21, z: 34, img: 'sink'},
-      {id: 'shelf', ko: '선반', en: 'Shelf', wave: 1, cx: .39, cy: .34, w: .17, z: 12, img: 'shelf'},
-      {id: 'plant', ko: '걸이 화분', en: 'Plant', wave: 1, cx: .10, cy: .47, w: .10, z: 14, img: 'hanging_plant'},
-      {id: 'clock', ko: '시계', en: 'Clock', wave: 1, cx: .72, cy: .36, w: .10, z: 12, img: 'clock'},
-      {id: 'cake', on: 'table', ko: '케이크', en: 'Cake', wave: 2, cx: .46, cy: .655, cyv: [.655, .675, .655], w: .10, z: 50, img: 'cake'},
-      {id: 'teapot', on: 'table', ko: '찻주전자', en: 'Teapot', wave: 2, cx: .565, cy: .665, cyv: [.665, .69, .665], w: .10, z: 52, img: 'teapot'},
-      {id: 'cat', ko: '고양이', en: 'Cat', wave: 2, cx: .24, cy: .87, w: .11, z: 60, img: 'cat', friend: 1},
+      {id: 'sink', ko: '싱크대', en: 'Sink', wave: 0, cx: 0.8268, cy: 0.7611, w: 0.2659, z: 40, img: 'sink'},
+      {id: 'stove', ko: '가스레인지', en: 'Stove', wave: 0, cx: 0.6690, cy: 0.6573, w: 0.2087, z: 50, img: 'stove'},
+      {id: 'fridge', ko: '냉장고', en: 'Fridge', wave: 0, cx: 0.5350, cy: 0.5897, w: 0.2013, z: 60, img: 'fridge'},
+      {id: 'table', ko: '식탁', en: 'Table', wave: 0, cx: 0.3602, cy: 0.8175, w: 0.3453, z: 70, img: 'table'},
+      {id: 'curtains', ko: '커튼', en: 'Curtains', wave: 1, cx: 0.2733, cy: 0.5030, w: 0.2076, z: 80, img: 'curtains'},
+      {id: 'plant', ko: '걸이 화분', en: 'Plant', wave: 1, cx: 0.1123, cy: 0.5000, w: 0.1144, z: 80, img: 'plant'},
+      {id: 'clock', ko: '시계', en: 'Clock', wave: 1, cx: 0.4296, cy: 0.2540, w: 0.0858, z: 80, img: 'clock'},
+      {id: 'shelf', ko: '선반', en: 'Shelf', wave: 1, cx: 0.7161, cy: 0.3992, w: 0.1610, z: 80, img: 'shelf'},
+      {id: 'pans', ko: '국자 걸이', en: 'Pans', wave: 1, cx: 0.8787, cy: 0.4899, w: 0.1176, z: 80, img: 'pans'},
+      {id: 'rug', ko: '체리 러그', en: 'Rug', wave: 1, cx: 0.6970, cy: 0.8054, w: 0.2331, z: 80, img: 'rug'},
+      {id: 'fruit', ko: '과일 바구니', en: 'Fruit', wave: 2, cx: 0.7717, cy: 0.5403, w: 0.0816, z: 90, img: 'fruit'},
+      {id: 'cookies', ko: '쿠키 병', en: 'Cookies', wave: 2, cx: 0.9078, cy: 0.5927, w: 0.0508, z: 90, img: 'cookies'},
+      {id: 'vase', ko: '꽃병', en: 'Flowers', wave: 2, cx: 0.2945, cy: 0.4567, w: 0.0636, z: 90, img: 'vase'},
+      {id: 'cake', ko: '케이크', en: 'Cake', wave: 2, cx: 0.3342, cy: 0.6421, w: 0.1028, z: 90, img: 'cake'},
+      {id: 'teapot', ko: '찻주전자', en: 'Teapot', wave: 2, cx: 0.4190, cy: 0.6663, w: 0.0964, z: 90, img: 'teapot'},
+      {id: 'cat', ko: '고양이', en: 'Cat', wave: 2, cx: 0.6356, cy: 0.8710, w: 0.1102, z: 90, img: 'cat', friend: 1},
     ]},
   {id: 'r2', em: '🛁', ko: '욕실', en: 'Bathroom', pic: 'art/r2/room.webp', ratio: 766 / 800, win: [.73, .33],
     waves: ['큰 가구 놓기', '욕실 꾸미기', '목욕 친구 초대'],
@@ -194,7 +201,24 @@ function say(t, lang = 'en-US') {
 const G = {sway: {}, scene: 'menu', ri: 0, placed: {}, col: {}, drag: null, back: [], pick: null, hint: 0, miss: {}, fx: [], t: 0, done: false, saved: {}, banner: null, doneT: 0, wave: 0, mode: 'easy', memShow: 0, memLook: 0, memMiss: 0, memFlash: null, memSaid: true};
 const MEM_SEC = 10, MEM_LOOKS = 3;   // 기억 놀이: 처음에 10초 보여 주고, 다시 보기는 3번
 const isMem = () => G.mode === 'mem';
-const memShowing = () => isMem() && G.memShow > G.t;
+const memShowing = () => isMem() && (G.memShow > G.t || (G.fly && G.t < G.fly.t0));
+const memLeft = () => G.fly && G.t < G.fly.t0 ? G.fly.t0 - G.t : G.memShow - G.t;
+/* 시작할 때: 완성된 방을 잠깐 보여 주고, 소품이 하나씩 소품 상자로 쏙쏙 날아가요 */
+const FLY_GAP = .11, FLY_DUR = .45;
+function startFly(delay) {
+  const ord = room().items.filter(it => !G.placed[it.id]).sort((a, b) => b.z - a.z || a.cx - b.cx);
+  G.fly = {t0: G.t + delay, ord, n: 0};
+}
+const flyEnd = () => G.fly.t0 + (G.fly.ord.length - 1) * FLY_GAP + FLY_DUR;
+const flyBusy = () => !!G.fly;
+function flyPos(it) {
+  const i = G.fly.ord.indexOf(it); if (i < 0) return null;
+  const [x, y] = anchor(it), s = G.t - (G.fly.t0 + i * FLY_GAP);
+  if (s < 0) return {x, y, k: 1, a: 1};
+  if (s > FLY_DUR) return null;
+  const e = s / FLY_DUR, ee = e * e * (3 - 2 * e), tx = TRAY.x + TRAY.w / 2, ty = TRAY.y + TRAY.h / 2;
+  return {x: x + (tx - x) * ee, y: y + (ty - y) * ee - Math.sin(e * Math.PI) * 90, k: 1 - .55 * ee, a: 1 - e * e};
+}
 let W = 0, H = 0, DPR = 1, TRAY = {x: 0, y: 0, w: 0, h: 0, vert: true};
 let RX = 0, RY = 0, RW = 1, RH = 1;
 const room = () => ROOMS[G.ri];
@@ -327,6 +351,8 @@ function drawScene() {
       if (G.done && it.friend) { const k = (G.t * 2.2 + it.cx * 7) % 1; dy = -Math.abs(Math.sin(k * Math.PI)) * sizePx(it)[1] * .18; sy *= 1 + Math.sin(k * Math.PI * 2) * .04; }
       const sw = G.sway[it.id] != null ? G.t - G.sway[it.id] : 9, rot = sw < 1.2 ? Math.sin(sw * 16) * .05 * (1.2 - sw) : 0;
       ctx.save(); ctx.translate(x, y + dy); ctx.rotate(rot); ctx.scale(sx, sy); drawItem(it, 0, 0); ctx.restore();
+    } else if (G.fly) {
+      const f = flyPos(it); if (f) drawItem(it, f.x, f.y, f.k, '', null, f.a);
     } else if (isMem()) {                 // 기억 놀이: 처음 10초만 다 꾸민 모습, 그다음엔 그림자 없음
       if (showA > 0) drawItem(it, x, y, 1, '', null, showA);
       else if (G.memFlash && G.memFlash.it === it && G.t - G.memFlash.t < 1.6) { const a = Math.sin(Math.min(1, (G.t - G.memFlash.t) / 1.6) * Math.PI); ctx.save(); ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 20; drawItem(it, x, y, 1, 'ghost', G.drag && G.drag.it === it ? G.drag.v : null, a); ctx.restore(); }
@@ -353,7 +379,7 @@ function drawScene() {
   if (G.night > 0) drawNight();
   if (G.photo) { drawBanner(); for (const f of G.fx) { ctx.globalAlpha = Math.max(0, f.life); ctx.fillStyle = f.c; ctx.beginPath(); star(f.x, f.y, f.r); ctx.fill(); } ctx.globalAlpha = 1; return; }
   drawTray();
-  if (memShowing()) drawMemCount();
+  if (memShowing() && memLeft() > 0) drawMemCount();
   if (G.pick) drawPicker();
   drawBanner();
   for (const f of G.fx) { ctx.globalAlpha = Math.max(0, f.life); ctx.fillStyle = f.c; ctx.beginPath(); if (f.heart) heart(f.x, f.y, f.r); else star(f.x, f.y, f.r); ctx.fill(); }
@@ -363,10 +389,10 @@ function drawScene() {
 }
 /* 기억 놀이 숫자 세기 */
 function drawMemCount() {
-  const left = Math.ceil(G.memShow - G.t), x = TRAY.vert ? TRAY.x / 2 : W / 2, y = RY + RH - 46;
+  const left = Math.ceil(memLeft()), x = TRAY.vert ? TRAY.x / 2 : W / 2, y = RY + RH - 46;
   ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.strokeStyle = OL; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.roundRect(x - 170, y - 34, 340, 68, 34); ctx.fill(); ctx.stroke();
-  const fr = (G.memShow - G.t) % 1; ctx.strokeStyle = '#ff8fb1'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x - 130, y, 22, -Math.PI / 2, -Math.PI / 2 + fr * Math.PI * 2); ctx.stroke();
+  const fr = memLeft() % 1; ctx.strokeStyle = '#ff8fb1'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x - 130, y, 22, -Math.PI / 2, -Math.PI / 2 + fr * Math.PI * 2); ctx.stroke();
   ctx.fillStyle = OL; ctx.textAlign = 'center'; ctx.font = '26px Jua, sans-serif'; ctx.fillText(left, x - 130, y + 9);
   ctx.fillText('👀 잘 보고 기억해요!', x + 22, y + 9);
   // 소품 상자 가리개
@@ -436,7 +462,7 @@ cv.addEventListener('pointerdown', e => {
   if (G.drag) return;
   if (G.photo) { G.photo = false; $('hud').classList.remove('hide'); layout(); return; }
   const [x, y] = pos(e);
-  if (memShowing()) return;
+  if (memShowing() || flyBusy()) return;
   if (G.pick) {
     const sw = pickSwatches(), i = sw.findIndex(s => Math.abs(s.x - x) < PK / 2 + 4 && Math.abs(s.y - y) < PK / 2 + 4);
     if (i >= 0) { G.col[G.pick.id] = i; sfx.color(); say(['This one!', 'Good pick!', 'So cute!'][i]); burst(...anchor(G.pick), 10); save(); }
@@ -561,18 +587,27 @@ function startRoom(i, fresh = false, mode = 'easy') {
   if (!fresh) (sv.placed || []).forEach(id => { if (r.items.some(it => it.id === id)) G.placed[id] = -1; });
   G.done = !fresh && !!sv.done && allPlaced(); G.pick = null; G.drag = null; G.back = []; G.hint = 0; G.miss = {}; G.fx = []; G.banner = null;
   if (fresh && !isMem() && G.saved[r.id]) G.saved[r.id].placed = [];
-  G.memShow = 0; G.memLook = MEM_LOOKS; G.memMiss = 0; G.memFlash = null; G.memSaid = true;
+  G.fly = null; G.memShow = 0; G.memLook = MEM_LOOKS; G.memMiss = 0; G.memFlash = null; G.memSaid = true;
   G.scene = 'play'; $('menu').classList.add('hide'); $('done').classList.add('hide'); $('hud').classList.remove('hide');
   updHud();
   if (fresh) save();
   if (!G.done && allPlaced()) { later(win, 600); return; }   // 다 놓고 완성 전에 나갔던 방
+  G.fly = null;
   if (isMem()) {
-    if (!sv.col) G.col = {}; G.memShow = G.t + MEM_SEC + .4; G.memSaid = false; say('Look and remember!'); updHud();
+    if (!sv.col) G.col = {}; G.memSaid = false; startFly(MEM_SEC + .4); say('Look and remember!'); updHud();
+    return;
+  }
+  if (!G.done && !Object.keys(G.placed).length) {   // 처음부터: 완성된 방 → 소품이 날아가요
+    startFly(1.6); later(() => say('Oops! Everything flew away!'), 1200);
     return;
   }
   if (!G.done) { say("Let's decorate!"); if (r.waves) later(() => banner(r.waves[curWave()], true), 400); }
 }
 function memStars() { return G.memMiss <= 2 ? 3 : G.memMiss <= 6 ? 2 : 1; }
+function onFlyEnd() {
+  if (isMem()) return;
+  const r = room(); say("Let's put them back!"); if (r.waves) banner(r.waves[curWave()], true);
+}
 function win() {
   if (G.done) return; G.done = true; G.doneT = G.t; save(); sfx.win(); say(isMem() ? 'Wow! You remembered!' : 'Wow! Great job!'); banner('Great job!', true); updHud();
   if (isMem()) {
@@ -612,7 +647,12 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; G.t += dt;
   if (G.hint > 0) G.hint -= dt;
-  if (isMem() && !G.memSaid && G.scene === 'play' && G.memShow <= G.t) { G.memSaid = true; sfx.wave(); banner('이제 기억해서 쏙!', true); say('Now you try!'); }
+  if (G.fly && G.scene === 'play') {
+    const k = Math.floor((G.t - G.fly.t0) / FLY_GAP) + 1;
+    while (G.fly.n < Math.min(k, G.fly.ord.length)) { tone(500 + G.fly.n * 40, .08, 'sine', .06, 0, 1.5); G.fly.n++; }
+    if (G.t > flyEnd()) { G.fly = null; onFlyEnd(); }
+  }
+  if (isMem() && !G.memSaid && G.scene === 'play' && !G.fly && G.memShow <= G.t) { G.memSaid = true; sfx.wave(); banner('이제 기억해서 쏙!', true); say('Now you try!'); }
   G.night = Math.max(0, Math.min(1, (G.night || 0) + (G.nightOn && G.done ? dt : -dt) * 1.5));
   for (const f of G.fx) { f.x += f.vx; f.y += f.vy; f.vy += f.g != null ? f.g : .25; f.life -= dt * 1.4; }
   G.fx = G.fx.filter(f => f.life > 0);
