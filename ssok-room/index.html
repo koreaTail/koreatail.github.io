@@ -355,7 +355,6 @@ function drawScene() {
       const f = flyPos(it); if (f) drawItem(it, f.x, f.y, f.k, '', null, f.a);
     } else if (isMem()) {                 // 기억 놀이: 처음 10초만 다 꾸민 모습, 그다음엔 그림자 없음
       if (showA > 0) drawItem(it, x, y, 1, '', null, showA);
-      else if (G.memFlash && G.memFlash.it === it && G.t - G.memFlash.t < 1.6) { const a = Math.sin(Math.min(1, (G.t - G.memFlash.t) / 1.6) * Math.PI); ctx.save(); ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 20; drawItem(it, x, y, 1, 'ghost', G.drag && G.drag.it === it ? G.drag.v : null, a); ctx.restore(); }
     } else {
       const pk = G.peek && G.peek.it === it && G.t - G.peek.t < 1.3 ? G.peek : null;
       const v = dragIt === it ? G.drag.v : pk ? pk.v : hs && hs.it === it ? hs.v : null;
@@ -387,14 +386,22 @@ function drawScene() {
   if (G.drag) { const d = G.drag; ctx.save(); ctx.shadowColor = 'rgba(74,59,92,.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 8; drawItem(d.it, d.x, d.y, 1.06, '', d.v); ctx.restore(); }
   for (const b of G.back) drawItem(b.it, b.x, b.y, 1, '', b.v);
 }
-/* 기억 놀이 숫자 세기 */
+/* 기억 놀이 숫자 세기 + '다 외웠어요' 건너뛰기 단추 */
+const memPill = () => ({x: (TRAY.vert ? TRAY.x / 2 : W / 2) - 95, y: RY + RH - 46});
+const memSkipBtn = () => { const p = memPill(); return {x: p.x + 182, y: p.y - 32, w: 190, h: 64}; };
+function memSkip() {
+  if (G.fly && G.t < G.fly.t0) G.fly.t0 = G.t; else G.memShow = G.t;
+  tone(880, .08, 'sine', .08);
+}
 function drawMemCount() {
-  const left = Math.ceil(memLeft()), x = TRAY.vert ? TRAY.x / 2 : W / 2, y = RY + RH - 46;
+  const left = Math.ceil(memLeft()), {x, y} = memPill();
   ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.strokeStyle = OL; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.roundRect(x - 170, y - 34, 340, 68, 34); ctx.fill(); ctx.stroke();
   const fr = memLeft() % 1; ctx.strokeStyle = '#ff8fb1'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x - 130, y, 22, -Math.PI / 2, -Math.PI / 2 + fr * Math.PI * 2); ctx.stroke();
   ctx.fillStyle = OL; ctx.textAlign = 'center'; ctx.font = '26px Jua, sans-serif'; ctx.fillText(left, x - 130, y + 9);
   ctx.fillText('👀 잘 보고 기억해요!', x + 22, y + 9);
+  const b = memSkipBtn(); ctx.fillStyle = '#ffe066'; ctx.strokeStyle = OL; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 30); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = OL; ctx.fillText('다 외웠어요 ▶', b.x + b.w / 2, b.y + b.h / 2 + 9);
   // 소품 상자 가리개
   ctx.fillStyle = '#fbe6ef'; ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(TRAY.x, TRAY.y, TRAY.w, TRAY.h, 22); ctx.fill(); ctx.stroke();
   ctx.fillStyle = OL; ctx.font = '30px Jua, sans-serif'; ctx.fillText('🙈', TRAY.x + TRAY.w / 2, TRAY.y + TRAY.h / 2 - 6); ctx.font = '19px Jua, sans-serif'; ctx.fillText('조금만 기다려요', TRAY.x + TRAY.w / 2, TRAY.y + TRAY.h / 2 + 26);
@@ -462,6 +469,7 @@ cv.addEventListener('pointerdown', e => {
   if (G.drag) return;
   if (G.photo) { G.photo = false; $('hud').classList.remove('hide'); layout(); return; }
   const [x, y] = pos(e);
+  if (memShowing() && memLeft() > 0) { const b = memSkipBtn(); if (x > b.x - 10 && x < b.x + b.w + 10 && y > b.y - 10 && y < b.y + b.h + 10) memSkip(); return; }
   if (memShowing() || flyBusy()) return;
   if (G.pick) {
     const sw = pickSwatches(), i = sw.findIndex(s => Math.abs(s.x - x) < PK / 2 + 4 && Math.abs(s.y - y) < PK / 2 + 4);
@@ -516,7 +524,7 @@ function endDrag(e) {
     else if (room().waves && curWave() !== wasWave) later(() => { sfx.wave(); banner(room().waves[curWave()], true); updHud(); }, 1300);
   } else {
     sfx.miss(); G.miss[d.it.id] = (G.miss[d.it.id] || 0) + 1;
-    if (isMem()) { G.memMiss++; updHud(); if (G.miss[d.it.id] >= 2) { G.memFlash = {it: d.it, t: G.t}; say('Here!'); } else say('Hmm, not here.'); }
+    if (isMem()) { G.memMiss++; updHud(); if (G.memLook > 0 && G.miss[d.it.id] >= 2) { say('Look again!'); banner('👀 다시 보기를 눌러 봐요', true); } else say('Hmm, not here.'); }   // 기억 놀이엔 그림자 없음: 막히면 👀 다시 보기
     const sl = traySlots().find(s => s.it === d.it && s.v === d.v) || {x: TRAY.x, y: TRAY.y, w: TRAY.w, h: 80};
     G.back.push({it: d.it, v: d.v, x: d.x, y: d.y, tx: sl.x + sl.w / 2, ty: sl.y + sl.h * .65, k: 0});
     if (!isMem() && G.miss[d.it.id] >= 2) { G.hint = 3.5; G.hintId = d.it.id; G.hintV = d.v; say('Look! Here!'); }
