@@ -185,47 +185,47 @@ const ROOMS = [
   {id: 'r4', em: '🥐', ko: '여우네 빵집', en: 'Fox Bakery', pic: 'art/r4/room.webp', full: 'art/r4/full.webp', ratio: 944 / 992, win: [.25, .33], open: 1,
     waves: ['큰 가구 놓기', '벽 꾸미기', '가게 물건 놓기', '여우 친구 초대'],
     items: [
-      {id: 'rug', ko: '도넛 러그', en: 'Donut rug', wave: 0, cx: 0.3260, cy: 0.8221, w: 0.2632, z: 20, img: 'rug'},
-      {id: 'oven', ko: '벽돌 오븐', en: 'Brick oven', wave: 0, cx: 0.5183, cy: 0.6215, w: 0.2601, z: 40, img: 'oven'},
-      {id: 'rack', ko: '빵 선반', en: 'Bread shelf', wave: 0, cx: 0.7219, cy: 0.6850, w: 0.1992, z: 45, img: 'rack'},
-      {id: 'bar', ko: '커피 조리대', en: 'Coffee bar', wave: 0, cx: 0.8559, cy: 0.7651, w: 0.2087, z: 46, img: 'bar'},
-      {id: 'table', ko: '반죽 테이블', en: 'Baking table', wave: 0, cx: 0.2590, cy: 0.7157, w: 0.2225, z: 48, img: 'table'},
-      {id: 'counter', ko: '케이크 진열장', en: 'Cake counter', wave: 0, cx: 0.5906, cy: 0.8185, w: 0.2447, z: 60, img: 'counter'},
-      {id: 'cafe', ko: '카페 테이블', en: 'Cafe table', wave: 0, cx: 0.4883, cy: 0.8760, w: 0.1038, z: 80, img: 'cafe'},
-      {id: 'awning', ko: '줄무늬 차양', en: 'Awning', wave: 1, cx: 0.2828, cy: 0.3357, w: 0.2309, z: 34, img: 'awning'},
-      {id: 'sign', ko: '크루아상 간판', en: 'Croissant sign', wave: 1, cx: 0.7564, cy: 0.3508, w: 0.1377, z: 30, img: 'sign'},
-      {id: 'lights', ko: '전구 줄', en: 'String lights', wave: 1, cx: 0.7963, cy: 0.3044, w: 0.3480, z: 32, img: 'lights'},
-      {id: 'menu', ko: '칠판 메뉴', en: 'Menu board', wave: 1, cx: 0.9076, cy: 0.4572, w: 0.0927, z: 30, img: 'menu'},
-      {id: 'cups', ko: '컵 선반', en: 'Cup shelf', wave: 1, cx: 0.8880, cy: 0.5338, w: 0.1435, z: 31, img: 'cups'},
-      {id: 'jars', ko: '재료 선반', en: 'Jar shelf', wave: 1, cx: 0.1096, cy: 0.5423, w: 0.1441, z: 30, img: 'jars'},
-      {id: 'clock', ko: '도넛 시계', en: 'Donut clock', wave: 1, cx: 0.0935, cy: 0.4320, w: 0.0853, z: 30, img: 'clock'},
-      {id: 'tools', ko: '조리 도구', en: 'Baking tools', wave: 1, cx: 0.2365, cy: 0.5176, w: 0.1393, z: 31, img: 'tools'},
-      {id: 'machine', ko: '커피 기계', en: 'Coffee machine', wave: 2, cx: 0.8438, cy: 0.6467, w: 0.1345, z: 50, img: 'machine'},
-      {id: 'register', ko: '계산대', en: 'Cash register', wave: 2, cx: 0.6483, cy: 0.7067, w: 0.0879, z: 66, img: 'register'},
-      {id: 'flour', ko: '밀가루 자루', en: 'Flour sacks', wave: 2, cx: 0.1568, cy: 0.7440, w: 0.1112, z: 62, img: 'flour'},
-      {id: 'baskets', ko: '바게트 바구니', en: 'Baguettes', wave: 2, cx: 0.7948, cy: 0.7893, w: 0.0683, z: 63, img: 'baskets'},
-      {id: 'plant', ko: '올리브 화분', en: 'Olive tree', wave: 2, cx: 0.7280, cy: 0.8342, w: 0.1033, z: 70, img: 'plant'},
-      {id: 'board', ko: '입간판', en: 'Chalk sign', wave: 2, cx: 0.3467, cy: 0.8599, w: 0.0906, z: 84, img: 'board'},
-      {id: 'baker', ko: '빵 굽는 여우', en: 'Baker', wave: 3, cx: 0.3893, cy: 0.6104, w: 0.1314, z: 47, img: 'baker', friend: 1},
-      {id: 'kneader', ko: '반죽하는 여우', en: 'Kneader', wave: 3, cx: 0.3003, cy: 0.7283, w: 0.1133, z: 52, img: 'kneader', friend: 1},
-      {id: 'cashier', ko: '계산하는 여우', en: 'Cashier', wave: 3, cx: 0.6073, cy: 0.6986, w: 0.0726, z: 58, img: 'cashier', friend: 1},
-      {id: 'shopper', ko: '장 보는 여우', en: 'Shopper', wave: 3, cx: 0.4383, cy: 0.7339, w: 0.0990, z: 62, img: 'shopper', friend: 1},
-      {id: 'kid1', ko: '도넛 먹는 아기 여우', en: 'Donut lover', wave: 3, cx: 0.3983, cy: 0.8483, w: 0.0699, z: 79, img: 'kid1', friend: 1},
-      {id: 'kid2', ko: '우유 마시는 아기 여우', en: 'Milk lover', wave: 3, cx: 0.5781, cy: 0.8967, w: 0.0694, z: 87, img: 'kid2', friend: 1},
-      {id: 'mice', ko: '쿠키 나르는 생쥐', en: 'Tiny helpers', wave: 3, cx: 0.2481, cy: 0.7893, w: 0.1171, z: 83, img: 'mice', friend: 1},
-      {id: 'nap', ko: '낮잠 자는 아기 여우', en: 'Sleepy baby', wave: 3, cx: 0.4997, cy: 0.9415, w: 0.1065, z: 90, img: 'nap', friend: 1},
+      {id: 'rug', ko: '도넛 러그', en: 'Donut rug', wave: 0, cx: 0.3260, cy: 0.8221, w: 0.2632, z: 20, img: 'rug', sh: [0.1886, 0.6815, 0.2765, 0.1472]},
+      {id: 'oven', ko: '벽돌 오븐', en: 'Brick oven', wave: 0, cx: 0.5183, cy: 0.6215, w: 0.2601, z: 40, img: 'oven', sh: [0.3941, 0.4940, 0.3252, 0.1552]},
+      {id: 'rack', ko: '빵 선반', en: 'Bread shelf', wave: 0, cx: 0.7219, cy: 0.6850, w: 0.1992, z: 45, img: 'rack', sh: [0.6176, 0.5776, 0.2818, 0.1361]},
+      {id: 'bar', ko: '커피 조리대', en: 'Coffee bar', wave: 0, cx: 0.8559, cy: 0.7651, w: 0.2087, z: 46, img: 'bar', sh: [0.7564, 0.6593, 0.2150, 0.1129]},
+      {id: 'table', ko: '반죽 테이블', en: 'Baking table', wave: 0, cx: 0.2590, cy: 0.7157, w: 0.2225, z: 48, img: 'table', sh: [0.1494, 0.6038, 0.2691, 0.1331]},
+      {id: 'counter', ko: '케이크 진열장', en: 'Cake counter', wave: 0, cx: 0.5906, cy: 0.8185, w: 0.2447, z: 60, img: 'counter', sh: [0.4725, 0.6966, 0.2934, 0.1442]},
+      {id: 'cafe', ko: '카페 테이블', en: 'Cafe table', wave: 0, cx: 0.4883, cy: 0.8760, w: 0.1038, z: 80, img: 'cafe', sh: [0.4470, 0.8306, 0.1462, 0.0827]},
+      {id: 'awning', ko: '줄무늬 차양', en: 'Awning', wave: 1, cx: 0.2828, cy: 0.3357, w: 0.2309, z: 34, img: 'awning', sh: [0.1674, 0.1381, 0.2479, 0.2137]},
+      {id: 'sign', ko: '크루아상 간판', en: 'Croissant sign', wave: 1, cx: 0.7564, cy: 0.3508, w: 0.1377, z: 30, img: 'sign', sh: [0.6864, 0.2016, 0.1557, 0.1653]},
+      {id: 'lights', ko: '전구 줄', en: 'String lights', wave: 1, cx: 0.7963, cy: 0.3044, w: 0.3480, z: 32, img: 'lights', sh: [0.6218, 0.1048, 0.3633, 0.2157]},
+      {id: 'menu', ko: '칠판 메뉴', en: 'Menu board', wave: 1, cx: 0.9076, cy: 0.4572, w: 0.0927, z: 30, img: 'menu', sh: [0.8602, 0.3075, 0.1102, 0.1653]},
+      {id: 'cups', ko: '컵 선반', en: 'Cup shelf', wave: 1, cx: 0.8880, cy: 0.5333, w: 0.1435, z: 31, img: 'cups', sh: [0.8157, 0.4496, 0.1600, 0.0988]},
+      {id: 'jars', ko: '재료 선반', en: 'Jar shelf', wave: 1, cx: 0.1096, cy: 0.5423, w: 0.1441, z: 30, img: 'jars', sh: [0.0371, 0.4496, 0.1600, 0.1079]},
+      {id: 'clock', ko: '도넛 시계', en: 'Donut clock', wave: 1, cx: 0.0935, cy: 0.4320, w: 0.0853, z: 30, img: 'clock', sh: [0.0498, 0.3417, 0.1028, 0.1069]},
+      {id: 'tools', ko: '조리 도구', en: 'Baking tools', wave: 1, cx: 0.2365, cy: 0.5176, w: 0.1393, z: 31, img: 'tools', sh: [0.1674, 0.4062, 0.1525, 0.1260]},
+      {id: 'machine', ko: '커피 기계', en: 'Coffee machine', wave: 2, cx: 0.8438, cy: 0.6467, w: 0.1345, z: 50, img: 'machine', sh: [0.7775, 0.5716, 0.1684, 0.0867]},
+      {id: 'register', ko: '계산대', en: 'Cash register', wave: 2, cx: 0.6483, cy: 0.7067, w: 0.0879, z: 66, img: 'register', sh: [0.5985, 0.6552, 0.1133, 0.0595]},
+      {id: 'flour', ko: '밀가루 자루', en: 'Flour sacks', wave: 2, cx: 0.1568, cy: 0.7440, w: 0.1112, z: 62, img: 'flour', sh: [0.0890, 0.6845, 0.1398, 0.0877]},
+      {id: 'baskets', ko: '바게트 바구니', en: 'Baguettes', wave: 2, cx: 0.7948, cy: 0.7893, w: 0.0683, z: 63, img: 'baskets', sh: [0.7553, 0.7560, 0.1059, 0.0544]},
+      {id: 'plant', ko: '올리브 화분', en: 'Olive tree', wave: 2, cx: 0.7280, cy: 0.8342, w: 0.1033, z: 70, img: 'plant', sh: [0.6960, 0.8095, 0.1028, 0.0423]},
+      {id: 'board', ko: '입간판', en: 'Chalk sign', wave: 2, cx: 0.3467, cy: 0.8599, w: 0.0906, z: 84, img: 'board', sh: [0.2956, 0.8075, 0.1409, 0.0706]},
+      {id: 'baker', ko: '빵 굽는 여우', en: 'Baker', wave: 3, cx: 0.3893, cy: 0.6109, w: 0.1314, z: 47, img: 'baker', sh: [0.3422, 0.5817, 0.1186, 0.0575], friend: 1},
+      {id: 'kneader', ko: '반죽하는 여우', en: 'Kneader', wave: 3, cx: 0.3003, cy: 0.7283, w: 0.1133, z: 52, img: 'kneader', sh: [0.2500, 0.6784, 0.1568, 0.0726], friend: 1},
+      {id: 'cashier', ko: '계산하는 여우', en: 'Cashier', wave: 3, cx: 0.6081, cy: 0.6986, w: 0.0742, z: 58, img: 'cashier', sh: [0.5646, 0.6835, 0.1451, 0.0665], friend: 1},
+      {id: 'shopper', ko: '장 보는 여우', en: 'Shopper', wave: 3, cx: 0.4383, cy: 0.7344, w: 0.0990, z: 62, img: 'shopper', sh: [0.4047, 0.7026, 0.1324, 0.0625], friend: 1},
+      {id: 'kid1', ko: '도넛 먹는 아기 여우', en: 'Donut lover', wave: 3, cx: 0.3983, cy: 0.8483, w: 0.0699, z: 79, img: 'kid1', sh: [0.3729, 0.8175, 0.1102, 0.0534], friend: 1},
+      {id: 'kid2', ko: '우유 마시는 아기 여우', en: 'Milk lover', wave: 3, cx: 0.5781, cy: 0.8967, w: 0.0694, z: 87, img: 'kid2', sh: [0.5371, 0.8649, 0.1091, 0.0504], friend: 1},
+      {id: 'mice', ko: '쿠키 나르는 생쥐', en: 'Tiny helpers', wave: 3, cx: 0.2481, cy: 0.7893, w: 0.1171, z: 83, img: 'mice', sh: [0.1981, 0.7490, 0.1176, 0.0585], friend: 1},
+      {id: 'nap', ko: '낮잠 자는 아기 여우', en: 'Sleepy baby', wave: 3, cx: 0.4997, cy: 0.9415, w: 0.1065, z: 90, img: 'nap', sh: [0.4481, 0.8921, 0.1261, 0.0675], friend: 1},
     ]},
 ];
 const PRAISE = ['Good!', 'Nice!', 'Yay!', 'Super!', 'Wow!', 'Awesome!'];
 
 /* ───────── 그림 불러오기 ───────── */
 const IMG = {};
-const ART_V = '?v=1223';   // 그림을 바꾸면 이 숫자도 바꿔요(패드가 예전 그림을 기억하지 않게)
+const ART_V = '?v=1224';   // 그림을 바꾸면 이 숫자도 바꿔요(패드가 예전 그림을 기억하지 않게)
 function loadImg(key, src) { if (IMG[key] !== undefined) return; IMG[key] = null; const im = new Image(); im.onload = () => { IMG[key] = im; if (typeof G !== 'undefined' && G.scene === 'menu') { clearTimeout(loadImg.t); loadImg.t = setTimeout(() => { if (G.scene === 'menu') renderMenu(); }, 200); } }; im.src = src + ART_V; }
 function loadRoom(r) {
   if (!r.pic) return; const dir = r.pic.replace(/[^/]+$/, '');
   loadImg(r.id + ':bg', r.pic);
-  r.items.forEach(it => (it.vars || [it.img]).forEach(n => loadImg(r.id + ':' + n, dir + n + '.webp')));
+  r.items.forEach(it => { (it.vars || [it.img]).forEach(n => loadImg(r.id + ':' + n, dir + n + '.webp')); if (it.sh) loadImg(r.id + ':' + it.img + '_s', dir + it.img + '_s.webp'); });
 }
 ROOMS.forEach(loadRoom);
 
@@ -346,11 +346,13 @@ function stickerOf(im) {        // 하얀 테두리 스티커
 
 /* 소품 하나 그리기: x,y = 아래 가운데(납작한 것은 가운데), k = 크기 배율, mode: ''|'room'(그림자까지)|'ghost'|'sticker' */
 function drawItem(it, x, y, k = 1, mode = '', v = null, alpha = 1) {
+  const fs = mode === 'room' && it.sh && IMG[room().id + ':' + it.img + '_s'];   // 바닥에 떨어진 그림자: 소품이 통통 뛰어도 바닥에 남아요
+  if (fs) { const s = it.sh; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = alpha; ctx.drawImage(fs, RX + s[0] * RW, RY + s[1] * RH, s[2] * RW, s[3] * RH); ctx.restore(); }
   ctx.save(); ctx.translate(x, y); ctx.globalAlpha = alpha;
   const im = imgOf(it, v);
   if (im) {
     const [w, h] = sizePx(it, v), W2 = w * k, H2 = h * k, src = mode === 'ghost' ? ghostOf(im) : mode === 'sticker' ? stickerOf(im) : im, pad = mode === 'sticker' ? W2 * STK / im.width : 0;
-    if (mode === 'room') { const p = W2 * SHP / im.width; ctx.drawImage(shadowOf(im), -W2 / 2 - p, (it.flat ? -H2 / 2 : -H2) - p, W2 + p * 2, H2 + p * 2); }
+    if (mode === 'room' && !fs) { const p = W2 * SHP / im.width; ctx.drawImage(shadowOf(im), -W2 / 2 - p, (it.flat ? -H2 / 2 : -H2) - p, W2 + p * 2, H2 + p * 2); }
     ctx.drawImage(src, -W2 / 2 - pad, (it.flat ? -H2 / 2 : -H2) - pad, W2 + pad * 2, H2 + pad * 2);
   }
   ctx.restore();
