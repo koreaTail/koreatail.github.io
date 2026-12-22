@@ -159,25 +159,45 @@ const ROOMS = [
       {id: 'chicks', ko: '병아리 삼 남매', en: 'Three chicks', wave: 3, cx: 0.5371, cy: 0.8584, w: 0.1049, z: 82, img: 'chicks', sh: [0.4809, 0.8054, 0.1303, 0.0696], friend: 1},
       {id: 'bath', ko: '거품 목욕 병아리', en: 'Bubble bath', wave: 3, cx: 0.7291, cy: 0.5776, w: 0.0906, z: 48, img: 'bath', sh: [0.6917, 0.5302, 0.0837, 0.0494], friend: 1},
     ]},
-  {id: 'r2', em: '🛁', ko: '욕실', en: 'Bathroom', pic: 'art/r2/room.webp', full: 'art/r2/full.webp', ratio: 950 / 992, win: [.73, .33],
-    waves: ['큰 가구 놓기', '욕실 꾸미기', '목욕 친구 초대'],
+  /* 강아지네 욕실: Claude가 3D로 빚은 방 (antigravity/ssok-room/claude_bakery/bath.py) */
+  /* 강아지네 욕실: Claude가 3D로 빚은 방 (antigravity/ssok-room/claude_bakery/bath.py) */
+  /* 강아지네 욕실: Claude가 3D로 빚은 방 (antigravity/ssok-room/claude_bakery/bath.py) */
+  {id: 'r2', em: '🛁', ko: '강아지네 욕실', en: 'Puppy Bathroom', pic: 'art/r2/room.webp', full: 'art/r2/full.webp', ratio: 944 / 992, win: [.205, .34],
+    waves: ['큰 가구 놓기', '벽 꾸미기', '욕실 물건 놓기', '강아지 친구 초대'],
     items: [
-      {id: 'sink', ko: '세면대', en: 'Sink', wave: 0, cx: 0.2705, cy: 0.6562, w: 0.1874, z: 45, img: 'sink'},
-      {id: 'tub', ko: '욕조', en: 'Bathtub', wave: 0, cx: 0.6616, cy: 0.7278, w: 0.3232, z: 55, img: 'tub'},
-      {id: 'basket', ko: '빨래 바구니', en: 'Basket', wave: 0, cx: 0.8674, cy: 0.7550, w: 0.1305, z: 70, img: 'basket'},
-      {id: 'stool', ko: '발판', en: 'Step stool', wave: 0, cx: 0.1637, cy: 0.7450, w: 0.1400, z: 65, img: 'stool'},
-      {id: 'mat', ko: '욕실 매트', en: 'Bath mat', wave: 1, cx: 0.5063, cy: 0.8256, w: 0.3389, z: 20, img: 'mat'},
-      {id: 'plant', ko: '화분', en: 'Plant', wave: 1, cx: 0.4816, cy: 0.5685, w: 0.1568, z: 40, img: 'plant'},
-      {id: 'robe', ko: '목욕 가운', en: 'Bathrobe', wave: 1, cx: 0.1121, cy: 0.6109, w: 0.1147, z: 30, img: 'robe'},
-      {id: 'mirror', ko: '거울', en: 'Mirror', wave: 1, cx: 0.2347, cy: 0.4163, w: 0.1326, z: 30, img: 'mirror'},
-      {id: 'towels', ko: '수건', en: 'Towels', wave: 1, cx: 0.3947, cy: 0.3821, w: 0.1453, z: 30, img: 'towels'},
-      {id: 'shelf', ko: '샴푸 선반', en: 'Shampoo shelf', wave: 1, cx: 0.5684, cy: 0.3306, w: 0.1221, z: 30, img: 'shelf'},
-      {id: 'soap', ko: '비누', en: 'Soap', wave: 2, cx: 0.2058, cy: 0.4940, w: 0.0326, z: 50, img: 'soap'},
-      {id: 'brush', ko: '칫솔 컵', en: 'Toothbrush', wave: 2, cx: 0.3000, cy: 0.4516, w: 0.0358, z: 50, img: 'brush'},
-      {id: 'boat', ko: '장난감 배', en: 'Boat', wave: 2, cx: 0.3074, cy: 0.8155, w: 0.0968, z: 85, img: 'boat'},
-      {id: 'duck', ko: '고무 오리', en: 'Duck', wave: 2, cx: 0.6263, cy: 0.5585, w: 0.0737, z: 60, img: 'duck'},
-      {id: 'ducklings', ko: '아기 오리', en: 'Ducklings', wave: 2, cx: 0.7116, cy: 0.5938, w: 0.0800, z: 61, img: 'ducklings'},
-      {id: 'puppy', ko: '강아지', en: 'Puppy', wave: 2, cx: 0.4884, cy: 0.7591, w: 0.1600, z: 80, img: 'puppy', friend: 1},
+      {id: 'mat', ko: '구름 매트', en: 'Cloud mat', wave: 0, cx: 0.4550, cy: 0.8291, w: 0.2479, z: 20, img: 'mat', sh: [0.3316, 0.6986, 0.2500, 0.1341]},
+      {id: 'shower', ko: '샤워 부스', en: 'Shower', wave: 0, cx: 0.5072, cy: 0.5968, w: 0.2018, z: 38, img: 'shower', sh: [0.4015, 0.4909, 0.2203, 0.1179]},
+      {id: 'vanity', ko: '세면대', en: 'Sink', wave: 0, cx: 0.6515, cy: 0.6497, w: 0.1928, z: 40, img: 'vanity', sh: [0.5561, 0.5534, 0.2468, 0.1220]},
+      {id: 'washer', ko: '웃는 세탁기', en: 'Washer', wave: 0, cx: 0.7656, cy: 0.6956, w: 0.1382, z: 41, img: 'washer', sh: [0.6886, 0.6200, 0.2055, 0.1018]},
+      {id: 'toilet', ko: '변기', en: 'Toilet', wave: 0, cx: 0.8668, cy: 0.7223, w: 0.1033, z: 42, img: 'toilet', sh: [0.8220, 0.6925, 0.0858, 0.0454]},
+      {id: 'tub', ko: '거품 욕조', en: 'Bubble tub', wave: 0, cx: 0.3305, cy: 0.7112, w: 0.2426, z: 44, img: 'tub', sh: [0.2129, 0.5927, 0.2638, 0.1351]},
+      {id: 'cabinet', ko: '수건장', en: 'Towel shelf', wave: 0, cx: 0.1149, cy: 0.7450, w: 0.1335, z: 60, img: 'cabinet', sh: [0.0434, 0.6754, 0.2172, 0.0998]},
+      {id: 'mirror', ko: '꽃 거울', en: 'Mirror', wave: 1, cx: 0.6849, cy: 0.3735, w: 0.1494, z: 30, img: 'mirror', sh: [0.6102, 0.2692, 0.1642, 0.1200]},
+      {id: 'curtains', ko: '물방울 커튼', en: 'Curtains', wave: 1, cx: 0.2153, cy: 0.4632, w: 0.1817, z: 31, img: 'curtains', sh: [0.1239, 0.2137, 0.1981, 0.2651]},
+      {id: 'shelf', ko: '욕실 선반', en: 'Bath shelf', wave: 1, cx: 0.7961, cy: 0.4471, w: 0.1176, z: 31, img: 'shelf', sh: [0.7362, 0.3669, 0.1345, 0.0958]},
+      {id: 'robes', ko: '목욕 가운', en: 'Bathrobes', wave: 1, cx: 0.3583, cy: 0.3503, w: 0.1107, z: 30, img: 'robes', sh: [0.3019, 0.2248, 0.1271, 0.1411]},
+      {id: 'clock', ko: '오리 시계', en: 'Duck clock', wave: 1, cx: 0.0845, cy: 0.4471, w: 0.0535, z: 30, img: 'clock', sh: [0.0572, 0.3599, 0.0699, 0.1028]},
+      {id: 'picture', ko: '고래 그림', en: 'Whale picture', wave: 1, cx: 0.9115, cy: 0.4551, w: 0.0763, z: 30, img: 'picture', sh: [0.8729, 0.3417, 0.0932, 0.1290]},
+      {id: 'roll', ko: '휴지 걸이', en: 'Toilet paper', wave: 1, cx: 0.9343, cy: 0.6426, w: 0.0498, z: 31, img: 'roll', sh: [0.9089, 0.5837, 0.0657, 0.0736]},
+      {id: 'garland', ko: '별 물방울 장식', en: 'Star garland', wave: 1, cx: 0.7352, cy: 0.3080, w: 0.4322, z: 32, img: 'garland', sh: [0.5191, 0.0605, 0.4470, 0.2631]},
+      {id: 'cups', ko: '칫솔 컵', en: 'Toothbrushes', wave: 2, cx: 0.7074, cy: 0.5292, w: 0.0387, z: 46, img: 'cups', sh: [0.6811, 0.5000, 0.0519, 0.0312]},
+      {id: 'soap', ko: '거품 비누', en: 'Soap', wave: 2, cx: 0.6035, cy: 0.4970, w: 0.0334, z: 47, img: 'soap', sh: [0.5805, 0.4758, 0.0487, 0.0312]},
+      {id: 'laundry', ko: '빨래 바구니', en: 'Laundry', wave: 2, cx: 0.7704, cy: 0.5736, w: 0.0588, z: 46, img: 'laundry', sh: [0.7383, 0.5423, 0.0763, 0.0433]},
+      {id: 'boat', ko: '장난감 배', en: 'Toy boat', wave: 2, cx: 0.2579, cy: 0.6442, w: 0.0530, z: 49, img: 'boat', sh: [0.2299, 0.6230, 0.0625, 0.0383]},
+      {id: 'plant', ko: '동글잎 화분', en: 'Round-leaf plant', wave: 2, cx: 0.7905, cy: 0.7979, w: 0.0969, z: 39, img: 'plant', sh: [0.7617, 0.7712, 0.1028, 0.0444]},
+      {id: 'basin', ko: '거품 대야', en: 'Bubble basin', wave: 2, cx: 0.5093, cy: 0.9183, w: 0.0969, z: 84, img: 'basin', sh: [0.4650, 0.8740, 0.1006, 0.0554]},
+      {id: 'scale', ko: '체중계', en: 'Scale', wave: 2, cx: 0.7095, cy: 0.8251, w: 0.0842, z: 58, img: 'scale', sh: [0.6610, 0.7772, 0.0996, 0.0575]},
+      {id: 'showerpup', ko: '샤워하는 강아지', en: 'Shower puppy', wave: 3, cx: 0.5072, cy: 0.5620, w: 0.0885, z: 39, img: 'showerpup', sh: [0.4725, 0.5222, 0.0943, 0.0494], friend: 1},
+      {id: 'brusher', ko: '이 닦는 강아지', en: 'Brushing puppy', wave: 3, cx: 0.5604, cy: 0.6512, w: 0.0869, z: 50, img: 'brusher', sh: [0.5106, 0.6028, 0.1303, 0.0625], friend: 1},
+      {id: 'reader', ko: '책 보는 강아지', en: 'Reading puppy', wave: 3, cx: 0.8461, cy: 0.6860, w: 0.0694, z: 51, img: 'reader', sh: [0.8051, 0.6976, 0.1112, 0.0544], friend: 1},
+      {id: 'bather', ko: '거품 목욕 강아지', en: 'Bubble bath puppy', wave: 3, cx: 0.3114, cy: 0.6386, w: 0.0794, z: 48, img: 'bather', sh: [0.2744, 0.5927, 0.0900, 0.0504], friend: 1},
+      {id: 'scrubber', ko: '등 미는 강아지', en: 'Scrubbing puppy', wave: 3, cx: 0.3753, cy: 0.6028, w: 0.0832, z: 47, img: 'scrubber', sh: [0.3379, 0.5585, 0.0900, 0.0494], friend: 1},
+      {id: 'mama', ko: '털 말리는 엄마', en: 'Mama dog', wave: 3, cx: 0.5109, cy: 0.7596, w: 0.1022, z: 64, img: 'mama', sh: [0.4788, 0.7278, 0.1271, 0.0615], friend: 1},
+      {id: 'towelpup', ko: '수건 두른 강아지', en: 'Towel puppy', wave: 3, cx: 0.4195, cy: 0.7646, w: 0.0794, z: 72, img: 'towelpup', sh: [0.3845, 0.7369, 0.1081, 0.0544], friend: 1},
+      {id: 'bubbler', ko: '비눗방울 강아지', en: 'Bubble puppy', wave: 3, cx: 0.4010, cy: 0.8730, w: 0.1441, z: 82, img: 'bubbler', sh: [0.3941, 0.8327, 0.1091, 0.0554], friend: 1},
+      {id: 'nap', ko: '낮잠 자는 강아지', en: 'Sleepy puppy', wave: 3, cx: 0.6022, cy: 0.8765, w: 0.1335, z: 74, img: 'nap', sh: [0.5614, 0.8226, 0.1239, 0.0675], friend: 1},
+      {id: 'ducklings', ko: '아기 오리 셋', en: 'Three ducklings', wave: 3, cx: 0.2900, cy: 0.8241, w: 0.1086, z: 80, img: 'ducklings', sh: [0.2309, 0.7651, 0.1356, 0.0716], friend: 1},
+      {id: 'duck', ko: '체중 재는 오리', en: 'Duck on the scale', wave: 3, cx: 0.7103, cy: 0.7989, w: 0.0508, z: 59, img: 'duck', sh: [0.6843, 0.7742, 0.0625, 0.0363], friend: 1},
     ]},
   /* 우주 방: Claude가 코드로 소품을 하나씩 따로 그린 방 (그리는 도구: antigravity/ssok-room/claude_space/draw.py). open: 앞 방을 안 깨도 열려요 */
   {id: 'r3', em: '🚀', ko: '우주 방', en: 'Space Room', pic: 'art/r3/room.webp', full: 'art/r3/full.webp', ratio: 944 / 992, win: [.255, .33], open: 1,
@@ -240,7 +260,7 @@ const PRAISE = ['Good!', 'Nice!', 'Yay!', 'Super!', 'Wow!', 'Awesome!'];
 
 /* ───────── 그림 불러오기 ───────── */
 const IMG = {};
-const ART_V = '?v=1227';   // 그림을 바꾸면 이 숫자도 바꿔요(패드가 예전 그림을 기억하지 않게)
+const ART_V = '?v=1228';   // 그림을 바꾸면 이 숫자도 바꿔요(패드가 예전 그림을 기억하지 않게)
 function loadImg(key, src) { if (IMG[key] !== undefined) return; IMG[key] = null; const im = new Image(); im.onload = () => { IMG[key] = im; if (typeof G !== 'undefined' && G.scene === 'menu') { clearTimeout(loadImg.t); loadImg.t = setTimeout(() => { if (G.scene === 'menu') renderMenu(); }, 200); } }; im.src = src + ART_V; }
 function loadRoom(r) {
   if (!r.pic) return; const dir = r.pic.replace(/[^/]+$/, '');
