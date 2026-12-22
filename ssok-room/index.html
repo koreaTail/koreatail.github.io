@@ -92,15 +92,15 @@ const cv = $('cv'), ctx = cv.getContext('2d');
 
 /* ───────── 방과 소품 자리 ─────────
    그림 방(pic): 배경 그림 위에 cx(가로 가운데)·cy(아래 끝)·w(너비)를 배경 크기 비율로. z 가 클수록 앞.
-     img: 소품 그림 / friend: 완성하면 춤춰요 / full: 처음에 보여 주는 완성된 방 */
+     img: 소품 그림 / guide: 자리 그림자를 보여 주는 큰 가구(나머지는 숨겨요) / friend: 완성하면 춤춰요 / full: 처음에 보여 주는 완성된 방 */
 const ROOMS = [
   {id: 'r0', em: '🧸', ko: '곰돌이 방', en: 'Bear Room', pic: 'art/r0/room.webp', full: 'art/r0/full.webp', ratio: 944 / 992, win: [.26, .34],
-    waves: ['큰 가구 놓기', '벽 꾸미기', '친구 초대하기'],
+    waves: ['큰 가구 놓기', '벽 꾸미기', '작은 물건 놓기', '친구 초대하기'],
     items: [
-      {id: 'wardrobe', ko: '옷장', en: 'Wardrobe', wave: 0, cx: 0.8411, cy: 0.7520, w: 0.2161, z: 55, img: 'wardrobe'},
-      {id: 'desk', ko: '책상', en: 'Desk', wave: 0, cx: 0.1520, cy: 0.7712, w: 0.2087, z: 60, img: 'desk'},
-      {id: 'bed', ko: '침대', en: 'Bed', wave: 0, cx: 0.3824, cy: 0.7268, w: 0.3114, z: 50, img: 'bed'},
-      {id: 'rug', ko: '꽃 러그', en: 'Rug', wave: 0, cx: 0.5604, cy: 0.8478, w: 0.2648, z: 20, img: 'rug'},
+      {id: 'bed', ko: '침대', en: 'Bed', wave: 0, cx: 0.3824, cy: 0.7268, w: 0.3114, z: 50, img: 'bed', guide: 1},
+      {id: 'wardrobe', ko: '옷장', en: 'Wardrobe', wave: 0, cx: 0.8411, cy: 0.7520, w: 0.2161, z: 55, img: 'wardrobe', guide: 1},
+      {id: 'desk', ko: '책상', en: 'Desk', wave: 0, cx: 0.1520, cy: 0.7712, w: 0.2087, z: 60, img: 'desk', guide: 1},
+      {id: 'rug', ko: '꽃 러그', en: 'Rug', wave: 0, cx: 0.5604, cy: 0.8478, w: 0.2648, z: 20, img: 'rug', guide: 1},
       {id: 'curtain', ko: '커튼', en: 'Curtains', wave: 1, cx: 0.2696, cy: 0.5292, w: 0.2383, z: 30, img: 'curtain'},
       {id: 'shelf', ko: '벽선반', en: 'Shelf', wave: 1, cx: 0.6356, cy: 0.3770, w: 0.1780, z: 30, img: 'shelf'},
       {id: 'plant', ko: '화분', en: 'Plant', wave: 1, cx: 0.4968, cy: 0.5323, w: 0.1102, z: 35, img: 'plant'},
@@ -110,27 +110,49 @@ const ROOMS = [
       {id: 'photos', ko: '사진 줄', en: 'Photos', wave: 1, cx: 0.6435, cy: 0.4466, w: 0.1960, z: 31, img: 'photos'},
       {id: 'mobile', ko: '별 모빌', en: 'Star mobile', wave: 1, cx: 0.4386, cy: 0.3427, w: 0.0932, z: 32, img: 'mobile'},
       {id: 'toybox', ko: '장난감 상자', en: 'Toy box', wave: 1, cx: 0.6886, cy: 0.6562, w: 0.1462, z: 40, img: 'toybox'},
+      {id: 'lights', ko: '알전구 줄', en: 'Fairy lights', wave: 1, cx: 0.2683, cy: 0.2787, w: 0.4285, z: 29, img: 'm_lights', sh: [0.0540, 0.0544, 0.4428, 0.2399]},
+      {id: 'heartclock', ko: '하트 시계', en: 'Heart clock', wave: 1, cx: 0.0959, cy: 0.3523, w: 0.0413, z: 30, img: 'm_heartclock', sh: [0.0742, 0.3065, 0.0583, 0.0605]},
+      {id: 'bearpic', ko: '곰 그림', en: 'Bear picture', wave: 1, cx: 0.7998, cy: 0.3931, w: 0.0646, z: 30, img: 'm_bearpic', sh: [0.7659, 0.3014, 0.0826, 0.1069]},
+      {id: 'butterflies', ko: '나비 스티커', en: 'Butterflies', wave: 1, cx: 0.8978, cy: 0.4274, w: 0.1028, z: 31, img: 'm_butterflies', sh: [0.8464, 0.3468, 0.1186, 0.0948]},
+      {id: 'hat', ko: '밀짚모자', en: 'Straw hat', wave: 1, cx: 0.6245, cy: 0.4894, w: 0.0445, z: 31, img: 'm_hat', sh: [0.6017, 0.4405, 0.0614, 0.0645]},
       {id: 'lamp', ko: '토끼 등', en: 'Bunny lamp', wave: 2, cx: 0.0906, cy: 0.6452, w: 0.0498, z: 65, img: 'lamp'},
       {id: 'cake', ko: '케이크', en: 'Cake', wave: 2, cx: 0.1706, cy: 0.6190, w: 0.0636, z: 66, img: 'cake'},
       {id: 'books', ko: '그림책', en: 'Books', wave: 2, cx: 0.3257, cy: 0.8226, w: 0.1070, z: 72, img: 'books'},
       {id: 'blocks', ko: '블록 탑', en: 'Blocks', wave: 2, cx: 0.4237, cy: 0.9032, w: 0.1017, z: 74, img: 'blocks'},
       {id: 'cushion', ko: '하트 방석', en: 'Heart cushion', wave: 2, cx: 0.5715, cy: 0.5716, w: 0.0879, z: 38, img: 'cushion'},
-      {id: 'teddy', ko: '곰돌이', en: 'Teddy', wave: 2, cx: 0.5747, cy: 0.7883, w: 0.1070, z: 80, img: 'teddy', friend: 1},
-      {id: 'penguin', ko: '펭귄', en: 'Penguin', wave: 2, cx: 0.6965, cy: 0.8347, w: 0.1133, z: 85, img: 'penguin', friend: 1},
+      {id: 'pencils', ko: '연필꽂이', en: 'Pencils', wave: 2, cx: 0.2058, cy: 0.6179, w: 0.0217, z: 64, img: 'm_pencils', sh: [0.1875, 0.5998, 0.0487, 0.0282]},
+      {id: 'suitcase', ko: '여행 가방', en: 'Suitcase', wave: 2, cx: 0.8387, cy: 0.4733, w: 0.0736, z: 57, img: 'm_suitcase', sh: [0.8040, 0.4355, 0.0763, 0.0444]},
+      {id: 'gift', ko: '선물 상자', en: 'Gift box', wave: 2, cx: 0.6128, cy: 0.6719, w: 0.0689, z: 45, img: 'm_gift', sh: [0.5805, 0.6371, 0.0794, 0.0433]},
+      {id: 'car', ko: '노란 자동차', en: 'Toy car', wave: 2, cx: 0.6692, cy: 0.7036, w: 0.0556, z: 46, img: 'm_car', sh: [0.6345, 0.6683, 0.0763, 0.0444]},
+      {id: 'slippers', ko: '분홍 슬리퍼', en: 'Slippers', wave: 2, cx: 0.5053, cy: 0.7056, w: 0.0381, z: 52, img: 'm_slippers', sh: [0.4767, 0.6794, 0.0593, 0.0373]},
+      {id: 'schoolbag', ko: '책가방', en: 'Backpack', wave: 2, cx: 0.2812, cy: 0.7167, w: 0.0360, z: 61, img: 'm_schoolbag', sh: [0.2521, 0.6915, 0.0784, 0.0433]},
+      {id: 'robot', ko: '장난감 로봇', en: 'Toy robot', wave: 2, cx: 0.3925, cy: 0.7586, w: 0.0487, z: 71, img: 'm_robot', sh: [0.3602, 0.7329, 0.0816, 0.0433]},
+      {id: 'bin', ko: '휴지통', en: 'Bin', wave: 2, cx: 0.2442, cy: 0.8034, w: 0.0350, z: 73, img: 'm_bin', sh: [0.2172, 0.7792, 0.0699, 0.0393]},
+      {id: 'rings', ko: '고리 쌓기', en: 'Stacking rings', wave: 2, cx: 0.3419, cy: 0.8679, w: 0.0387, z: 82, img: 'm_rings', sh: [0.3136, 0.8397, 0.0805, 0.0433]},
+      {id: 'openbook', ko: '펼친 그림책', en: 'Storybook', wave: 2, cx: 0.4910, cy: 0.8009, w: 0.0784, z: 78, img: 'm_openbook', sh: [0.4566, 0.7601, 0.0699, 0.0423]},
+      {id: 'teaset', ko: '소꿉놀이 찻잔', en: 'Tea set', wave: 2, cx: 0.6083, cy: 0.8362, w: 0.0810, z: 86, img: 'm_teaset', sh: [0.5742, 0.7954, 0.0752, 0.0444]},
+      {id: 'ball', ko: '알록달록 공', en: 'Ball', wave: 2, cx: 0.5824, cy: 0.8821, w: 0.0376, z: 88, img: 'm_ball', sh: [0.5561, 0.8609, 0.0678, 0.0383]},
+      {id: 'drum', ko: '작은북', en: 'Drum', wave: 2, cx: 0.6412, cy: 0.8720, w: 0.0418, z: 87, img: 'm_drum', sh: [0.6133, 0.8448, 0.0678, 0.0383]},
+      {id: 'train', ko: '꼬마 기차', en: 'Toy train', wave: 2, cx: 0.5148, cy: 0.9395, w: 0.1123, z: 92, img: 'm_train', sh: [0.4756, 0.8891, 0.0943, 0.0524]},
+      {id: 'teddy', ko: '곰돌이', en: 'Teddy', wave: 3, cx: 0.5747, cy: 0.7883, w: 0.1070, z: 80, img: 'teddy', friend: 1},
+      {id: 'penguin', ko: '펭귄', en: 'Penguin', wave: 3, cx: 0.6965, cy: 0.8347, w: 0.1133, z: 85, img: 'penguin', friend: 1},
+      {id: 'bedcat', ko: '잠자는 고양이', en: 'Sleepy kitten', wave: 3, cx: 0.4544, cy: 0.5887, w: 0.0837, z: 56, img: 'm_bedcat', sh: [0.4142, 0.5484, 0.0890, 0.0514], friend: 1},
+      {id: 'mouse', ko: '책 읽는 생쥐', en: 'Reading mouse', wave: 3, cx: 0.3313, cy: 0.7374, w: 0.0450, z: 73, img: 'm_mouse', sh: [0.3146, 0.7157, 0.0487, 0.0302], friend: 1},
+      {id: 'chick', ko: '리본 병아리', en: 'Ribbon chick', wave: 3, cx: 0.5138, cy: 0.8765, w: 0.0413, z: 90, img: 'm_chick', sh: [0.4894, 0.8528, 0.0667, 0.0373], friend: 1},
     ]},
   /* 세 방 모두: Antigravity가 완성된 방을 그리고 소품을 몇 개씩 지운 그림을 차례로 그렸어요. 앞뒤 그림을 비교해 잘라서 자리가 원래 그림 그대로예요 */
   /* 고양이네 부엌: Claude가 3D로 빚은 방 (antigravity/ssok-room/claude_bakery/kitchen.py) */
   {id: 'r1', em: '🍰', ko: '고양이네 부엌', en: 'Cat Kitchen', pic: 'art/r1/room.webp', full: 'art/r1/full.webp', ratio: 944 / 992, win: [.79, .36],
     waves: ['큰 가구 놓기', '벽 꾸미기', '맛있는 물건 놓기', '고양이 친구 초대'],
     items: [
+      {id: 'fridge', ko: '분홍 냉장고', en: 'Fridge', wave: 0, cx: 0.5066, cy: 0.5751, w: 0.1478, z: 38, img: 'fridge', sh: [0.4227, 0.4909, 0.2458, 0.1179], guide: 1},
+      {id: 'sink', ko: '싱크대', en: 'Kitchen sink', wave: 0, cx: 0.7370, cy: 0.7137, w: 0.2537, z: 42, img: 'sink', sh: [0.6112, 0.5837, 0.3104, 0.1532], guide: 1},
+      {id: 'hutch', ko: '그릇장', en: 'Dish cabinet', wave: 0, cx: 0.3565, cy: 0.6436, w: 0.1981, z: 43, img: 'hutch', sh: [0.2532, 0.5413, 0.2532, 0.1250], guide: 1},
+      {id: 'island', ko: '조리대', en: 'Kitchen island', wave: 0, cx: 0.5776, cy: 0.8095, w: 0.2007, z: 60, img: 'island', sh: [0.4746, 0.7067, 0.2468, 0.1240], guide: 1},
+      {id: 'table', ko: '식탁', en: 'Dining table', wave: 0, cx: 0.2863, cy: 0.7460, w: 0.1721, z: 72, img: 'table', sh: [0.2288, 0.6855, 0.1833, 0.1018], guide: 1},
       {id: 'rug', ko: '체리 러그', en: 'Cherry rug', wave: 0, cx: 0.4693, cy: 0.9032, w: 0.2860, z: 20, img: 'rug', sh: [0.2977, 0.7389, 0.3443, 0.1825]},
-      {id: 'fridge', ko: '분홍 냉장고', en: 'Fridge', wave: 0, cx: 0.5066, cy: 0.5751, w: 0.1478, z: 38, img: 'fridge', sh: [0.4227, 0.4909, 0.2458, 0.1179]},
       {id: 'stove', ko: '오븐', en: 'Oven', wave: 0, cx: 0.6041, cy: 0.6225, w: 0.1637, z: 40, img: 'stove', sh: [0.5201, 0.5383, 0.2246, 0.1109]},
-      {id: 'sink', ko: '싱크대', en: 'Kitchen sink', wave: 0, cx: 0.7370, cy: 0.7137, w: 0.2537, z: 42, img: 'sink', sh: [0.6112, 0.5837, 0.3104, 0.1532]},
       {id: 'pantry', ko: '간식 찬장', en: 'Pantry', wave: 0, cx: 0.8837, cy: 0.7495, w: 0.1425, z: 44, img: 'pantry', sh: [0.8125, 0.6764, 0.1589, 0.0837]},
-      {id: 'hutch', ko: '그릇장', en: 'Dish cabinet', wave: 0, cx: 0.3565, cy: 0.6436, w: 0.1981, z: 43, img: 'hutch', sh: [0.2532, 0.5413, 0.2532, 0.1250]},
-      {id: 'island', ko: '조리대', en: 'Kitchen island', wave: 0, cx: 0.5776, cy: 0.8095, w: 0.2007, z: 60, img: 'island', sh: [0.4746, 0.7067, 0.2468, 0.1240]},
-      {id: 'table', ko: '식탁', en: 'Dining table', wave: 0, cx: 0.2863, cy: 0.7460, w: 0.1721, z: 72, img: 'table', sh: [0.2288, 0.6855, 0.1833, 0.1018]},
       {id: 'hood', ko: '환기 후드', en: 'Range hood', wave: 1, cx: 0.6173, cy: 0.3810, w: 0.1478, z: 41, img: 'hood', sh: [0.5424, 0.1250, 0.1642, 0.2712]},
       {id: 'curtains', ko: '체크 커튼', en: 'Curtains', wave: 1, cx: 0.7831, cy: 0.4990, w: 0.1933, z: 34, img: 'curtains', sh: [0.6854, 0.2440, 0.2097, 0.2712]},
       {id: 'clock', ko: '고양이 시계', en: 'Cat clock', wave: 1, cx: 0.3255, cy: 0.2944, w: 0.0641, z: 30, img: 'clock', sh: [0.2924, 0.2087, 0.0816, 0.1018]},
@@ -139,6 +161,8 @@ const ROOMS = [
       {id: 'plant', ko: '걸이 화분', en: 'Hanging plant', wave: 1, cx: 0.0898, cy: 0.4410, w: 0.0609, z: 33, img: 'plant', sh: [0.0593, 0.2853, 0.0752, 0.1714]},
       {id: 'flags', ko: '알록달록 깃발', en: 'Party flags', wave: 1, cx: 0.2744, cy: 0.2954, w: 0.4142, z: 32, img: 'flags', sh: [0.0667, 0.0585, 0.4290, 0.2500]},
       {id: 'picture', ko: '물고기 그림', en: 'Fish picture', wave: 1, cx: 0.9182, cy: 0.4284, w: 0.0715, z: 30, img: 'picture', sh: [0.8814, 0.3206, 0.0890, 0.1230]},
+      {id: 'plates', ko: '벽 접시', en: 'Wall plates', wave: 1, cx: 0.7871, cy: 0.2853, w: 0.1451, z: 30, img: 'm_plates', sh: [0.7140, 0.1875, 0.1610, 0.1139]},
+      {id: 'apron', ko: '앞치마 걸이', en: 'Apron', wave: 1, cx: 0.1001, cy: 0.5963, w: 0.0392, z: 31, img: 'm_apron', sh: [0.0794, 0.5262, 0.0561, 0.0837]},
       {id: 'pot', ko: '보글보글 냄비', en: 'Soup pot', wave: 2, cx: 0.5998, cy: 0.4854, w: 0.1446, z: 46, img: 'pot', sh: [0.5371, 0.4546, 0.1409, 0.0464]},
       {id: 'toaster', ko: '웃는 토스터', en: 'Toaster', wave: 2, cx: 0.7998, cy: 0.5917, w: 0.0477, z: 47, img: 'toaster', sh: [0.7669, 0.5595, 0.0752, 0.0423]},
       {id: 'vase', ko: '꽃병', en: 'Flowers', wave: 2, cx: 0.6851, cy: 0.5186, w: 0.0408, z: 46, img: 'vase', sh: [0.6684, 0.5020, 0.0466, 0.0272]},
@@ -149,6 +173,12 @@ const ROOMS = [
       {id: 'cake', ko: '딸기 케이크', en: 'Strawberry cake', wave: 2, cx: 0.3218, cy: 0.6522, w: 0.0673, z: 74, img: 'cake', sh: [0.2934, 0.6250, 0.0699, 0.0403]},
       {id: 'teapot', ko: '찻주전자', en: 'Teapot', wave: 2, cx: 0.2818, cy: 0.6830, w: 0.1483, z: 76, img: 'teapot', sh: [0.2034, 0.6573, 0.1610, 0.0383]},
       {id: 'crate', ko: '채소 상자', en: 'Veggie box', wave: 2, cx: 0.7913, cy: 0.8049, w: 0.1017, z: 62, img: 'crate', sh: [0.7352, 0.7470, 0.1282, 0.0665]},
+      {id: 'cereal', ko: '시리얼', en: 'Cereal', wave: 2, cx: 0.5072, cy: 0.3226, w: 0.0588, z: 39, img: 'm_cereal', sh: [0.4746, 0.2903, 0.0625, 0.0373]},
+      {id: 'cactus', ko: '꼬마 선인장', en: 'Tiny cactus', wave: 2, cx: 0.7606, cy: 0.4546, w: 0.0222, z: 45, img: 'm_cactus', sh: [0.7458, 0.4385, 0.0371, 0.0252]},
+      {id: 'sack', ko: '밀가루 자루', en: 'Flour sack', wave: 2, cx: 0.1046, cy: 0.7344, w: 0.0535, z: 74, img: 'm_sack', sh: [0.0699, 0.7016, 0.0922, 0.0494]},
+      {id: 'milkcan', ko: '우유 통', en: 'Milk can', wave: 2, cx: 0.2370, cy: 0.8014, w: 0.0493, z: 78, img: 'm_milkcan', sh: [0.2055, 0.7732, 0.0858, 0.0454]},
+      {id: 'bowls', ko: '고양이 밥그릇', en: 'Cat bowls', wave: 2, cx: 0.2884, cy: 0.8427, w: 0.0651, z: 79, img: 'm_bowls', sh: [0.2468, 0.8014, 0.0869, 0.0504]},
+      {id: 'cookbook', ko: '요리책', en: 'Cookbooks', wave: 2, cx: 0.6382, cy: 0.7172, w: 0.0519, z: 61, img: 'm_cookbook', sh: [0.6112, 0.6875, 0.0593, 0.0363]},
       {id: 'mom', ko: '엄마 고양이', en: 'Mama cat', wave: 3, cx: 0.6602, cy: 0.7087, w: 0.1001, z: 58, img: 'mom', sh: [0.6218, 0.7167, 0.1282, 0.0605], friend: 1},
       {id: 'chef', ko: '요리사 고양이', en: 'Chef cat', wave: 3, cx: 0.4939, cy: 0.6270, w: 0.0906, z: 50, img: 'chef', sh: [0.4502, 0.5796, 0.1367, 0.0625], friend: 1},
       {id: 'kid1', ko: '밥 먹는 아기 고양이', en: 'Hungry kitten', wave: 3, cx: 0.1817, cy: 0.7500, w: 0.0689, z: 70, img: 'kid1', sh: [0.1451, 0.7117, 0.1144, 0.0544], friend: 1},
@@ -158,21 +188,19 @@ const ROOMS = [
       {id: 'cat', ko: '냄비 속 고양이', en: 'Cat in a pot', wave: 3, cx: 0.5101, cy: 0.9375, w: 0.1388, z: 90, img: 'cat', sh: [0.4417, 0.8841, 0.1261, 0.0675], friend: 1},
       {id: 'chicks', ko: '병아리 삼 남매', en: 'Three chicks', wave: 3, cx: 0.5371, cy: 0.8584, w: 0.1049, z: 82, img: 'chicks', sh: [0.4809, 0.8054, 0.1303, 0.0696], friend: 1},
       {id: 'bath', ko: '거품 목욕 병아리', en: 'Bubble bath', wave: 3, cx: 0.7291, cy: 0.5776, w: 0.0906, z: 48, img: 'bath', sh: [0.6917, 0.5302, 0.0837, 0.0494], friend: 1},
+      {id: 'mouse', ko: '치즈 든 생쥐', en: 'Cheese mouse', wave: 3, cx: 0.4756, cy: 0.7117, w: 0.0498, z: 73, img: 'm_mouse', sh: [0.4470, 0.6875, 0.0731, 0.0393], friend: 1},
     ]},
-  /* 강아지네 욕실: Claude가 3D로 빚은 방 (antigravity/ssok-room/claude_bakery/bath.py) */
-  /* 강아지네 욕실: Claude가 3D로 빚은 방 (antigravity/ssok-room/claude_bakery/bath.py) */
-  /* 강아지네 욕실: Claude가 3D로 빚은 방 (antigravity/ssok-room/claude_bakery/bath.py) */
   /* 강아지네 욕실: Claude가 3D로 빚은 방 (antigravity/ssok-room/claude_bakery/bath.py) */
   {id: 'r2', em: '🛁', ko: '강아지네 욕실', en: 'Puppy Bathroom', pic: 'art/r2/room.webp', full: 'art/r2/full.webp', ratio: 944 / 992, win: [.205, .34],
     waves: ['큰 가구 놓기', '벽 꾸미기', '욕실 물건 놓기', '강아지 친구 초대'],
     items: [
+      {id: 'tub', ko: '거품 욕조', en: 'Bubble tub', wave: 0, cx: 0.3305, cy: 0.7112, w: 0.2426, z: 44, img: 'tub', sh: [0.2129, 0.5927, 0.2638, 0.1351], guide: 1},
+      {id: 'shower', ko: '샤워 부스', en: 'Shower', wave: 0, cx: 0.5072, cy: 0.5968, w: 0.2018, z: 38, img: 'shower', sh: [0.4015, 0.4909, 0.2203, 0.1179], guide: 1},
+      {id: 'vanity', ko: '세면대', en: 'Sink', wave: 0, cx: 0.6515, cy: 0.6497, w: 0.1928, z: 40, img: 'vanity', sh: [0.5561, 0.5534, 0.2468, 0.1220], guide: 1},
+      {id: 'cabinet', ko: '수건장', en: 'Towel shelf', wave: 0, cx: 0.1149, cy: 0.7450, w: 0.1335, z: 60, img: 'cabinet', sh: [0.0434, 0.6754, 0.2172, 0.0998], guide: 1},
       {id: 'mat', ko: '구름 매트', en: 'Cloud mat', wave: 0, cx: 0.4550, cy: 0.8291, w: 0.2479, z: 20, img: 'mat', sh: [0.3316, 0.6986, 0.2500, 0.1341]},
-      {id: 'shower', ko: '샤워 부스', en: 'Shower', wave: 0, cx: 0.5072, cy: 0.5968, w: 0.2018, z: 38, img: 'shower', sh: [0.4015, 0.4909, 0.2203, 0.1179]},
-      {id: 'vanity', ko: '세면대', en: 'Sink', wave: 0, cx: 0.6515, cy: 0.6497, w: 0.1928, z: 40, img: 'vanity', sh: [0.5561, 0.5534, 0.2468, 0.1220]},
       {id: 'washer', ko: '웃는 세탁기', en: 'Washer', wave: 0, cx: 0.7656, cy: 0.6951, w: 0.1382, z: 41, img: 'washer', sh: [0.6886, 0.6200, 0.2055, 0.1018]},
       {id: 'toilet', ko: '변기', en: 'Toilet', wave: 0, cx: 0.8668, cy: 0.7223, w: 0.1033, z: 42, img: 'toilet', sh: [0.8220, 0.6925, 0.0858, 0.0454]},
-      {id: 'tub', ko: '거품 욕조', en: 'Bubble tub', wave: 0, cx: 0.3305, cy: 0.7112, w: 0.2426, z: 44, img: 'tub', sh: [0.2129, 0.5927, 0.2638, 0.1351]},
-      {id: 'cabinet', ko: '수건장', en: 'Towel shelf', wave: 0, cx: 0.1149, cy: 0.7450, w: 0.1335, z: 60, img: 'cabinet', sh: [0.0434, 0.6754, 0.2172, 0.0998]},
       {id: 'mirror', ko: '꽃 거울', en: 'Mirror', wave: 1, cx: 0.6849, cy: 0.3735, w: 0.1494, z: 30, img: 'mirror', sh: [0.6102, 0.2692, 0.1642, 0.1200]},
       {id: 'curtains', ko: '물방울 커튼', en: 'Curtains', wave: 1, cx: 0.2153, cy: 0.4632, w: 0.1817, z: 31, img: 'curtains', sh: [0.1239, 0.2137, 0.1981, 0.2651]},
       {id: 'shelf', ko: '욕실 선반', en: 'Bath shelf', wave: 1, cx: 0.7961, cy: 0.4471, w: 0.1176, z: 31, img: 'shelf', sh: [0.7362, 0.3669, 0.1345, 0.0958]},
@@ -181,6 +209,10 @@ const ROOMS = [
       {id: 'picture', ko: '고래 그림', en: 'Whale picture', wave: 1, cx: 0.9115, cy: 0.4551, w: 0.0763, z: 30, img: 'picture', sh: [0.8729, 0.3417, 0.0932, 0.1290]},
       {id: 'roll', ko: '휴지 걸이', en: 'Toilet paper', wave: 1, cx: 0.9343, cy: 0.6426, w: 0.0498, z: 31, img: 'roll', sh: [0.9089, 0.5837, 0.0657, 0.0736]},
       {id: 'garland', ko: '별 물방울 장식', en: 'Star garland', wave: 1, cx: 0.7352, cy: 0.3080, w: 0.4322, z: 32, img: 'garland', sh: [0.5191, 0.0605, 0.4470, 0.2631]},
+      {id: 'buoy', ko: '구명 튜브', en: 'Life ring', wave: 1, cx: 0.4489, cy: 0.1835, w: 0.0482, z: 30, img: 'm_buoy', sh: [0.4237, 0.1260, 0.0657, 0.0736]},
+      {id: 'shells', ko: '불가사리와 조개', en: 'Seashells', wave: 1, cx: 0.1271, cy: 0.3493, w: 0.1271, z: 30, img: 'm_shells', sh: [0.0646, 0.2248, 0.1419, 0.1371]},
+      {id: 'poster', ko: '양치 포스터', en: 'Brush poster', wave: 1, cx: 0.5808, cy: 0.2550, w: 0.0651, z: 30, img: 'm_poster', sh: [0.5477, 0.1562, 0.0816, 0.1139]},
+      {id: 'handtowel', ko: '손수건 걸이', en: 'Hand towel', wave: 1, cx: 0.9070, cy: 0.5393, w: 0.0514, z: 31, img: 'm_handtowel', sh: [0.8814, 0.4839, 0.0646, 0.0706]},
       {id: 'cups', ko: '칫솔 컵', en: 'Toothbrushes', wave: 2, cx: 0.7074, cy: 0.5292, w: 0.0387, z: 46, img: 'cups', sh: [0.6811, 0.5000, 0.0519, 0.0312]},
       {id: 'soap', ko: '거품 비누', en: 'Soap', wave: 2, cx: 0.6035, cy: 0.4970, w: 0.0334, z: 47, img: 'soap', sh: [0.5805, 0.4758, 0.0487, 0.0312]},
       {id: 'laundry', ko: '빨래 바구니', en: 'Laundry', wave: 2, cx: 0.7704, cy: 0.5736, w: 0.0588, z: 46, img: 'laundry', sh: [0.7383, 0.5423, 0.0763, 0.0433]},
@@ -188,6 +220,10 @@ const ROOMS = [
       {id: 'plant', ko: '동글잎 화분', en: 'Round-leaf plant', wave: 2, cx: 0.2026, cy: 0.7928, w: 0.0969, z: 78, img: 'plant', sh: [0.1737, 0.7671, 0.1229, 0.0585]},
       {id: 'basin', ko: '거품 대야', en: 'Bubble basin', wave: 2, cx: 0.5093, cy: 0.9183, w: 0.0969, z: 84, img: 'basin', sh: [0.4650, 0.8740, 0.1006, 0.0554]},
       {id: 'scale', ko: '체중계', en: 'Scale', wave: 2, cx: 0.7402, cy: 0.8120, w: 0.0842, z: 58, img: 'scale', sh: [0.6917, 0.7641, 0.0996, 0.0575]},
+      {id: 'slippers', ko: '욕실 슬리퍼', en: 'Bath slippers', wave: 2, cx: 0.8194, cy: 0.7807, w: 0.0403, z: 56, img: 'm_slippers', sh: [0.7924, 0.7530, 0.0593, 0.0373]},
+      {id: 'bucket', ko: '장난감 양동이', en: 'Toy bucket', wave: 2, cx: 0.3522, cy: 0.8725, w: 0.0392, z: 81, img: 'm_bucket', sh: [0.3231, 0.8468, 0.0752, 0.0423]},
+      {id: 'rolls', ko: '휴지 탑', en: 'Paper rolls', wave: 2, cx: 0.9089, cy: 0.7475, w: 0.0360, z: 43, img: 'm_rolls', sh: [0.8845, 0.7198, 0.0689, 0.0363]},
+      {id: 'bottles', ko: '거품 비누병', en: 'Bubble bottles', wave: 2, cx: 0.0895, cy: 0.5776, w: 0.0318, z: 61, img: 'm_bottles', sh: [0.0699, 0.5595, 0.0456, 0.0292]},
       {id: 'showerpup', ko: '샤워하는 강아지', en: 'Shower puppy', wave: 3, cx: 0.5072, cy: 0.5620, w: 0.0885, z: 39, img: 'showerpup', sh: [0.4725, 0.5222, 0.0943, 0.0494], friend: 1},
       {id: 'brusher', ko: '이 닦는 강아지', en: 'Brushing puppy', wave: 3, cx: 0.5604, cy: 0.6512, w: 0.0869, z: 50, img: 'brusher', sh: [0.5106, 0.6028, 0.1303, 0.0625], friend: 1},
       {id: 'reader', ko: '책 보는 강아지', en: 'Reading puppy', wave: 3, cx: 0.8461, cy: 0.6860, w: 0.0694, z: 51, img: 'reader', sh: [0.8051, 0.6976, 0.1112, 0.0544], friend: 1},
@@ -199,39 +235,65 @@ const ROOMS = [
       {id: 'nap', ko: '낮잠 자는 강아지', en: 'Sleepy puppy', wave: 3, cx: 0.6022, cy: 0.8765, w: 0.1335, z: 74, img: 'nap', sh: [0.5614, 0.8226, 0.1239, 0.0675], friend: 1},
       {id: 'ducklings', ko: '아기 오리 셋', en: 'Three ducklings', wave: 3, cx: 0.2900, cy: 0.8241, w: 0.1086, z: 80, img: 'ducklings', sh: [0.2309, 0.7651, 0.1356, 0.0716], friend: 1},
       {id: 'duck', ko: '체중 재는 오리', en: 'Duck on the scale', wave: 3, cx: 0.7405, cy: 0.7858, w: 0.0508, z: 59, img: 'duck', sh: [0.7150, 0.7611, 0.0625, 0.0363], friend: 1},
+      {id: 'mouse', ko: '때 미는 생쥐', en: 'Scrubby mouse', wave: 3, cx: 0.4709, cy: 0.6784, w: 0.0540, z: 51, img: 'm_mouse', sh: [0.4470, 0.6542, 0.0731, 0.0393], friend: 1},
+      {id: 'frog', ko: '꼬마 개구리', en: 'Little frog', wave: 3, cx: 0.7066, cy: 0.8448, w: 0.0424, z: 62, img: 'm_frog', sh: [0.6811, 0.8165, 0.0678, 0.0383], friend: 1},
     ]},
   /* 우주 방: Claude가 코드로 소품을 하나씩 따로 그린 방 (그리는 도구: antigravity/ssok-room/claude_space/draw.py). open: 앞 방을 안 깨도 열려요 */
   {id: 'r3', em: '🚀', ko: '우주 방', en: 'Space Room', pic: 'art/r3/room.webp', full: 'art/r3/full.webp', ratio: 944 / 992, win: [.255, .33], open: 1,
-    waves: ['큰 가구 놓기', '벽과 하늘 꾸미기', '우주 친구 초대'],
+    waves: ['큰 가구 놓기', '벽과 하늘 꾸미기', '우주 물건 놓기', '우주 친구 초대'],
     items: [
-      {id: 'rug', ko: '달 러그', en: 'Moon rug', wave: 0, cx: 0.4754, cy: 0.8695, w: 0.3035, z: 20, img: 'rug'},
-      {id: 'rocket', ko: '로켓', en: 'Rocket', wave: 0, cx: 0.5011, cy: 0.5857, w: 0.1758, z: 40, img: 'rocket'},
-      {id: 'bed', ko: '우주 침대', en: 'Space bed', wave: 0, cx: 0.7233, cy: 0.7888, w: 0.3914, z: 50, img: 'bed'},
-      {id: 'console', ko: '조종석 책상', en: 'Control desk', wave: 0, cx: 0.2738, cy: 0.7258, w: 0.2966, z: 55, img: 'console'},
+      {id: 'rocket', ko: '로켓', en: 'Rocket', wave: 0, cx: 0.5011, cy: 0.5857, w: 0.1758, z: 40, img: 'rocket', guide: 1},
+      {id: 'bed', ko: '우주 침대', en: 'Space bed', wave: 0, cx: 0.7233, cy: 0.7888, w: 0.3914, z: 50, img: 'bed', guide: 1},
+      {id: 'console', ko: '조종석 책상', en: 'Control desk', wave: 0, cx: 0.2738, cy: 0.7258, w: 0.2966, z: 55, img: 'console', guide: 1},
+      {id: 'rug', ko: '달 러그', en: 'Moon rug', wave: 0, cx: 0.4754, cy: 0.8695, w: 0.3035, z: 20, img: 'rug', guide: 1},
       {id: 'garland', ko: '별 전구', en: 'Star lights', wave: 1, cx: 0.7352, cy: 0.3352, w: 0.4492, z: 30, img: 'garland'},
       {id: 'shelf', ko: '벽선반', en: 'Shelf', wave: 1, cx: 0.8096, cy: 0.5086, w: 0.2240, z: 30, img: 'shelf'},
       {id: 'poster', ko: '별자리 그림', en: 'Star map', wave: 1, cx: 0.6655, cy: 0.3805, w: 0.0853, z: 30, img: 'poster'},
       {id: 'clock', ko: '토성 시계', en: 'Saturn clock', wave: 1, cx: 0.0938, cy: 0.4521, w: 0.1197, z: 30, img: 'clock'},
       {id: 'mobile', ko: '행성 모빌', en: 'Planets', wave: 1, cx: 0.4168, cy: 0.2147, w: 0.1504, z: 32, img: 'mobile'},
       {id: 'cushion', ko: '별 방석', en: 'Star cushion', wave: 1, cx: 0.4762, cy: 0.9410, w: 0.0953, z: 88, img: 'cushion'},
+      {id: 'badge', ko: '로켓 배지', en: 'Rocket badge', wave: 1, cx: 0.0911, cy: 0.3453, w: 0.0508, z: 30, img: 'm_badge', sh: [0.0646, 0.2853, 0.0678, 0.0756]},
+      {id: 'satellite', ko: '인공위성', en: 'Satellite', wave: 1, cx: 0.1830, cy: 0.2933, w: 0.1012, z: 33, img: 'm_satellite', sh: [0.1314, 0.2218, 0.1186, 0.0877]},
+      {id: 'orbit', ko: '태양계 그림', en: 'Solar system', wave: 1, cx: 0.3980, cy: 0.3498, w: 0.0747, z: 30, img: 'm_orbit', sh: [0.3602, 0.2419, 0.0911, 0.1230]},
+      {id: 'ufopic', ko: '비행접시 그림', en: 'UFO picture', wave: 1, cx: 0.5879, cy: 0.3140, w: 0.0508, z: 30, img: 'm_ufopic', sh: [0.5614, 0.2268, 0.0689, 0.1028]},
+      {id: 'headset', ko: '교신 헤드폰', en: 'Headset', wave: 1, cx: 0.6621, cy: 0.4330, w: 0.0477, z: 31, img: 'm_headset', sh: [0.6377, 0.3760, 0.0636, 0.0706]},
+      {id: 'moons', ko: '달 모양 변화', en: 'Moon phases', wave: 1, cx: 0.8705, cy: 0.5655, w: 0.1541, z: 31, img: 'm_moons', sh: [0.7924, 0.4728, 0.1706, 0.1089]},
       {id: 'telescope', ko: '망원경', en: 'Telescope', wave: 2, cx: 0.7307, cy: 0.8342, w: 0.1499, z: 65, img: 'telescope'},
       {id: 'lamp', ko: '달 램프', en: 'Moon lamp', wave: 2, cx: 0.1761, cy: 0.5242, w: 0.0694, z: 62, img: 'lamp'},
       {id: 'rover', ko: '달 탐사차', en: 'Moon rover', wave: 2, cx: 0.3008, cy: 0.8226, w: 0.1303, z: 70, img: 'rover'},
       {id: 'helmet', ko: '우주 헬멧', en: 'Helmet', wave: 2, cx: 0.6163, cy: 0.8967, w: 0.1033, z: 87, img: 'helmet'},
       {id: 'plant', ko: '외계 화분', en: 'Alien plant', wave: 2, cx: 0.1136, cy: 0.7374, w: 0.0938, z: 60, img: 'plant'},
-      {id: 'alien', ko: '초록 외계인', en: 'Alien', wave: 2, cx: 0.4319, cy: 0.8090, w: 0.1096, z: 80, img: 'alien', friend: 1},
-      {id: 'bunny', ko: '우주 토끼', en: 'Astro bunny', wave: 2, cx: 0.5471, cy: 0.8065, w: 0.1028, z: 85, img: 'bunny', friend: 1},
+      {id: 'ufo', ko: '비행접시', en: 'UFO', wave: 2, cx: 0.2884, cy: 0.4723, w: 0.0482, z: 61, img: 'm_ufo', sh: [0.2606, 0.4466, 0.0593, 0.0373]},
+      {id: 'juice', ko: '별 주스', en: 'Star juice', wave: 2, cx: 0.2129, cy: 0.6235, w: 0.0222, z: 63, img: 'm_juice', sh: [0.1970, 0.6069, 0.0413, 0.0262]},
+      {id: 'saturn', ko: '토성 인형', en: 'Saturn plush', wave: 2, cx: 0.8435, cy: 0.6457, w: 0.0567, z: 58, img: 'm_saturn', sh: [0.8157, 0.6200, 0.0646, 0.0383]},
+      {id: 'spacebook', ko: '별 이야기책', en: 'Star book', wave: 2, cx: 0.3943, cy: 0.6900, w: 0.0694, z: 57, img: 'm_spacebook', sh: [0.3602, 0.6512, 0.0699, 0.0423]},
+      {id: 'robot', ko: '꼬마 로봇', en: 'Little robot', wave: 2, cx: 0.4460, cy: 0.6452, w: 0.0508, z: 56, img: 'm_robot', sh: [0.4195, 0.6190, 0.0805, 0.0433]},
+      {id: 'boots', ko: '우주 장화', en: 'Space boots', wave: 2, cx: 0.1761, cy: 0.7697, w: 0.0429, z: 68, img: 'm_boots', sh: [0.1462, 0.7409, 0.0710, 0.0403]},
+      {id: 'toolbox', ko: '공구 상자', en: 'Toolbox', wave: 2, cx: 0.6576, cy: 0.7908, w: 0.0609, z: 64, img: 'm_toolbox', sh: [0.6229, 0.7560, 0.0816, 0.0454]},
+      {id: 'tank', ko: '산소통', en: 'Air tank', wave: 2, cx: 0.8321, cy: 0.7717, w: 0.0434, z: 66, img: 'm_tank', sh: [0.8019, 0.7490, 0.0816, 0.0413]},
+      {id: 'cactus', ko: '웃는 선인장', en: 'Happy cactus', wave: 2, cx: 0.8980, cy: 0.7490, w: 0.0334, z: 54, img: 'm_cactus', sh: [0.8718, 0.7278, 0.0678, 0.0343]},
+      {id: 'crystals', ko: '별빛 수정', en: 'Crystals', wave: 2, cx: 0.3514, cy: 0.8584, w: 0.0514, z: 84, img: 'm_crystals', sh: [0.3210, 0.8296, 0.0794, 0.0433]},
+      {id: 'flag', ko: '달 깃발', en: 'Moon flag', wave: 2, cx: 0.4057, cy: 0.8931, w: 0.0456, z: 86, img: 'm_flag', sh: [0.3718, 0.8700, 0.0805, 0.0403]},
+      {id: 'planetball', ko: '행성 공', en: 'Planet ball', wave: 2, cx: 0.5471, cy: 0.9113, w: 0.0328, z: 92, img: 'm_planetball', sh: [0.5201, 0.8901, 0.0678, 0.0383]},
+      {id: 'cookies', ko: '별 쿠키', en: 'Star cookies', wave: 2, cx: 0.4886, cy: 0.8417, w: 0.0408, z: 82, img: 'm_cookies', sh: [0.4587, 0.8135, 0.0625, 0.0383]},
+      {id: 'alien', ko: '초록 외계인', en: 'Alien', wave: 3, cx: 0.4319, cy: 0.8090, w: 0.1096, z: 80, img: 'alien', friend: 1},
+      {id: 'bunny', ko: '우주 토끼', en: 'Astro bunny', wave: 3, cx: 0.5471, cy: 0.8065, w: 0.1028, z: 85, img: 'bunny', friend: 1},
+      {id: 'pinkalien', ko: '외눈박이 친구', en: 'One-eyed pal', wave: 3, cx: 0.5098, cy: 0.6648, w: 0.0440, z: 53, img: 'm_pinkalien', sh: [0.4809, 0.6411, 0.0752, 0.0403], friend: 1},
+      {id: 'chick', ko: '우주 병아리', en: 'Astro chick', wave: 3, cx: 0.3377, cy: 0.7082, w: 0.0461, z: 59, img: 'm_chick', sh: [0.3136, 0.6845, 0.0689, 0.0383], friend: 1},
+      {id: 'spacecat', ko: '잠자는 고양이', en: 'Sleepy cat', wave: 3, cx: 0.7423, cy: 0.6270, w: 0.0842, z: 57, img: 'm_spacecat', sh: [0.6992, 0.5877, 0.0890, 0.0514], friend: 1},
+      {id: 'mouse', ko: '별 든 생쥐', en: 'Star mouse', wave: 3, cx: 0.2256, cy: 0.7954, w: 0.0614, z: 71, img: 'm_mouse', sh: [0.1992, 0.7702, 0.0742, 0.0393], friend: 1},
+      {id: 'slime', ko: '파란 꼬마 외계인', en: 'Baby alien', wave: 3, cx: 0.2320, cy: 0.4990, w: 0.0297, z: 60, img: 'm_slime', sh: [0.2097, 0.4778, 0.0540, 0.0323], friend: 1},
     ]},
   /* 여우네 빵집: Claude가 코드로 그린 방 (그리는 도구: antigravity/ssok-room/claude_bakery/bakery.py). open: 앞 방을 안 깨도 열려요 */
   {id: 'r4', em: '🥐', ko: '여우네 빵집', en: 'Fox Bakery', pic: 'art/r4/room.webp', full: 'art/r4/full.webp', ratio: 944 / 992, win: [.25, .33], open: 1,
     waves: ['큰 가구 놓기', '벽 꾸미기', '가게 물건 놓기', '여우 친구 초대'],
     items: [
+      {id: 'oven', ko: '벽돌 오븐', en: 'Brick oven', wave: 0, cx: 0.5183, cy: 0.6215, w: 0.2601, z: 40, img: 'oven', sh: [0.3941, 0.4940, 0.3252, 0.1552], guide: 1},
+      {id: 'rack', ko: '빵 선반', en: 'Bread shelf', wave: 0, cx: 0.7219, cy: 0.6850, w: 0.1992, z: 45, img: 'rack', sh: [0.6176, 0.5776, 0.2818, 0.1361], guide: 1},
+      {id: 'counter', ko: '케이크 진열장', en: 'Cake counter', wave: 0, cx: 0.5906, cy: 0.8185, w: 0.2447, z: 60, img: 'counter', sh: [0.4725, 0.6966, 0.2934, 0.1442], guide: 1},
+      {id: 'table', ko: '반죽 테이블', en: 'Baking table', wave: 0, cx: 0.2590, cy: 0.7157, w: 0.2225, z: 48, img: 'table', sh: [0.1494, 0.6038, 0.2691, 0.1331], guide: 1},
       {id: 'rug', ko: '도넛 러그', en: 'Donut rug', wave: 0, cx: 0.3260, cy: 0.8221, w: 0.2632, z: 20, img: 'rug', sh: [0.1886, 0.6815, 0.2765, 0.1472]},
-      {id: 'oven', ko: '벽돌 오븐', en: 'Brick oven', wave: 0, cx: 0.5183, cy: 0.6215, w: 0.2601, z: 40, img: 'oven', sh: [0.3941, 0.4940, 0.3252, 0.1552]},
-      {id: 'rack', ko: '빵 선반', en: 'Bread shelf', wave: 0, cx: 0.7219, cy: 0.6850, w: 0.1992, z: 45, img: 'rack', sh: [0.6176, 0.5776, 0.2818, 0.1361]},
       {id: 'bar', ko: '커피 조리대', en: 'Coffee bar', wave: 0, cx: 0.8559, cy: 0.7651, w: 0.2087, z: 46, img: 'bar', sh: [0.7564, 0.6593, 0.2150, 0.1129]},
-      {id: 'table', ko: '반죽 테이블', en: 'Baking table', wave: 0, cx: 0.2590, cy: 0.7157, w: 0.2225, z: 48, img: 'table', sh: [0.1494, 0.6038, 0.2691, 0.1331]},
-      {id: 'counter', ko: '케이크 진열장', en: 'Cake counter', wave: 0, cx: 0.5906, cy: 0.8185, w: 0.2447, z: 60, img: 'counter', sh: [0.4725, 0.6966, 0.2934, 0.1442]},
       {id: 'cafe', ko: '카페 테이블', en: 'Cafe table', wave: 0, cx: 0.4883, cy: 0.8760, w: 0.1038, z: 80, img: 'cafe', sh: [0.4470, 0.8306, 0.1462, 0.0827]},
       {id: 'awning', ko: '줄무늬 차양', en: 'Awning', wave: 1, cx: 0.2828, cy: 0.3357, w: 0.2309, z: 34, img: 'awning', sh: [0.1674, 0.1381, 0.2479, 0.2137]},
       {id: 'sign', ko: '크루아상 간판', en: 'Croissant sign', wave: 1, cx: 0.7564, cy: 0.3508, w: 0.1377, z: 30, img: 'sign', sh: [0.6864, 0.2016, 0.1557, 0.1653]},
@@ -241,12 +303,23 @@ const ROOMS = [
       {id: 'jars', ko: '재료 선반', en: 'Jar shelf', wave: 1, cx: 0.1096, cy: 0.5423, w: 0.1441, z: 30, img: 'jars', sh: [0.0371, 0.4496, 0.1600, 0.1079]},
       {id: 'clock', ko: '도넛 시계', en: 'Donut clock', wave: 1, cx: 0.0959, cy: 0.4289, w: 0.0689, z: 30, img: 'clock', sh: [0.0604, 0.3478, 0.0858, 0.0978]},
       {id: 'tools', ko: '조리 도구', en: 'Baking tools', wave: 1, cx: 0.2365, cy: 0.5176, w: 0.1393, z: 31, img: 'tools', sh: [0.1674, 0.4062, 0.1525, 0.1260]},
+      {id: 'wreath', ko: '밀 리스', en: 'Wheat wreath', wave: 1, cx: 0.1004, cy: 0.3296, w: 0.0503, z: 31, img: 'm_wreath', sh: [0.0752, 0.2702, 0.0657, 0.0736]},
+      {id: 'heartpic', ko: '하트 쿠키 그림', en: 'Cookie picture', wave: 1, cx: 0.4311, cy: 0.2535, w: 0.0561, z: 30, img: 'm_heartpic', sh: [0.4025, 0.1633, 0.0731, 0.1058]},
+      {id: 'award', ko: '1등 리본', en: 'Best ribbon', wave: 1, cx: 0.6367, cy: 0.2858, w: 0.0371, z: 30, img: 'm_award', sh: [0.6176, 0.2177, 0.0530, 0.0796]},
       {id: 'machine', ko: '커피 기계', en: 'Coffee machine', wave: 2, cx: 0.8438, cy: 0.6467, w: 0.1345, z: 50, img: 'machine', sh: [0.7775, 0.5716, 0.1684, 0.0867]},
       {id: 'register', ko: '계산대', en: 'Cash register', wave: 2, cx: 0.6483, cy: 0.7067, w: 0.0879, z: 66, img: 'register', sh: [0.5985, 0.6552, 0.1133, 0.0595]},
       {id: 'flour', ko: '밀가루 자루', en: 'Flour sacks', wave: 2, cx: 0.1615, cy: 0.7495, w: 0.1081, z: 62, img: 'flour', sh: [0.0890, 0.6845, 0.1398, 0.0877]},
       {id: 'baskets', ko: '바게트 바구니', en: 'Baguettes', wave: 2, cx: 0.7963, cy: 0.7949, w: 0.0651, z: 63, img: 'baskets', sh: [0.7553, 0.7560, 0.1059, 0.0544]},
       {id: 'plant', ko: '올리브 화분', en: 'Olive tree', wave: 2, cx: 0.7217, cy: 0.8438, w: 0.0726, z: 70, img: 'plant', sh: [0.6960, 0.8095, 0.1028, 0.0423]},
       {id: 'board', ko: '입간판', en: 'Chalk sign', wave: 2, cx: 0.3586, cy: 0.8710, w: 0.0911, z: 84, img: 'board', sh: [0.3072, 0.8185, 0.1409, 0.0706]},
+      {id: 'pie', ko: '창가의 파이', en: 'Pie', wave: 2, cx: 0.2624, cy: 0.4194, w: 0.0429, z: 36, img: 'm_pie', sh: [0.2394, 0.3962, 0.0487, 0.0302]},
+      {id: 'cactus', ko: '꼬마 선인장', en: 'Tiny cactus', wave: 2, cx: 0.3472, cy: 0.3725, w: 0.0217, z: 35, img: 'm_cactus', sh: [0.3316, 0.3558, 0.0371, 0.0252]},
+      {id: 'rollpin', ko: '밀대', en: 'Rolling pin', wave: 2, cx: 0.2511, cy: 0.5852, w: 0.0636, z: 49, img: 'm_rollpin', sh: [0.2225, 0.5554, 0.0572, 0.0363]},
+      {id: 'jug', ko: '우유 주전자', en: 'Milk jug', wave: 2, cx: 0.2315, cy: 0.6174, w: 0.0297, z: 50, img: 'm_jug', sh: [0.2097, 0.6008, 0.0456, 0.0282]},
+      {id: 'cookiejar', ko: '쿠키 병', en: 'Cookie jar', wave: 2, cx: 0.8949, cy: 0.6452, w: 0.0344, z: 51, img: 'm_cookiejar', sh: [0.8761, 0.6270, 0.0466, 0.0272]},
+      {id: 'crock', ko: '주걱 통', en: 'Utensil pot', wave: 2, cx: 0.0731, cy: 0.7394, w: 0.0244, z: 64, img: 'm_crock', sh: [0.0508, 0.7188, 0.0593, 0.0333]},
+      {id: 'paperbag', ko: '장바구니', en: 'Shopping bag', wave: 2, cx: 0.8639, cy: 0.7787, w: 0.0466, z: 62, img: 'm_paperbag', sh: [0.8347, 0.7480, 0.0699, 0.0373]},
+      {id: 'milkcrate', ko: '우유 상자', en: 'Milk crate', wave: 2, cx: 0.3965, cy: 0.9078, w: 0.0641, z: 88, img: 'm_milkcrate', sh: [0.3623, 0.8690, 0.0869, 0.0474]},
       {id: 'baker', ko: '빵 굽는 여우', en: 'Baker', wave: 3, cx: 0.3837, cy: 0.6235, w: 0.1160, z: 47, img: 'baker', sh: [0.3347, 0.5907, 0.1229, 0.0585], friend: 1},
       {id: 'kneader', ko: '반죽하는 여우', en: 'Kneader', wave: 3, cx: 0.3183, cy: 0.7248, w: 0.1049, z: 52, img: 'kneader', sh: [0.2606, 0.6744, 0.1578, 0.0736], friend: 1},
       {id: 'cashier', ko: '계산하는 여우', en: 'Cashier', wave: 3, cx: 0.6247, cy: 0.7036, w: 0.0853, z: 58, img: 'cashier', sh: [0.5742, 0.6855, 0.1451, 0.0665], friend: 1},
@@ -255,20 +328,23 @@ const ROOMS = [
       {id: 'kid2', ko: '우유 마시는 아기 여우', en: 'Milk lover', wave: 3, cx: 0.5765, cy: 0.8992, w: 0.0757, z: 87, img: 'kid2', sh: [0.5371, 0.8679, 0.1081, 0.0494], friend: 1},
       {id: 'mice', ko: '쿠키 나르는 생쥐', en: 'Tiny helpers', wave: 3, cx: 0.2675, cy: 0.8201, w: 0.1303, z: 83, img: 'mice', sh: [0.2034, 0.7429, 0.1356, 0.0917], friend: 1},
       {id: 'nap', ko: '낮잠 자는 아기 여우', en: 'Sleepy baby', wave: 3, cx: 0.4873, cy: 0.9345, w: 0.1165, z: 90, img: 'nap', sh: [0.4364, 0.8690, 0.1271, 0.0685], friend: 1},
+      {id: 'chick', ko: '병아리 손님', en: 'Chick customer', wave: 3, cx: 0.6488, cy: 0.8574, w: 0.0424, z: 72, img: 'm_chick', sh: [0.6229, 0.8296, 0.0710, 0.0393], friend: 1},
     ]},
 ];
 const PRAISE = ['Good!', 'Nice!', 'Yay!', 'Super!', 'Wow!', 'Awesome!'];
 
 /* ───────── 그림 불러오기 ───────── */
 const IMG = {};
-const ART_V = '?v=1229';   // 그림을 바꾸면 이 숫자도 바꿔요(패드가 예전 그림을 기억하지 않게)
+const ART_V = '?v=1230';   // 그림을 바꾸면 이 숫자도 바꿔요(패드가 예전 그림을 기억하지 않게)
 function loadImg(key, src) { if (IMG[key] !== undefined) return; IMG[key] = null; const im = new Image(); im.onload = () => { IMG[key] = im; if (typeof G !== 'undefined' && G.scene === 'menu') { clearTimeout(loadImg.t); loadImg.t = setTimeout(() => { if (G.scene === 'menu') renderMenu(); }, 200); } }; im.src = src + ART_V; }
 function loadRoom(r) {
   if (!r.pic) return; const dir = r.pic.replace(/[^/]+$/, '');
   loadImg(r.id + ':bg', r.pic);
   r.items.forEach(it => { (it.vars || [it.img]).forEach(n => loadImg(r.id + ':' + n, dir + n + '.webp')); if (it.sh) loadImg(r.id + ':' + it.img + '_s', dir + it.img + '_s.webp'); });
 }
-ROOMS.forEach(loadRoom);
+ROOMS.forEach(r => { if (r.pic) loadImg(r.id + ':bg', r.pic); });
+addEventListener('load', () => { let i = 0; const nx = () => { if (i < ROOMS.length) { loadRoom(ROOMS[i++]); setTimeout(nx, 700); } }; nx(); });   // 방마다 그림이 많아서 차례로
+const roomReady = r => r.items.every(it => IMG[r.id + ':' + it.img]);
 
 /* ───────── 소리 ───────── */
 let SOUND = true, AC = null;
@@ -315,10 +391,11 @@ const isMem = () => G.mode === 'mem';
 const memShowing = () => isMem() && (G.memShow > G.t || (G.fly && G.t < G.fly.t0));
 const memLeft = () => G.fly && G.t < G.fly.t0 ? G.fly.t0 - G.t : G.memShow - G.t;
 /* 시작할 때: 완성된 방을 잠깐 보여 주고, 소품이 하나씩 소품 상자로 쏙쏙 날아가요 */
-const FLY_GAP = .11, FLY_DUR = .45;
+const FLY_DUR = .45, LOOK_SEC = 5;   // LOOK_SEC: 처음에 완성된 방을 보여 주는 시간(자리를 숨겼으니 넉넉히)
+let FLY_GAP = .11;
 function startFly(delay) {
   const ord = room().items.filter(it => !G.placed[it.id]).sort((a, b) => b.z - a.z || a.cx - b.cx);
-  G.fly = {t0: G.t + delay, ord, n: 0};
+  FLY_GAP = Math.min(.11, 3 / Math.max(1, ord.length)); G.fly = {t0: G.t + delay, ord, n: 0, wait: 0};
 }
 const flyEnd = () => G.fly.t0 + (G.fly.ord.length - 1) * FLY_GAP + FLY_DUR;
 const flyBusy = () => !!G.fly;
@@ -426,7 +503,7 @@ function traySlots() {
     : Object.assign({x: TRAY.x + head + i * ((TRAY.w - head - 8) / n), y: TRAY.y + gap, w: (TRAY.w - head - 8) / n - gap, h: TRAY.h - gap * 2}, e));
 }
 function slotFit(sl) {
-  const [w, h] = sizePx(sl.it, sl.v), bw = sl.w - 28, bh = sl.h - 58, k = Math.min(bw / w, bh / h, 2.2);
+  const [w, h] = sizePx(sl.it, sl.v), bw = sl.w - 28, bh = sl.h - 58, k = Math.min(bw / w, bh / h, 3.4);
   const cy = sl.it.flat ? sl.y + 12 + bh / 2 : sl.y + 12 + bh / 2 + h * k / 2;
   return {k, x: sl.x + sl.w / 2, y: cy};
 }
@@ -490,7 +567,8 @@ function drawScene() {
     } else {
       const pk = G.peek && G.peek.it === it && G.t - G.peek.t < 1.3 ? G.peek : null;
       const v = dragIt === it ? G.drag.v : pk ? pk.v : hs && hs.it === it ? hs.v : null;
-      const hot = dragIt === it || (hs && hs.it === it) || !!pk;
+      const hinted = hs && hs.it === it, hot = (it.guide && dragIt === it) || hinted || !!pk;
+      if (!it.guide && !hinted) continue;       // 큰 가구 몇 개만 자리가 보여요. 나머지는 💡를 눌러야 보여요
       if (pk) { drawItem(it, x, y, 1, '', v, .75 * Math.min(1, (1.3 - (G.t - pk.t)) * 3)); continue; }
       if (dragIt === it && Math.hypot(G.drag.x - x, G.drag.y - y) < snapR(it, v)) {   // 가까이 오면 자리가 '여기!' 하고 반짝
         const k = 1.04 + Math.sin(G.t * 14) * .025;
@@ -670,13 +748,13 @@ function react(it) {
 function hearts(x, y, n) { for (let i = 0; i < n; i++) G.fx.push({x: x + (Math.random() - .5) * 30, y, vx: (Math.random() - .5) * 2, vy: -2 - Math.random() * 2, r: 9 + Math.random() * 5, c: '#ff6f9c', life: 1, heart: 1, g: -.02}); }
 function sparkle(x, y, it) { const [w, h] = sizePx(it); for (let i = 0; i < 4; i++) G.fx.push({x: x + (Math.random() - .5) * w * .6, y: y + (Math.random() - .5) * h * .5, vx: 0, vy: 0, r: 7 + Math.random() * 7, c: '#fffbe0', life: 1, g: 0}); }
 cv.addEventListener('pointermove', e => { if (!G.drag || e.pointerId !== G.drag.pid) return; const [x, y] = pos(e); G.drag.fx = x; G.drag.fy = y; dragPose(G.drag); });
-const snapR = (it, v) => Math.max(74, sizePx(it, v)[0] * .45);
+const snapR = (it, v) => Math.max(it.guide ? 74 : 84, sizePx(it, v)[0] * .45);   // 숨은 자리는 조금 더 너그럽게
 const memR = (it, v) => Math.max(66, sizePx(it, v)[0] * .42);   // 기억 놀이: 근처에만 가면 쏙
 function endDrag(e) {
   if (!G.drag || (e && e.pointerId !== G.drag.pid)) return; const d = G.drag; G.drag = null; dragPose(d); G.twz = {x: d.tx, y: d.ty, t: G.t};
   const [tx, ty] = anchor(d.it), [w, h] = sizePx(d.it, d.v), dist = Math.hypot(d.x - tx, d.y - ty);
   if (Math.hypot(d.fx - d.sx, d.fy - d.sy) < 12 && G.t - d.t0 < .4) {   // 톡 누르기만 하면: 방에 미리 보여 주기
-    if (!isMem()) G.peek = {it: d.it, v: d.v, t: G.t}; sfx.color();
+    if (!isMem() && d.it.guide) G.peek = {it: d.it, v: d.v, t: G.t}; sfx.color();
     if (d.v != null && d.it.vko) say(d.it.vko[d.v], 'ko-KR'); else say(d.it.en);
     return;
   }
@@ -694,6 +772,7 @@ function endDrag(e) {
     if (isMem()) { G.memMiss++; updHud(); if (G.memLook > 0 && G.miss[d.it.id] >= 2) { say('Look again!'); banner('👀 다시 보기를 눌러 봐요', true); } else say('Hmm, not here.'); }   // 기억 놀이엔 그림자 없음: 막히면 👀 다시 보기
     const sl = traySlots().find(s => s.it === d.it && s.v === d.v) || {x: TRAY.x, y: TRAY.y, w: TRAY.w, h: 80};
     G.back.push({it: d.it, v: d.v, x: d.x, y: d.y, tx: sl.x + sl.w / 2, ty: sl.y + sl.h * .65, k: 0, s: d.k});
+    if (!isMem() && G.miss[d.it.id] < 2) { const near = dist < snapR(d.it, d.v) * 2.2; say(near ? 'Almost!' : 'Hmm, not here.'); banner(near ? '거의 다 왔어요!' : '여기가 아니에요'); }
     if (!isMem() && G.miss[d.it.id] >= 2) { G.hint = 3.5; G.hintId = d.it.id; G.hintV = d.v; say('Look! Here!'); }
   }
 }
@@ -749,7 +828,7 @@ function renderMenu() {
   ROOMS.forEach((r, i) => {
     const sv = G.saved[r.id] || {}, open = unlocked(i), n = (sv.placed || []).filter(id => r.items.some(it => it.id === id)).length;
     const b = document.createElement('div'); b.className = 'card' + (open ? '' : ' lock'); b.setAttribute('role', 'button');
-    b.innerHTML = `<div class="em">${r.pic ? `<img src="${thumb(r, sv)}" alt="">` : open ? r.em : '🔒'}</div><div class="nm">${open || !r.pic ? '' : '🔒 '}${r.ko}</div><div class="en">${r.en}</div><div class="st">${sv.done ? '⭐ 다 꾸몄어요' : n ? n + ' / ' + r.items.length : ''}</div>${sv.done ? `<button class="mb">🧠 기억 놀이 ${sv.mem ? '⭐'.repeat(sv.mem) : ''}</button>` : ''}`;
+    b.innerHTML = `<div class="em">${r.pic ? `<img src="${thumb(r, sv)}" alt="">` : open ? r.em : '🔒'}</div><div class="nm">${open || !r.pic ? '' : '🔒 '}${r.ko}</div><div class="en">${r.en}</div><div class="st">${sv.done && n && n < r.items.length ? '⭐ 새 소품 ' + (r.items.length - n) + '개!' : sv.done ? '⭐ 다 꾸몄어요' : n ? n + ' / ' + r.items.length : ''}</div>${sv.done ? `<button class="mb">🧠 기억 놀이 ${sv.mem ? '⭐'.repeat(sv.mem) : ''}</button>` : ''}`;
     b.onclick = () => { ac(); if (!open) { $('mMsg').textContent = '앞 방을 먼저 다 꾸미면 열려요!'; sfx.miss(); return; } startRoom(i); };
     const mb = b.querySelector('.mb'); if (mb) mb.onclick = ev => { ev.stopPropagation(); ac(); startRoom(i, true, 'mem'); };
     c.appendChild(b);
@@ -757,7 +836,7 @@ function renderMenu() {
 }
 function startRoom(i, fresh = false, mode = 'easy') {
   G.mode = mode; clearLater(); G.runId = (G.runId || 0) + 1; G.peek = null; G.photo = false; G.lampOff = false; G.sway = {}; G.redoAsk = 0; G.nightOn = false; G.night = 0; $('bNight').textContent = '🌙';
-  G.ri = i; layout(); const r = room(), sv = G.saved[r.id] || {};
+  G.ri = i; loadRoom(ROOMS[i]); layout(); const r = room(), sv = G.saved[r.id] || {};
   G.placed = {}; G.col = Object.assign({}, fresh ? {} : sv.col || {});
   if (!fresh) (sv.placed || []).forEach(id => { if (r.items.some(it => it.id === id)) G.placed[id] = -1; });
   G.done = !fresh && !!sv.done && allPlaced(); G.pick = null; G.drag = null; G.land = {}; G.twz = null; G.back = []; G.hint = 0; G.miss = {}; G.fx = []; G.banner = null;
@@ -773,7 +852,7 @@ function startRoom(i, fresh = false, mode = 'easy') {
     return;
   }
   if (!G.done && !Object.keys(G.placed).length) {   // 처음부터: 완성된 방 → 소품이 날아가요
-    startFly(1.6); later(() => say('Oops! Everything flew away!'), 1200);
+    startFly(LOOK_SEC); banner('👀 방을 잘 봐 두세요!', true); say('Look at the room!');
     return;
   }
   if (!G.done) { say("Let's decorate!"); if (r.waves) later(() => banner(r.waves[curWave()], true), 400); }
@@ -823,6 +902,8 @@ function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; G.t += dt;
   if (G.hint > 0) G.hint -= dt;
   if (G.fly && G.scene === 'play') {
+    if (G.t < G.fly.t0 && G.fly.wait < 8 && !roomReady(room())) { G.fly.t0 += dt; G.fly.wait += dt; }   // 그림이 다 올 때까지 기다려요
+    if (!isMem() && !G.fly.said && G.t >= G.fly.t0) { G.fly.said = true; say('Oops! Everything flew away!'); }
     const k = Math.floor((G.t - G.fly.t0) / FLY_GAP) + 1;
     while (G.fly.n < Math.min(k, G.fly.ord.length)) { tone(500 + G.fly.n * 40, .08, 'sine', .06, 0, 1.5); G.fly.n++; }
     if (G.t > flyEnd()) { G.fly = null; onFlyEnd(); }
