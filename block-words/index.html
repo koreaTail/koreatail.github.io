@@ -210,7 +210,7 @@ h1{margin:4px 0 14px;font-size:38px;color:#fff;text-shadow:3px 3px 0 #2d5c1f}
 </section>
 
 <section id="learn" class="screen">
-  <div class="top"><button class="mc" id="learnHome" style="padding:8px 12px;font-size:16px">🏠</button><div style="flex:1"></div></div>
+  <div class="top"><button class="mc" id="learnHome" style="padding:8px 12px;font-size:16px">🏠</button><div style="flex:1"></div><button class="mc" id="learnMute" style="padding:8px 12px;font-size:16px">🔊</button></div>
   <div class="card panel" id="learnBox" style="align-items:stretch"></div>
 </section>
 
@@ -330,13 +330,14 @@ const pic = x => IMG[x.t] ? `<img src="${IMG[x.t]}" alt="">` : `<span style="fon
 let AC = null;
 function ctx(){
   if (!AC) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {} AC = new (window.AudioContext || window.webkitAudioContext)(); }
-  if (AC.state === 'suspended') AC.resume();
+  if (AC.state !== 'running') { try { const p = AC.resume(); if (p) p.catch(() => {}); } catch(e) {} }   // 아이패드는 다른 앱에 다녀오면 'interrupted'가 됨
   return AC;
 }
 const BUF = {}, LOADING = {};
 function load(id){
-  if (BUF[id] || LOADING[id]) return LOADING[id];
-  return LOADING[id] = fetch('audio/' + id + '.mp3').then(r => r.arrayBuffer()).then(ab => new Promise((ok, no) => ctx().decodeAudioData(ab, ok, no))).then(b => BUF[id] = b).catch(() => null);
+  if (LOADING[id]) return LOADING[id];
+  return LOADING[id] = fetch('audio/' + id + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(ab => new Promise((ok, no) => ctx().decodeAudioData(ab, ok, no))).then(b => BUF[id] = b)
+    .catch(() => { delete LOADING[id]; return null; });   // 못 받은 소리는 기억하지 않고, 다음에 누르면 다시 받음
 }
 let playing = [];
 function stopVoice(){ playing.forEach(s => { try { s.stop(); } catch(e) {} }); playing = []; }
@@ -636,8 +637,10 @@ $('rHome').onclick = () => { renderMenu(); show('menu'); };
 $('rReview').onclick = () => { sfx.tap(); startReview(roundMiss.slice()); };
 $('rAgain').onclick = () => M.id === 'enchant' ? enchStart() : start(M.id);
 $('homeBtn').onclick = () => { clearLater(); play.token = null; stopVoice(); renderMenu(); show('menu'); };
-$('muteBtn').textContent = mute ? '🔇' : '🔊';
-$('muteBtn').onclick = () => { mute = !mute; localStorage.setItem('block-words-mute', mute ? '1' : '0'); $('muteBtn').textContent = mute ? '🔇' : '🔊'; if (mute) stopVoice(); };
+const muteBtns = [$('muteBtn'), $('learnMute')];   // 문제 화면·배우기 화면 둘 다
+const showMute = () => muteBtns.forEach(b => b.textContent = mute ? '🔇' : '🔊');
+showMute();
+muteBtns.forEach(b => b.onclick = () => { mute = !mute; localStorage.setItem('block-words-mute', mute ? '1' : '0'); showMute(); if (mute) stopVoice(); else ctx(); });
 
 /* keyboard: 1-4 for pictures, letters for spelling */
 addEventListener('keydown', e => {

@@ -190,10 +190,10 @@ async function enchLearn(){
 
 /* ---- 문제 ----
    Lv1 이름(글자+소리) → 장면 3개 중 고르기
-   Lv2 이름(글자만)   → 장면 4개 중 고르기
+   Lv2 이름(글자, 🔊는 누를 때만) → 장면 4개 중 고르기
    Lv3 장면 → 이름 4개(글자) 중 고르기
    Lv4 장면 → 같은 종류 이름 4개 중 고르기 */
-const E_ST = [{pick:'scene', n:3, sound:true}, {pick:'scene', n:4}, {pick:'name', n:4}, {pick:'name', n:4, same:true}];
+const E_ST = [{pick:'scene', n:3, sound:true}, {pick:'scene', n:4, btn:true}, {pick:'name', n:4}, {pick:'name', n:4, same:true}];
 STG.enchant = E_ST;
 LV.enchant = LV.enchant || {max:1}; LV.enchant.max = Math.min(E_ST.length, LV.enchant.max || 1); LV.enchant.cur = LV.enchant.max;
 let EQ = [], eqi = 0, eres = [], ecur = null;
@@ -217,9 +217,10 @@ function enchNext(){
   ecur.opts = shuffle([e, ...others]);
   const lvTag = `<div class="stage">✨ Lv ${LV.enchant.cur}</div>`;
   if (S.pick === 'scene') {
-    $('card').innerHTML = `${lvTag}<div class="prompt"><div class="ebig">${e.n}</div>${emax(e)}${S.sound ? '<button class="say small" id="sayBtn">🔊</button>' : ''}</div>
+    $('card').innerHTML = `${lvTag}<div class="prompt"><div class="ebig">${e.n}</div>${emax(e)}${S.sound || S.btn ? '<button class="say small" id="sayBtn">🔊</button>' : ''}</div>
       <div class="eopts n${S.n}">${ecur.opts.map((o, i) => `<button class="eopt" data-i="${i}">${stage(o)}</button>`).join('')}</div>`;
-    if (S.sound) { $('sayBtn').onclick = () => play([EID(e.n)]); play([EID(e.n)]); }
+    if (S.sound || S.btn) $('sayBtn').onclick = () => play([EID(e.n)]);
+    if (S.sound) play([EID(e.n)]);
   } else {
     $('card').innerHTML = `${lvTag}<div class="ewatch">${stage(e)}${qmark(e)}</div>
       <div class="enames">${ecur.opts.map((o, i) => `<button class="mc ename-btn" data-i="${i}">${o.n}</button>`).join('')}</div>`;
