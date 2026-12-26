@@ -259,7 +259,7 @@ let AC = null, MASTER = null, SFXBUS = null, MUSBUS = null, NOISE = null;
 function ac() {
   if (!AC) {
     try {
-      AC = new (window.AudioContext || window.webkitAudioContext)();
+      AC = new (window.AudioContext || window.webkitAudioContext)(); try { navigator.audioSession.type = 'playback'; } catch (e) {}
       const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .15;
       MASTER = AC.createGain(); MASTER.gain.value = .9; comp.connect(MASTER).connect(AC.destination);
       SFXBUS = AC.createGain(); SFXBUS.gain.value = 1; SFXBUS.connect(comp);
@@ -267,7 +267,7 @@ function ac() {
       NOISE = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     } catch (e) {}
   }
-  if (AC && AC.state === 'suspended') AC.resume();
+  if (AC && AC.state !== 'running') { const p = AC.resume(); if (p) p.catch(() => {}); }
   return AC;
 }
 const jit = (k = .05) => 1 + (Math.random() * 2 - 1) * k;
@@ -328,7 +328,27 @@ function musicTick() {
   clearTimeout(MUSIC.timer); MUSIC.timer = setTimeout(musicTick, beat * 1000);
 }
 function musicStart() { clearTimeout(MUSIC.timer); MUSIC.timer = setTimeout(musicTick, 100); }
-function say(t, lang = 'ko-KR') { if (!SOUND || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = lang === 'ko-KR' ? .95 : .85; u.pitch = 1.25; speechSynthesis.speak(u); }
+/* 목소리: 미리 만든 자연스러운 음성 파일(voice/*.mp3), 없으면 기기 음성으로. 문장을 고치면 파일 이름(vh)이 바뀌니 음성도 다시 만들어요 */
+const VBUF = {}, VLOAD = {}; let VSRC = [], VTOK = 0, VBUSY = false;
+const vh = t => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(16).padStart(8, '0'); };
+const vload = id => VBUF[id] ? Promise.resolve(VBUF[id]) : VLOAD[id] || (VLOAD[id] = fetch('voice/' + id + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+  .then(ab => new Promise((ok, no) => ac().decodeAudioData(ab, ok, no))).then(b => VBUF[id] = b).catch(() => { delete VLOAD[id]; return null; }));
+function hush() { VTOK++; VBUSY = false; VSRC.forEach(s => { try { s.stop(); } catch (e) {} }); VSRC = []; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function vplay(parts, tts) {          // 말 조각을 차례로 이어서 재생
+  hush(); if (!parts.length) return; const tok = VTOK; VBUSY = true;
+  const end = () => { if (tok === VTOK) VBUSY = false; };
+  Promise.all(parts.map(p => vload(vh(p)))).then(bs => {
+    if (tok !== VTOK) return;
+    if (bs.some(b => !b)) { if ('speechSynthesis' in window) tts(end); else end(); return; }
+    const a = ac(); let at = a.currentTime + .02;
+    VSRC = bs.map(b => { const s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(at); at += b.duration; return s; });
+    VSRC[VSRC.length - 1].onended = end;
+  });
+}
+function say(t, lang = 'ko-KR') {
+  if (!SOUND) return;
+  vplay([t], end => { const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = lang === 'ko-KR' ? .95 : .85; u.pitch = 1.25; u.onend = u.onerror = end; speechSynthesis.speak(u); });
+}
 // 쉬운 영어 외침: 화면에 크게 + 영어 목소리 (아래 작은 글씨는 한국어 뜻)
 let shoutT = 0;
 function shout(en, ko, voice = true) {
@@ -873,7 +893,7 @@ const lift = e => { fingers.delete(e.pointerId); if (fingers.size < 2) twist0 = 
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 $('bMenu').onclick = toMenu;
 $('bFast').onclick = () => { G.fast = !G.fast; $('bFast').textContent = G.fast ? '🐇' : '🐢'; };
-$('bSnd').onclick = () => { SOUND = !SOUND; $('bSnd').textContent = SOUND ? '🔊' : '🔇'; if (!SOUND && window.speechSynthesis) speechSynthesis.cancel(); if (SOUND) { ac(); musicStart(); } };
+$('bSnd').onclick = () => { SOUND = !SOUND; $('bSnd').textContent = SOUND ? '🔊' : '🔇'; if (!SOUND) hush(); if (SOUND) { ac(); musicStart(); } };
 $('picker').onclick = e => { if (e.target.id === 'picker') closePicker(); };
 
 function loadMe() { G.best = window.Players ? Players.get(SITE, 'best', {}) : {}; renderMenu(); }

@@ -352,7 +352,7 @@ const roomReady = r => r.items.every(it => IMG[r.id + ':' + it.img]);
 
 /* ───────── 소리 ───────── */
 let SOUND = true, AC = null;
-function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); try { navigator.audioSession.type = 'playback'; } catch (e) {} } catch (e) {} } if (AC && AC.state !== 'running') { const p = AC.resume(); if (p) p.catch(() => {}); } return AC; }
 function tone(f, d = .12, type = 'sine', v = .12, when = 0, slide = 1) {
   if (!SOUND || !ac()) return; const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); if (slide !== 1) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);
@@ -382,10 +382,29 @@ setInterval(() => {
 let VOICE = null;
 function pickVoice() { const vs = window.speechSynthesis ? speechSynthesis.getVoices() : []; VOICE = vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; }
 if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function say(t, lang = 'en-US') {
-  if (!SOUND || !window.speechSynthesis) return; speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t); u.lang = lang; if (lang.startsWith('en') && VOICE) u.voice = VOICE;
-  u.rate = lang.startsWith('en') ? .85 : .95; u.pitch = 1.25; speechSynthesis.speak(u);
+/* 목소리: 미리 만든 자연스러운 음성 파일(voice/*.mp3), 없으면 기기 음성으로. 문장을 고치면 파일 이름(vh)이 바뀌니 음성도 다시 만들어요 */
+const VBUF = {}, VLOAD = {}; let VSRC = [], VTOK = 0, VBUSY = false;
+const vh = t => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(16).padStart(8, '0'); };
+const vload = id => VBUF[id] ? Promise.resolve(VBUF[id]) : VLOAD[id] || (VLOAD[id] = fetch('voice/' + id + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+  .then(ab => new Promise((ok, no) => ac().decodeAudioData(ab, ok, no))).then(b => VBUF[id] = b).catch(() => { delete VLOAD[id]; return null; }));
+function hush() { VTOK++; VBUSY = false; VSRC.forEach(s => { try { s.stop(); } catch (e) {} }); VSRC = []; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function vplay(parts, tts) {          // 말 조각을 차례로 이어서 재생
+  hush(); if (!parts.length) return; const tok = VTOK; VBUSY = true;
+  const end = () => { if (tok === VTOK) VBUSY = false; };
+  Promise.all(parts.map(p => vload(vh(p)))).then(bs => {
+    if (tok !== VTOK) return;
+    if (bs.some(b => !b)) { if ('speechSynthesis' in window) tts(end); else end(); return; }
+    const a = ac(); let at = a.currentTime + .02;
+    VSRC = bs.map(b => { const s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(at); at += b.duration; return s; });
+    VSRC[VSRC.length - 1].onended = end;
+  });
+}
+function say(t, lang = 'en-US') {   // t: 한마디, 또는 이어서 말할 조각들
+  if (!SOUND) return; const parts = [].concat(t);
+  vplay(parts, end => {
+    const u = new SpeechSynthesisUtterance(parts.join(' ')); u.lang = lang; if (lang.startsWith('en') && VOICE) u.voice = VOICE;
+    u.rate = lang.startsWith('en') ? .85 : .95; u.pitch = 1.25; u.onend = u.onerror = end; speechSynthesis.speak(u);
+  });
 }
 
 /* ───────── 상태 ───────── */
@@ -747,7 +766,7 @@ function react(it) {
   else if (/plant|curtain|towel/.test(it.id)) { G.sway[it.id] = G.t + .001; G.placed[it.id] = -1; tone(600, .25, 'sine', .06, 0, 1.25); }
   else if (/mirror|polaroid|window|frame|clock/.test(it.id)) { sparkle(x, cy, it); tone(1568, .08, 'sine', .07); tone(2093, .1, 'sine', .05, .07); }
   else tone(760, .08, 'sine', .08, 0, 1.3);
-  say(it.en);
+  say(it.en + '!');
 }
 function hearts(x, y, n) { for (let i = 0; i < n; i++) G.fx.push({x: x + (Math.random() - .5) * 30, y, vx: (Math.random() - .5) * 2, vy: -2 - Math.random() * 2, r: 9 + Math.random() * 5, c: '#ff6f9c', life: 1, heart: 1, g: -.02}); }
 function sparkle(x, y, it) { const [w, h] = sizePx(it); for (let i = 0; i < 4; i++) G.fx.push({x: x + (Math.random() - .5) * w * .6, y: y + (Math.random() - .5) * h * .5, vx: 0, vy: 0, r: 7 + Math.random() * 7, c: '#fffbe0', life: 1, g: 0}); }
@@ -759,7 +778,7 @@ function endDrag(e) {
   const [tx, ty] = anchor(d.it), [w, h] = sizePx(d.it, d.v), dist = Math.hypot(d.x - tx, d.y - ty);
   if (Math.hypot(d.fx - d.sx, d.fy - d.sy) < 12 && G.t - d.t0 < .4) {   // 톡 누르기만 하면: 방에 미리 보여 주기
     if (!isMem() && d.it.guide) G.peek = {it: d.it, v: d.v, t: G.t}; sfx.color();
-    if (d.v != null && d.it.vko) say(d.it.vko[d.v], 'ko-KR'); else say(d.it.en);
+    if (d.v != null && d.it.vko) say(d.it.vko[d.v], 'ko-KR'); else say(d.it.en + '!');
     return;
   }
   if (dist < (isMem() ? memR(d.it, d.v) : snapR(d.it, d.v))) {
@@ -767,7 +786,7 @@ function endDrag(e) {
     G.placed[d.it.id] = G.t + .001; G.land[d.it.id] = {x: d.x, y: d.y, k: d.k, t: G.t}; if (d.v != null) G.col[d.it.id] = d.v;
     G.hint = 0; sfx.place(); burst(tx, ty - (d.it.flat ? 0 : h * .5));
     const pr = PRAISE[Math.floor(Math.random() * PRAISE.length)]; banner(pr);
-    say(d.it.en + '! ' + pr);
+    say([d.it.en + '!', pr]);
     save(); updHud();
     if (allPlaced()) later(win, 1500);
     else if (room().waves && curWave() !== wasWave) later(() => { sfx.wave(); banner(room().waves[curWave()], true); updHud(); }, 1300);
@@ -893,12 +912,12 @@ $('bRedo').onclick = () => {
 $('bPhoto').onclick = () => { ac(); G.photo = true; $('hud').classList.add('hide'); layout(); tone(1200, .05, 'square', .05); tone(900, .08, 'square', .05, .05); };
 $('bAgain').onclick = () => { startRoom(G.ri, true); };
 $('bMem').onclick = () => { ac(); startRoom(G.ri, true, 'mem'); };
-$('bMenu').onclick = () => { if (window.speechSynthesis) speechSynthesis.cancel(); renderMenu(); };
-$('bHome').onclick = () => { if (window.speechSynthesis) speechSynthesis.cancel(); renderMenu(); };
+$('bMenu').onclick = () => { hush(); renderMenu(); };
+$('bHome').onclick = () => { hush(); renderMenu(); };
 $('bHint').onclick = () => { ac();
   if (isMem()) { if (G.done || memShowing()) return; if (G.memLook > 0) { G.memLook--; G.memShow = G.t + 3; say('Look!'); updHud(); } else { sfx.miss(); banner('다시 보기를 다 썼어요', false); } return; }
   if (trayList().length) { G.hint = 3.5; G.hintId = null; G.hintV = null; say('Look! Here!'); } };
-$('bSnd').onclick = () => { SOUND = !SOUND; $('bSnd').textContent = SOUND ? '🔊' : '🔇'; if (!SOUND && window.speechSynthesis) speechSynthesis.cancel(); };
+$('bSnd').onclick = () => { SOUND = !SOUND; $('bSnd').textContent = SOUND ? '🔊' : '🔇'; if (!SOUND) hush(); };
 
 /* ───────── 돌리기 ───────── */
 let last = performance.now();
