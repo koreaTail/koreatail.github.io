@@ -182,7 +182,7 @@ details.qa p{margin:8px 0 2px}
 .lk b{display:block;font-size:19px}.lk small{display:block;font-size:15px;opacity:.85;margin-top:2px}
 .pqn{font-size:13px;opacity:.75;margin:8px 0 0}
 .dadlink{display:block;margin:18px auto 0;border:0;background:none;color:#ffffff66;font-size:14px;text-decoration:underline}
-#plBadge{top:auto;bottom:10px}
+body #plBadge{top:auto;bottom:10px}
 </style>
 </head>
 <body>
@@ -217,7 +217,7 @@ details.qa p{margin:8px 0 2px}
 <script>
 /* ===== 소리 ===== */
 let AC = null;
-const ac = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); try { navigator.audioSession.type = 'playback'; } catch(e) {} } if (AC.state === 'suspended') AC.resume(); return AC; };
+const ac = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); try { navigator.audioSession.type = 'playback'; } catch(e) {} } if (AC.state !== 'running') { const p = AC.resume(); if (p) p.catch(() => {}); } return AC; };   // 아이패드는 다른 앱에 다녀오면 'interrupted'가 됨
 function tone(f, d = .12, type = 'sine', v = .2, at = 0){
   try {
     const a = ac(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at;
@@ -235,13 +235,28 @@ const sfx = {
 let VOICE = null;
 function pickVoice(){ const v = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)); VOICE = v.find(v => /yuna|sora|google|heami|sunhi/i.test(v.name)) || v[0] || null; }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function say(t){
-  if (!('speechSynthesis' in window) || !t) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .92; if (VOICE) u.voice = VOICE;
+/* 목소리: 미리 만든 자연스러운 음성 파일(voice/*.mp3), 없으면 기기 음성으로. 문장을 고치면 파일 이름(vh)이 바뀌니 음성도 다시 만들어요 */
+const VBUF = {}, VLOAD = {}; let VSRC = null, VTOK = 0, VBUSY = false, VNEXT = '';
+const vh = t => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(16).padStart(8, '0'); };
+const vload = id => VBUF[id] ? Promise.resolve(VBUF[id]) : VLOAD[id] || (VLOAD[id] = fetch('voice/' + id + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+  .then(ab => new Promise((ok, no) => ac().decodeAudioData(ab, ok, no))).then(b => VBUF[id] = b).catch(() => { delete VLOAD[id]; return null; }));
+function hush(){ VTOK++; VBUSY = false; VNEXT = ''; if (VSRC) { try { VSRC.stop(); } catch(e) {} VSRC = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function ttsSay(t, end){
+  if (!('speechSynthesis' in window)) return end();
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .92; if (VOICE) u.voice = VOICE; u.onend = u.onerror = end;
   speechSynthesis.speak(u);
 }
-const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+function say(t, after){          // after: 지금 하는 말이 끝난 다음에
+  t = (t || '').trim(); if (!t) return;
+  if (after && VBUSY) { VNEXT = t; return; }
+  hush(); VBUSY = true; const tok = VTOK;
+  const end = () => { if (tok !== VTOK) return; VBUSY = false; VSRC = null; const n = VNEXT; VNEXT = ''; if (n) say(n); };
+  vload(vh(t)).then(b => {
+    if (tok !== VTOK) return;
+    if (!b) return ttsSay(t, end);
+    const a = ac(), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.onended = end; src.start(); VSRC = src;
+  });
+}
 
 /* ===== 공통 ===== */
 const $ = id => document.getElementById(id);
@@ -731,7 +746,7 @@ function gateCheck(){
     PASS[CUR.f] = CUR.lv + 1; savePass();
     Players.log(SITE, {kind: 'pass', f: CUR.f, lv: CUR.lv, what: `${FC[CUR.f].name} ${CUR.lv + 1}단계 통과`});
     Players.star(SITE, CUR.f + '-' + CUR.lv, `${FC[CUR.f].e} ${FC[CUR.f].name} ${CUR.lv + 1}단계 통과`);
-    setTimeout(() => { sfx.win(); say(CUR.lv < NL - 1 ? '통과! 다음 단계가 열렸어요.' : '마지막 단계까지 통과했어요! 대단해요.'); }, 900);
+    setTimeout(() => { sfx.win(); say(CUR.lv < NL - 1 ? '통과! 다음 단계가 열렸어요.' : '마지막 단계까지 통과했어요! 대단해요.', true); }, 900);
     renderTabs();
   }
   if (now || was) { g.classList.add('ok'); g.innerHTML = CUR.lv < NL - 1 ? `🎉 통과! ${LEVELS[CUR.lv + 1].e} ${CUR.lv + 2}단계가 열렸어요` : '🏆 마지막 단계까지 통과했어요!';
