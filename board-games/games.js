@@ -271,11 +271,11 @@ const gulp = {
     if (type === 'move') return;
     const o = s.turn; let hit = null;
     for (let q = 0; q < 3 && !hit; q++) for (let k = 0; k < s.hand[o][q]; k++) { const p = this.handAt(o, q, k); if (Math.hypot(p[0] - X, p[1] - Y) < 76) hit = { z: q }; }
-    if (type === 'down' && hit) { ui.sel = hit; return; }
+    if (type === 'down' && hit) { ui.sel = hit; ui.hit = 1; return; }
     const c = Math.floor((X - 185) / 210), r = Math.floor((Y - 185) / 210); if (c < 0 || r < 0 || c > 2 || r > 2) return;
     const i = r * 3 + c, u = top(s.b[i]);
     if (ui.sel && ui.sel.f !== i && (!u || u[1] < ui.sel.z)) return Object.assign({ t: i }, ui.sel);
-    if (type === 'down') ui.sel = u && u[0] === o ? { f: i, z: u[1] } : null;
+    if (type === 'down') { ui.sel = u && u[0] === o ? { f: i, z: u[1] } : null; if (ui.sel) ui.hit = 1; }
   },
   stat: (s, o) => `남은 친구 ${s.hand[o].reduce((a, b) => a + b, 0)}`,
   say: (s, ui) => ui.sel ? '놓을 칸을 눌러요 (작은 친구는 꿀꺽!)' : '내 친구 하나를 골라요'
@@ -425,7 +425,7 @@ const penguin = {
     const { w, xy } = this.geo(s); let t = -1, d = w * .56; s.f.forEach((f, i) => { if (f) { const [x, y] = xy(i), q = Math.hypot(x - X, y - Y); if (q < d) { d = q; t = i; } } }); if (t < 0) return;
     if (this.placing(s)) return type === 'down' ? this.cand(s).find(m => m.t === t) : undefined;
     const i = s.pg.findIndex(p => p.t === t);
-    if (i >= 0) { if (type === 'down' && s.pg[i].o === s.turn) ui.sel = i; return; }
+    if (i >= 0) { if (type === 'down' && s.pg[i].o === s.turn) { ui.sel = i; ui.hit = 1; } return; }
     if (ui.sel != null && this.slides(s, s.pg[ui.sel].t).includes(t)) return { i: ui.sel, t };
   },
   stat: (s, o) => `🐟 ${s.fish[o]}` + (s.put[o] ? ` · 놓을 펭귄 ${s.put[o]}` : ''),
@@ -537,6 +537,6 @@ const block = {
   say(s, ui) { return ui.p == null ? '아래에서 블록을 하나 골라요' : this.good(s, ui) ? '좋아요! 끌어서 옮기거나 “여기 놓기”를 눌러요' : ui.none ? '이 블록은 지금 놓을 곳이 없어요. 다른 블록을 골라요' : '동그란 점을 덮게 끌어 봐요. 옆면은 붙으면 안 돼요'; }
 };
 
-const api = { C, face, games: [gulp, wall, penguin, block, monster], think, clone };
+const api = { C, face, games: [gulp, wall, penguin, block, monster], think, clone, sizeOf: p => OR[p][0].length };
 if (typeof module !== 'undefined') module.exports = api; else root.BG = api;
 })(this);

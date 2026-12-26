@@ -117,7 +117,8 @@
 <div id="over" class="ov" hidden></div>
 
 <script src="../players.js"></script>
-<script src="games.js"></script>
+<script src="games.js?v=2"></script>
+<script src="sound.js?v=2"></script>
 <script>
 {
 const { C, face, games, think } = BG, $ = id => document.getElementById(id);
@@ -128,14 +129,10 @@ const LV = ['사람', '컴퓨터 (쉬움)', '컴퓨터 (보통)', '컴퓨터 (�
 let G, cfg, s, ui, hist = [], wins = [], first = 0, tm = 0, mute = load('mute', false), run = 0;
 Players.quiet({ site: 'board-games' }); Players.visit('board-games');
 
-/* 소리: 파일 없이 짧은 나무 소리 */
-let ac; function beep(list) {
-  if (mute) return; try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
-    list.forEach(([f, at, len]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = 'triangle'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); });
-  } catch (e) {}
-}
-const knock = () => beep([[320, 0, .09], [190, .02, .12]]), tada = () => beep([[523, 0, .2], [659, .13, .2], [784, .26, .2], [1047, .39, .5]]);
+/* 소리는 sound.js. 아이패드는 손가락이 닿은 순간에만 소리를 켤 수 있어서 닿을 때마다 깨운다 */
+const { play } = BGSound; BGSound.mute(mute);
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(ev, () => { if (!mute) BGSound.wake(); }, { capture: true, passive: true });
+document.addEventListener('click', e => { const b = e.target.closest('button,a.rnd'); if (b && !b.disabled && !b.closest('#btns,#tray') && !/^(undo|hint|mute)$/.test(b.dataset.do) && !b.dataset.go && b.dataset.end !== 'again') play('tap'); }, true);   // 화면이 다시 그려지기 전에 확인하려고 먼저 받는다
 
 function show(id) { for (const k of ['menu', 'setup', 'play']) $(k).hidden = k !== id; $('over').hidden = true; clearTimeout(tm); run++; scrollTo(0, 0); }
 
@@ -185,7 +182,7 @@ $('setup').onchange = e => { const i = e.target.dataset.i; if (i == null) return
 const nameOf = o => cfg.names[o];
 function begin() {
   save('names', cfg.names); save('cfg:' + G.id, { n: cfg.n, opt: cfg.opt, lv: cfg.lv, ex: cfg.ex });
-  s = G.init(cfg.n, cfg.opt, G.extra ? cfg.ex.slice(0, cfg.n) : [], first % cfg.n); hist = []; $('board').innerHTML = ''; show('play'); next();
+  s = G.init(cfg.n, cfg.opt, G.extra ? cfg.ex.slice(0, cfg.n) : [], first % cfg.n); hist = []; $('board').innerHTML = ''; show('play'); play('start'); next();
 }
 const human = () => !s.over && !cfg.lv[s.turn];
 function next() {
@@ -193,7 +190,12 @@ function next() {
   if (s.over) { tm = setTimeout(finish, 1100); return; }
   if (!human()) { const r = run; tm = setTimeout(() => { if (r !== run) return; const m = think(G, s, cfg.lv[s.turn], 800); if (m) commit(m); }, 750); }
 }
-function commit(m) { hist.push(s); if (hist.length > 500) hist.shift(); s = G.apply(s, m); knock(); next(); }
+function commit(m) {
+  const was = s, bot = !human(); hist.push(s); if (hist.length > 500) hist.shift(); s = G.apply(s, m);
+  for (const p of BGSound.ofMove(G, was, m)) play(...p);
+  if (bot && human()) play('turn', 0, G.id === 'penguin' ? .85 : .4);   // 컴퓨터가 두고 나서 사람 차례가 됐을 때만 작게
+  next();
+}
 function draw() {
   const B = $('board'), was = {}; B.querySelectorAll('.pc').forEach(e => was[e.dataset.k] = [+e.dataset.x, +e.dataset.y]);
   B.innerHTML = G.view(s, ui);
@@ -210,24 +212,30 @@ function ptr(e, type) {
   if (!human() || (type !== 'down' && !down)) return;
   if (type === 'down') { if (!e.isPrimary) return; down = 1; try { $('board').setPointerCapture(e.pointerId); } catch (_) {} } else if (type === 'up') down = 0;
   const q = new DOMPoint(e.clientX, e.clientY).matrixTransform($('board').getScreenCTM().inverse());
-  const had = ui.hint, was = JSON.stringify(ui); if (type === 'down') ui.hint = null;
+  const had = ui.hint, was = JSON.stringify(ui); if (type === 'down') { ui.hint = null; ui.hit = 0; }
+  const sel = ui.sel, ghost = ui.g && JSON.stringify(ui.g);
   const m = G.ptr(s, ui, q.x, q.y, type); if (m) { down = 0; return commit(m); }
+  if (type === 'down') {
+    if (ui.hit) play('pick');
+    else if (ui.g) { if (JSON.stringify(ui.g) !== ghost) play(ui.g.ok ? 'tap' : 'nope'); }
+    else if (G.id !== 'block' && (sel != null || G.id !== 'gulp')) play('nope');
+  }
   if (had || JSON.stringify(ui) !== was) draw();
 }
 $('board').addEventListener('pointerdown', e => ptr(e, 'down')); $('board').addEventListener('pointermove', e => ptr(e, 'move'));
 $('board').addEventListener('pointerup', e => ptr(e, 'up')); $('board').addEventListener('pointercancel', () => { down = 0; if (ui) ui.d = null; });
 $('side').onclick = e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
-  if (d.act && human()) { ui.hint = null; const m = G.press(s, ui, d.act); return m ? commit(m) : draw(); }
-  if (d.do === 'mute') { mute = !mute; save('mute', mute); draw(); }
-  if (d.do === 'undo') undo();
-  if (d.do === 'hint' && human()) { const h = think(G, s, 3, 700); ui = Object.assign(G.ui(), { live: true, names: ui.names, hint: h }); draw(); $('msg').innerHTML = '노란 표시처럼 해 보는 건 어때요?'; }
+  if (d.act && human()) { ui.hint = null; const m = G.press(s, ui, d.act); if (m) return commit(m); play(d.act === 'rot' || d.act === 'flip' ? 'rot' : /^p\d/.test(d.act) ? 'pick' : 'tap', d.act === 'flip'); return draw(); }
+  if (d.do === 'mute') { mute = !mute; save('mute', mute); BGSound.mute(mute); play('pick'); draw(); }
+  if (d.do === 'undo') { undo(); play('undo'); }
+  if (d.do === 'hint' && human()) { play('hint'); const h = think(G, s, 3, 700); ui = Object.assign(G.ui(), { live: true, names: ui.names, hint: h }); draw(); $('msg').innerHTML = '노란 표시처럼 해 보는 건 어때요?'; }
   if (d.do === 'rule') { $('over').innerHTML = `<div class="card"><h2>${G.name}</h2><div class="box">${rules(G)}</div><button class="go" data-end="close">알겠어요</button></div>`; $('over').hidden = false; }
   if (d.do === 'home') { $('over').innerHTML = `<div class="card"><h2>그만할까요?</h2><p>지금 판은 사라져요.</p><button class="go" data-end="close">계속하기</button><button class="alt" data-end="setup">그만하기</button></div>`; $('over').hidden = false; }
 };
 function undo() { while (hist.length) { s = hist.pop(); if (!cfg.lv[s.turn]) break; } run++; $('over').hidden = true; next(); }
 function finish() {
-  const w = s.over.win; w.forEach(o => wins[o]++); if (w.some(o => !cfg.lv[o]) || !w.length) tada();
+  const w = s.over.win; w.forEach(o => wins[o]++); play(!w.length ? 'draw' : w.some(o => !cfg.lv[o]) || cfg.lv.slice(0, cfg.n).every(Boolean) ? 'win' : 'lose');
   const title = !w.length ? '비겼어요!' : `${w.map(o => esc(nameOf(o))).join(', ')} 승리!`;
   $('over').innerHTML = (w.length ? Array.from({ length: 40 }, (_, i) => `<i class="cf" style="left:${Math.random() * 100}%;background:${C[i % 4].c};animation-delay:${(Math.random() * 1.2).toFixed(2)}s"></i>`).join('') : '') +
     `<div class="card"><div class="wins">${w.map(pic).join('')}</div><h2>${title}</h2><p>${s.over.text}</p>
