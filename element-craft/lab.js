@@ -107,6 +107,8 @@ const wet = () => LS.c.some(i => WET.includes(i));
 const add = i => { if (!LS.c.includes(i)) LS.c.push(i); };
 const del = (...ids) => { LS.c = LS.c.filter(i => !ids.includes(i)); };
 
+const hintSay = id => '힌트: ' + RX[id].hint.replace(/🔥|⏩|🌡️|⚡/gu, m => ({'🔥':'불', '⏩':'시간', '🌡️':'가열', '⚡':'전기'}[m])).replace('?', '무엇').replace(/ \+ /g, ' 더하기 ');   // 수소 더하기 불
+
 function openLab(){
   resetLab();
   $('shelf').innerHTML = SHELF.map(i => { const it = LI[i];
@@ -217,7 +219,7 @@ function rxCard(id, isNew){
     ${isNew ? `<div style="font-weight:900;color:#e86b3f;margin:8px 0">🆕 실험 노트에 적었어요!</div>` : ''}
     <button class="big go" id="popBtn">확인 ▶</button>`;
   $('pop').classList.add('on');
-  return new Promise(res => $('popBtn').onclick = () => { sfx.tap(); speechSynthesis && speechSynthesis.cancel(); $('pop').classList.remove('on'); res(); });
+  return new Promise(res => $('popBtn').onclick = () => { sfx.tap(); stopSay(); $('pop').classList.remove('on'); res(); });
 }
 
 /* ---- 실험 노트 ---- */
@@ -233,7 +235,7 @@ function openNotes(){
 $('noteBox').onclick = e => {
   const b = e.target.closest('[data-r]'); if (!b) return; ac();
   const id = b.dataset.r;
-  if (!SAVE.lab.includes(id)) { sfx.no(); say('힌트: ' + RX[id].hint.replace(/[🔥⏩🌡️⚡]/g, m => ({'🔥':'불', '⏩':'시간', '🌡️':'가열', '⚡':'전기'}[m])).replace('?', '무엇')); return; }
+  if (!SAVE.lab.includes(id)) { sfx.no(); say(hintSay(id)); return; }
   sfx.tap(); rxCard(id, false);
 };
 $('notesBack').onclick = () => { sfx.tap(); show('lab'); };

@@ -357,7 +357,7 @@ const save = () => localStorage.setItem(KEY, JSON.stringify(SAVE));
 
 /* ===== 소리 ===== */
 let AC;
-const ac = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); try { navigator.audioSession.type = 'playback'; } catch(e) {} } if (AC.state === 'suspended') AC.resume(); return AC; };
+const ac = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); try { navigator.audioSession.type = 'playback'; } catch(e) {} } if (AC.state !== 'running') { const p = AC.resume(); if (p) p.catch(() => {}); } return AC; };   // 아이패드는 다른 앱에 다녀오면 'interrupted'가 됨
 function tone(f, d = .12, type = 'sine', v = .2, at = 0){
   const a = ac(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at;
   o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
@@ -372,11 +372,24 @@ const sfx = {
 let VOICE = null;
 function pickVoice(){ const v = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)); VOICE = v.find(v => /yuna|sora|google|heami|sunhi/i.test(v.name)) || v[0] || null; }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function say(t){
+/* 목소리: 미리 만든 자연스러운 음성 파일(voice/*.mp3), 없으면 기기 음성으로 */
+const VBUF = {}, VLOAD = {}; let VSRC = null, VTOK = 0;
+const vh = t => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(16).padStart(8, '0'); };
+const vload = id => VBUF[id] ? Promise.resolve(VBUF[id]) : VLOAD[id] || (VLOAD[id] = fetch('voice/' + id + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+  .then(ab => new Promise((ok, no) => ac().decodeAudioData(ab, ok, no))).then(b => VBUF[id] = b).catch(() => { delete VLOAD[id]; return null; }));
+function stopSay(){ VTOK++; if (VSRC) { try { VSRC.stop(); } catch(e) {} VSRC = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function ttsSay(t){
   if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; if (VOICE) u.voice = VOICE;
   speechSynthesis.speak(u);
+}
+function say(t){
+  stopSay(); if (!t) return; const tok = VTOK;
+  vload(vh(t)).then(b => {
+    if (tok !== VTOK) return;
+    if (!b) return ttsSay(t);
+    const a = ac(), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(); VSRC = src;
+  });
 }
 
 /* ===== 화면 ===== */
@@ -408,7 +421,7 @@ $('menuBox').onclick = e => {
   const b = e.target.closest('[data-go]'); if (!b) return; sfx.tap();
   ({zoom:openZoomList, lab:openLab, free:startFree, mission:startMission, book:openBook, table:openTable})[b.dataset.go]();
 };
-document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { sfx.tap(); speechSynthesis && speechSynthesis.cancel(); renderMenu(); show('menu'); });
+document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { sfx.tap(); stopSay(); renderMenu(); show('menu'); });
 
 /* ===== 만들기 / 미션 공통 ===== */
 let POT = [], MODE = 'free', Q = [], qi = 0, res = [], cur = null;
@@ -483,7 +496,7 @@ function card(m, btn, isNew){
     <div class="where">${m.w}</div>${isNew ? '<div style="font-weight:900;color:#e86b3f;margin-bottom:10px">🆕 도감에 새로 모았어요!</div>' : ''}
     <button class="big go" id="popBtn">${btn}</button>`;
   $('pop').classList.add('on');
-  return new Promise(r => $('popBtn').onclick = () => { sfx.tap(); speechSynthesis && speechSynthesis.cancel(); $('pop').classList.remove('on'); r(); });
+  return new Promise(r => $('popBtn').onclick = () => { sfx.tap(); stopSay(); $('pop').classList.remove('on'); r(); });
 }
 async function success(m){
   sfx.win(); msg('');
@@ -580,7 +593,7 @@ $('pt').onclick = e => {
 
 renderMenu();
 </script>
-<script src="zoom.js"></script>
-<script src="lab.js"></script>
+<script src="zoom.js?v=2"></script>
+<script src="lab.js?v=2"></script>
 </body>
 </html>

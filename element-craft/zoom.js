@@ -63,7 +63,7 @@ function openZoomList(){
   show('zoomList');
 }
 $('zlist').onclick = e => { const b = e.target.closest('[data-z]'); if (b) { ac(); sfx.tap(); openZoom(ZS.find(z => z.id === b.dataset.z)); } };
-$('zBack').onclick = () => { sfx.tap(); speechSynthesis && speechSynthesis.cancel(); openZoomList(); };
+$('zBack').onclick = () => { sfx.tap(); stopSay(); openZoomList(); };
 $('zSay').onclick = () => Z && say(Z.sc.say);
 
 function openZoom(sc){
