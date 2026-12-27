@@ -7,6 +7,13 @@ media:
     extensions: [jpg, jpeg, png, webp]
     rename: random
     maxsize: 2MB
+  - name: clips
+    label: 청소 영상
+    input: orot/clean/clip
+    output: /orot/clean/clip
+    extensions: [mp4, webm]
+    rename: random
+    maxsize: 8MB
 
 settings:
   content:
@@ -222,3 +229,129 @@ content:
         fields:
           - { name: text, label: 약속, type: string, required: true }
           - { name: note, label: 덧붙이는 글 (선택), type: string }
+
+  - name: clean
+    label: 12. 청소 설명서
+    type: file
+    path: _data/orot/clean.json
+    operations: false
+    fields:
+      - { name: title, label: 큰 제목, type: text }
+      - { name: intro, label: 안내 글, type: text }
+      - { name: short, label: 시간이 없을 때 꼭 할 일, type: text }
+      - name: rules
+        label: 청소의 약속
+        type: object
+        list: { collapsible: { summary: "{title}" } }
+        fields:
+          - { name: title, label: 약속, type: string, required: true }
+          - { name: text, label: 이유, type: text }
+      - name: steps
+        label: 청소 단계
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{job}번 · {title}" } }
+        fields:
+          - { name: title, label: 할 일, type: string, required: true }
+          - { name: job, label: 묶음 번호, type: number, required: true, description: "1 준비, 2 유리, 3 책상과 의자, 4 바닥, 5 화장실, 6 마무리" }
+          - name: places
+            label: 하는 곳
+            type: select
+            options:
+              multiple: true
+              values:
+                - { value: worship, label: 예배실 }
+                - { value: small, label: 소그룹실 }
+                - { value: cafe, label: 카페 }
+                - { value: nursery, label: 자모실 }
+                - { value: wc, label: 화장실 }
+                - { value: glassdoor, label: 유리문 }
+                - { value: entrance, label: 출입문 }
+                - { value: hall, label: 입구 }
+          - name: motion
+            label: 3D 움직임
+            type: select
+            options:
+              values:
+                - { value: wring, label: 걸레 짜고 접기 }
+                - { value: vacuum, label: 청소기 }
+                - { value: mop, label: 물걸레 }
+                - { value: chairs, label: 의자 줄 맞추기 }
+                - { value: glass, label: 유리 닦기 }
+                - { value: desk, label: 책상 닦기 }
+                - { value: seat, label: 의자 닦기 }
+                - { value: toilet, label: 변기 닦기 }
+                - { value: bin, label: 휴지통 비우기 }
+                - { value: tidy, label: 도구 정리 }
+          - { name: tools, label: 준비물, type: string, list: true }
+          - { name: how, label: 하는 방법 (한 칸에 한 가지), type: text, list: true }
+          - { name: done, label: 다 된 모습, type: text }
+          - { name: dont, label: 이러면 안 돼요, type: text }
+          - { name: warn, label: 조심할 점, type: text }
+          - { name: check, label: 아직 정하지 못한 것 (정해지면 비우기), type: text, description: 비밀번호나 열쇠 있는 곳은 적지 마세요. 누구나 볼 수 있습니다. }
+          - { name: photo, label: 사진 (선택), type: image, description: 얼굴이 나오지 않은 사진을 올려 주세요. }
+          - name: clip
+            label: 짧은 영상 (선택)
+            type: file
+            description: 소리 없이 반복됩니다. 5~10초, 손과 도구만 나오게 찍어 주세요.
+            options: { media: clips, extensions: [mp4, webm] }
+          - name: dont_clip
+            label: 이러면 안 돼요 영상 (선택)
+            type: file
+            options: { media: clips, extensions: [mp4, webm] }
+          - { name: adult, label: 어른과 함께 할 일, type: boolean }
+          - { name: must, label: 바빠도 꼭 할 일, type: boolean }
+      - name: cloths
+        label: 걸레 구분
+        type: object
+        list: { collapsible: { summary: "{name}" } }
+        fields:
+          - { name: name, label: 이름, type: string, required: true }
+          - { name: use, label: 쓰는 곳, type: string }
+          - { name: "no", label: 쓰면 안 되는 곳, type: string }
+      - name: things
+        label: 물건 있는 곳
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{name} · {spot}" } }
+        fields:
+          - { name: name, label: 물건, type: string, required: true }
+          - { name: use, label: 쓰는 곳, type: string }
+          - name: place
+            label: 있는 방
+            type: select
+            options:
+              values:
+                - { value: worship, label: 예배실 }
+                - { value: small, label: 소그룹실 }
+                - { value: cafe, label: 카페 }
+                - { value: nursery, label: 자모실 }
+                - { value: wc, label: 화장실 }
+                - { value: hall, label: 입구 }
+          - { name: spot, label: 자세한 자리, type: string, description: "예) 싱크대 아래 왼쪽 칸. 열쇠, 비밀번호, 헌금, 비싼 물건은 적지 마세요. 누구나 볼 수 있습니다." }
+          - { name: photo, label: 있는 곳 사진 (선택), type: image }
+      - name: roster
+        label: 청소 순서
+        type: object
+        fields:
+          - { name: start_sunday, label: 기준 주일, type: date, description: 이 주일부터 매주 다음 조로 넘어갑니다. 꼭 일요일로 고르세요. }
+          - { name: start_team, label: 기준 주일의 조 번호, type: number }
+          - name: teams
+            label: 조 (위에서부터 1번)
+            type: object
+            list: { collapsible: { summary: "{name}" } }
+            fields:
+              - { name: name, label: 조 이름, type: string, required: true }
+              - { name: members, label: 함께하는 사람 (선택), type: string, description: 누구나 볼 수 있습니다. 동의한 분만 적어 주세요. }
+          - name: swaps
+            label: 순서를 바꾼 주
+            type: object
+            list: { collapsible: { summary: "{sunday} → {team}번 조" } }
+            fields:
+              - { name: sunday, label: 그 주의 주일, type: date, required: true }
+              - { name: team, label: 대신 하는 조 번호, type: number, required: true }
+      - name: updates
+        label: 바뀐 점 (맨 위가 최신)
+        type: object
+        list: { collapsible: { summary: "{date} {text}" } }
+        fields:
+          - { name: date, label: 날짜, type: date }
+          - { name: text, label: 바뀐 내용, type: text, required: true }

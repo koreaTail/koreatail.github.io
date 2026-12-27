@@ -1,0 +1,77 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>오롯이교회 청소 설명서</title>
+<link rel="icon" href="/orot/img/logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8F6F1;--ink:#24221F;--sub:#5E5B55;--line:#DDD8CF;--brown:#7A4E2D;--go:#1F6B5C;--red:#A5362B;--stage:#E9E4D9}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}ol,ul{list-style:none}
+h1,h2{font-family:'Gowun Batang',Georgia,serif;line-height:1.35;letter-spacing:-.02em}
+h1{font-size:clamp(28px,7vw,38px)}h2{font-size:24px}h3{font-size:18px}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+a{color:var(--brown)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}h2:focus{outline:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;font-size:15px}
+header a{color:inherit;text-decoration:none;font-weight:700;padding:6px 0}
+#stage{position:sticky;top:0;z-index:2;height:min(36vh,400px);min-height:220px;background:var(--stage);overflow:hidden;touch-action:pan-y;cursor:grab}
+#stage canvas{display:block}
+#stage.off{display:none}
+#labels button{position:absolute;left:0;top:0;min-height:36px;padding:4px 12px;border-radius:18px;background:#fff;font-size:14px;font-weight:700;white-space:nowrap;border:1px solid var(--line)}
+#clip{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--stage)}
+#badge{position:absolute;left:12px;top:12px;padding:4px 14px;border-radius:18px;background:var(--go);color:#fff;font-size:15px;font-weight:700}#badge.bad{background:var(--red)}
+#swap{position:absolute;right:12px;top:12px;min-height:36px;padding:4px 14px;border-radius:18px;background:#fff;border:1px solid var(--line);font-size:14px}button#swap{font-weight:700;text-decoration:underline}
+#hint{position:absolute;left:12px;bottom:8px;font-size:13px;color:var(--sub);pointer-events:none}
+main{padding:16px 20px 60px;display:grid;gap:44px;max-width:620px;margin:auto}
+main.step{gap:26px;padding:8px 20px 0}
+section{display:grid;gap:14px}
+.sub{color:var(--sub);font-size:16px}
+.week{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}.week b{font-size:30px;line-height:1.3}
+.big{display:flex;align-items:center;justify-content:center;min-height:56px;padding:0 24px;border-radius:28px;background:var(--go);color:#fff;font-weight:700;width:100%;text-align:center}
+.line{border:2px solid var(--ink);background:none;color:var(--ink)}
+.job>h3{padding-bottom:6px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:12px}.job>h3 span{font-weight:400;font-size:15px;color:var(--sub);text-align:right}
+.job li button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border-bottom:1px solid var(--line)}
+.dot{flex:none;width:26px;height:26px;border:2px solid var(--sub);border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1;color:#fff}
+.ok .dot{background:var(--go);border-color:var(--go)}.ok .t{color:var(--sub);text-decoration:line-through}
+.tag{margin-left:auto;flex:none;font-size:14px;font-weight:700;color:var(--red)}
+.things li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.things [data-thing]{min-height:52px}.things b,.things span{display:block}.things img{grid-column:1/-1}.things [data-out]{min-height:44px;padding:0 14px;border:1px solid var(--sub);border-radius:22px;font-size:15px}.things [data-out][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}.none{color:var(--brown)}
+.rows li{display:grid;grid-template-columns:minmax(104px,auto) 1fr;gap:4px 16px;padding:12px 0;border-top:1px solid var(--line)}.rows b+div p+p{color:var(--red);font-size:16px}
+.rows .now{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:0 16px;border:1px solid var(--sub);border-radius:22px;font-size:16px}.chips [aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:26px;overflow:hidden}.seg button{min-height:48px;text-align:center;font-weight:700}.seg [aria-pressed=true]{background:var(--go);color:#fff}.seg [aria-pressed=true].bad{background:var(--red)}.seg button:focus-visible{outline-offset:-5px}
+.how{counter-reset:n;display:grid;gap:14px}.how li{counter-increment:n;display:grid;grid-template-columns:32px 1fr;gap:12px}.how li:before{content:counter(n);width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:16px;display:grid;place-items:center}
+.box{padding:16px 18px;border-radius:12px;background:#E3EEE9}.box b{display:block;font-size:15px;color:var(--go)}
+.box.warn{background:#F7E4DF}.box.warn b{color:var(--red)}
+.box.ask{background:none;border:2px dashed #B9A387}.box.ask b{color:var(--brown)}
+.photo{width:100%;border-radius:12px;display:block}
+.nav{position:sticky;bottom:0;display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:var(--bg)}.nav .line{padding:0 20px}
+textarea{width:100%;min-height:96px;padding:12px 14px;border:1px solid var(--sub);border-radius:12px;background:#fff}
+label{font-weight:700}
+#end{scroll-margin-top:calc(max(36vh,220px) + 16px)}
+@media(min-width:960px){
+#end{scroll-margin-top:24px}
+.wrap{display:grid;grid-template-columns:1fr minmax(420px,520px)}
+#stage{height:100vh;align-self:start}main{padding:40px 36px 80px;margin:0}header{padding:12px 36px}
+main.step{padding:16px 36px 0}.wrap.no3d{display:block}.no3d main{margin:auto}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<div id="stage"><div id="labels"></div><video id="clip" muted loop playsinline hidden></video><div id="tags"></div><p id="hint">옆으로 밀면 돌아가요 · 실제 구조와 다를 수 있어요</p></div>
+<div><header><a href="/orot/">오롯이 교회</a><span id="prog"></span></header><main id="app"></main></div>
+</div>
+<script>const D={{ site.data.orot.clean | jsonify | replace: '</', '<\/' }};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="house.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
