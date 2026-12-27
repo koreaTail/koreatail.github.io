@@ -1,0 +1,20 @@
+<script>
+(()=>{
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ease='cubic-bezier(.22,1,.36,1)';
+if(!calm&&'IntersectionObserver'in window){
+  document.documentElement.classList.add('js');
+  const io=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(e.isIntersecting){e.target.style.transitionDelay=(k++*90)+'ms';e.target.classList.add('on');io.unobserve(e.target);setTimeout(()=>e.target.style.transitionDelay='',1600)}})},{threshold:.06,rootMargin:'0px 0px -5% 0px'});
+  document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+}
+/* 접는 칸: 열 때와 닫을 때 모두 높이를 부드럽게 바꾼다 */
+window.fold=(d,want)=>{
+  if(calm||!d.animate){d.open=want;return}
+  const s=d.querySelector('summary'),b=s.offsetHeight+d.offsetHeight-d.clientHeight,from=d.offsetHeight;d._a?.cancel();
+  if(want)d.open=true;d.classList.toggle('shut',!want);
+  const to=want?d.offsetHeight:b;d.style.overflow='hidden';
+  const a=d._a=d.animate({height:[from+'px',to+'px']},{duration:want?750:520,easing:ease});
+  a.onfinish=()=>{if(!want)d.open=false;d.classList.remove('shut');d.style.overflow='';d._a=null};
+};
+document.querySelectorAll('details').forEach(d=>d.querySelector('summary').addEventListener('click',e=>{e.preventDefault();fold(d,!d.open||d.classList.contains('shut'))}));
+})();
+</script>

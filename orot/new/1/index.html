@@ -8,50 +8,64 @@ draft: 1
 {% include orot/head.html %}
 <title>시안 1 카드 · 오롯이 교회</title>
 <style>
-main{max-width:1080px;margin:0 auto;padding:0 20px}
-.hero{display:grid;grid-template-columns:5fr 6fr;gap:48px;align-items:center;padding:56px 0 48px}
-.hero h1{font-size:clamp(30px,4vw,44px)}.hero .n{font-family:'Gowun Batang',serif;font-weight:700;font-size:19px;margin-bottom:28px}
-.hero img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 65%}
+main{max-width:1160px;margin:0 auto;padding:0 20px}
+.hero{display:grid;grid-template-columns:5fr 6fr;gap:clamp(32px,6vw,80px);align-items:center;padding:clamp(40px,7vw,88px) 0 clamp(56px,8vw,104px)}
+.hero h1{font-size:clamp(31px,4vw,48px)}.hero .n{font-family:'Gowun Batang',serif;font-weight:700;font-size:19px;margin-bottom:28px}
+.hero img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 65%;animation:op 1.6s var(--e) both}@keyframes op{from{clip-path:inset(0 0 100% 0);transform:scale(1.06)}to{clip-path:inset(0);transform:none}}
 .hero .w{margin:16px 0 24px;color:#3C3A36}.b{display:flex;flex-wrap:wrap;gap:10px}
-.g{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:dense;gap:0 16px}
-.c{position:relative;padding:0;border:0;background:#fff;text-align:left;display:flex;flex-direction:column;margin-bottom:16px;scroll-margin-top:12px}
-.c .i{overflow:hidden;aspect-ratio:4/3;width:100%;background:#ECE7DD}.c img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.c:hover img{transform:scale(1.04)}.c .t{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:14px 16px;font:700 18px/1.4 'Gowun Batang',serif}
-.c .t::after{content:"+";font:400 26px/1 sans-serif;color:#7A4E2D;transition:transform .3s}.c[aria-expanded=true] .t::after{transform:rotate(45deg)}
-.c[aria-expanded=true]{box-shadow:0 0 0 2px #7A4E2D}
-.d{grid-column:1/-1;display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s ease,margin .4s,visibility 0s .4s}
-.d>div{overflow:hidden;min-height:0;background:#fff}.d .in{padding:28px clamp(18px,5vw,56px) 36px;max-width:860px;margin:0 auto}.d h2{font-size:24px;margin-bottom:16px}
-.d.o{grid-template-rows:1fr;visibility:visible;margin-bottom:16px;transition:grid-template-rows .4s ease,margin .4s}
-.ev{margin-top:56px;padding:36px clamp(20px,5vw,56px);background:#1F1E1C;color:#FBFAF7}.ev h2{font-size:24px;margin-bottom:12px}.ev .m{color:#CFC8BB}.ev li{border-color:#5E5B55}
+.g{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:dense;gap:0 clamp(16px,2.4vw,32px)}
+.c{position:relative;padding:0;border:0;background:none;text-align:left;display:flex;flex-direction:column;margin-bottom:clamp(24px,3vw,40px);scroll-margin-top:12px}
+.c .i{overflow:hidden;aspect-ratio:4/3;width:100%;background:#ECE7DD}.c img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--e)}
+.c:hover img{transform:scale(1.04)}.c .t{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:14px 2px 12px;border-bottom:1px solid #CFC8BB;transition:border-color .6s var(--e);font:400 19px/1.4 'Gowun Batang',serif}
+.c .t::after{content:"+";font:300 24px/1 sans-serif;color:#7A4E2D;transition:transform .7s var(--e)}.c[aria-expanded=true] .t::after{transform:rotate(45deg)}
+.c[aria-expanded=true] .t,.c:hover .t{border-color:#7A4E2D}
+.d{grid-column:1/-1;display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .8s var(--e),margin .8s var(--e),visibility 0s .8s}
+.d>div{overflow:hidden;min-height:0;background:#fff}.d .in{padding:clamp(28px,4vw,52px) clamp(20px,5vw,56px) clamp(32px,4vw,56px);max-width:900px;margin:0 auto;opacity:0;transform:translateY(14px);transition:opacity .35s,transform .8s var(--e)}.d.o .in{opacity:1;transform:none;transition:opacity .8s .2s,transform 1s .15s var(--e)}.d h2{font-size:clamp(23px,2.6vw,29px);margin-bottom:20px}
+.d.o{grid-template-rows:1fr;visibility:visible;margin-bottom:clamp(28px,3vw,44px);transition:grid-template-rows .8s var(--e),margin .8s var(--e)}
+.ev{margin-top:56px;padding:36px clamp(20px,5vw,56px);background:#1F1E1C;color:#F8F6F1}.ev h2{font-size:24px;margin-bottom:12px}.ev .m{color:#CFC8BB}.ev li{border-color:#5E5B55}
 .v{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding:72px 0 40px;scroll-margin-top:0}.v h2{font-size:26px;margin-bottom:12px}.v .p{display:grid;gap:12px;align-content:start}
-@media(max-width:760px){.hero{grid-template-columns:1fr;gap:28px;padding:28px 0 36px}.hero div{order:1}.hero .n{margin-bottom:16px}.g{grid-template-columns:1fr 1fr;gap:0 12px}.c,.d.o{margin-bottom:12px}.c .i{aspect-ratio:1}.c .t{padding:10px 12px;font-size:16px}.v{grid-template-columns:1fr;gap:32px;padding-top:56px}}
+.na *{transition:none!important}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:28px;padding:28px 0 36px}.hero div{order:1}.hero .n{margin-bottom:16px}.g{grid-template-columns:1fr 1fr;gap:0 12px}.c{margin-bottom:22px}.c .i{aspect-ratio:1}.c .t{padding:10px 0;font-size:16px}.v{grid-template-columns:1fr;gap:32px;padding-top:56px}}
+/* 곡선 */
+main{overflow-x:clip}.hero{position:relative}.hero>*{position:relative}
+.hero .arc{position:absolute;width:min(900px,120vw);right:-120px;top:-40px;height:auto;opacity:.75}
+.hero img{border-radius:50vw 50vw 28px 28px;aspect-ratio:1/1.02}
+.c .i{border-radius:24px}.c:nth-of-type(odd) .i{border-radius:50vw 50vw 24px 24px}
+.d>div{border-radius:32px}.ev{border-radius:clamp(32px,7vw,88px) 28px clamp(32px,7vw,88px) 28px}
+@media(max-width:760px){.hero img{aspect-ratio:1/1.05;max-width:340px;margin:0 auto}.c .i{border-radius:18px;aspect-ratio:1/1.08}.d>div{border-radius:24px}.hero .arc{top:20px;right:-30vw}}
 </style>
 </head>
 <body>
 {% include orot/switch.html %}
 <main>
-<section class="hero"><div><p class="n">오롯이 교회</p><h1>{{ home.title | escape | newline_to_br }}</h1><p class="w">{{ visit.title | escape }} · 대전 관저동</p><p class="b"><a class="btn on" href="#c1" data-open="1">처음 오셨나요?</a><a class="btn" href="#visit">오시는 길</a></p></div><img src="{{ home.photo | escape }}" alt="{{ home.photo_alt | escape }}"></section>
+<section class="hero"><svg class="arc" viewBox="0 0 900 700" aria-hidden="true"><path pathLength="1" d="M40 640C60 330 240 60 520 60s420 230 360 520"/></svg><div><p class="n fi">오롯이 교회</p><h1>{% include orot/title.html %}</h1><p class="w fi">{{ visit.title | escape }} · 대전 관저동</p><p class="b fi l"><a class="btn on" href="#c1" data-open="1">처음 오셨나요?</a><a class="btn" href="#visit">오시는 길</a></p></div><img src="{{ home.photo | escape }}" alt="{{ home.photo_alt | escape }}"></section>
 <section class="g" aria-label="더 알아보기">
-<button class="c" id="c1" aria-expanded="false" aria-controls="d1"><span class="i"><img src="/orot/new/img/tea.jpg" alt=""></span><span class="t">처음 오신 분</span></button>
+<button class="c rv" id="c1" aria-expanded="false" aria-controls="d1"><span class="i"><img src="/orot/new/img/tea.jpg" alt=""></span><span class="t">처음 오신 분</span></button>
 <div class="d" id="d1"><div><div class="in"><h2>{{ sunday.title | escape }}</h2>{% include orot/first.html %}</div></div></div>
-<button class="c" id="c2" aria-expanded="false" aria-controls="d2"><span class="i"><img src="{{ name.logo_photo | escape }}" alt=""></span><span class="t">우리의 이름</span></button>
+<button class="c rv" id="c2" aria-expanded="false" aria-controls="d2"><span class="i"><img src="{{ name.logo_photo | escape }}" alt=""></span><span class="t">우리의 이름</span></button>
 <div class="d" id="d2"><div><div class="in"><h2>{{ name.title | escape }}</h2>{% include orot/name.html %}</div></div></div>
-<button class="c" id="c3" aria-expanded="false" aria-controls="d3"><span class="i"><img src="/orot/img/bread.jpg" alt=""></span><span class="t">우리의 방식</span></button>
+<button class="c rv" id="c3" aria-expanded="false" aria-controls="d3"><span class="i"><img src="/orot/img/bread.jpg" alt=""></span><span class="t">우리의 방식</span></button>
 <div class="d" id="d3"><div><div class="in"><h2>{{ keep.title | escape }}</h2>{% include orot/keep.html %}</div></div></div>
-<button class="c" id="c4" aria-expanded="false" aria-controls="d4"><span class="i"><img src="/orot/new/img/pulpit.jpg" alt=""></span><span class="t">설교</span></button>
+<button class="c rv" id="c4" aria-expanded="false" aria-controls="d4"><span class="i"><img src="/orot/new/img/pulpit.jpg" alt=""></span><span class="t">설교</span></button>
 <div class="d" id="d4"><div><div class="in"><h2>설교</h2>{% include orot/sermon.html %}</div></div></div>
-<button class="c" id="c5" aria-expanded="false" aria-controls="d5"><span class="i" style="background:#1d3a4a"><img src="{{ book.cover | escape }}" alt="" style="object-fit:contain;padding:12px"></span><span class="t">함께 읽는 책</span></button>
+<button class="c rv" id="c5" aria-expanded="false" aria-controls="d5"><span class="i" style="background:#1d3a4a"><img src="{{ book.cover | escape }}" alt="" style="filter:none;object-fit:contain;padding:12px"></span><span class="t">함께 읽는 책</span></button>
 <div class="d" id="d5"><div><div class="in"><h2>함께 읽는 책</h2>{% include orot/book.html %}</div></div></div>
-<button class="c" id="c6" aria-expanded="false" aria-controls="d6"><span class="i"><img src="{% if pastor.photo != nil and pastor.photo != '' %}{{ pastor.photo | escape }}{% else %}/orot/img/cross.jpg{% endif %}" alt=""></span><span class="t">목사님</span></button>
+<button class="c rv" id="c6" aria-expanded="false" aria-controls="d6"><span class="i"><img src="{% if pastor.photo != nil and pastor.photo != '' %}{{ pastor.photo | escape }}{% else %}/orot/img/cross.jpg{% endif %}" alt=""></span><span class="t">목사님</span></button>
 <div class="d" id="d6"><div><div class="in"><h2>{{ pastor.name | escape }}</h2>{% include orot/pastor.html %}</div></div></div>
 </section>
-{% if events.show %}<section class="ev"><h2>{{ events.title | escape }}</h2>{% include orot/events.html %}</section>{% endif %}
-<section class="v" id="visit"><div><h2>예배 시간</h2>{% include orot/times.html %}</div><div class="p"><h2>오시는 길</h2>{% include orot/place.html %}</div></section>
+{% if events.show %}<section class="ev rv"><h2>{{ events.title | escape }}</h2>{% include orot/events.html %}</section>{% endif %}
+<section class="v" id="visit"><div class="rv"><h2>예배 시간</h2>{% include orot/times.html %}</div><div class="p rv"><h2>오시는 길</h2>{% include orot/place.html %}</div></section>
 </main>
 {% include orot/foot.html %}
+{% include orot/motion.html %}
 <script>
 const cs=[...document.querySelectorAll('.c')];
-function open(b,on,go){cs.forEach(c=>{const o=c==b&&on;c.setAttribute('aria-expanded',o);document.getElementById(c.getAttribute('aria-controls')).classList.toggle('o',o)});if(on&&go)setTimeout(()=>b.scrollIntoView({block:'start'}),430)}
+const set=(b,on)=>cs.forEach(c=>{const o=c==b&&on;c.setAttribute('aria-expanded',o);document.getElementById(c.getAttribute('aria-controls')).classList.toggle('o',o)}),g=document.querySelector('.g');
+/* 다 펼쳐졌을 때의 자리를 미리 재서, 펼치는 동안 함께 부드럽게 내려간다 */
+function open(b,on,go){
+  let y;if(on&&go){const was=cs.find(c=>c.getAttribute('aria-expanded')=='true');g.classList.add('na');set(b,true);y=b.getBoundingClientRect().top+scrollY-16;set(was,!!was);g.offsetHeight;g.classList.remove('na');g.offsetHeight}
+  set(b,on);if(y!=null)scrollTo({top:y,behavior:'smooth'});
+}
 cs.forEach(b=>b.onclick=()=>open(b,b.getAttribute('aria-expanded')!='true',true));
 document.querySelector('[data-open]').onclick=e=>{e.preventDefault();open(cs[0],true,true)};
 </script>

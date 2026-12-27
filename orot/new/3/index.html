@@ -8,26 +8,38 @@ draft: 3
 {% include orot/head.html %}
 <title>시안 3 버블 · 오롯이 교회</title>
 <style>
-.pg{min-height:calc(100svh - 42px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:36px 20px;text-align:center}
-.pg h1{font-size:clamp(28px,4vw,42px)}.pg .s{margin-top:12px;color:#3C3A36}
+.pg{min-height:calc(100svh - 42px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(36px,6vh,60px);padding:40px 20px;text-align:center}
+.pg h1{font-size:clamp(30px,4.2vw,48px)}.pg .s{margin-top:12px;color:#3C3A36}
 .bs{display:grid;grid-template-columns:repeat(6,132px);gap:20px}
-.bs button{border:0;background:none;padding:0;font:700 17px/1.4 'Gowun Batang',serif}
-.bs span{display:block;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#ECE7DD;margin-bottom:10px;transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .35s}
-.bs img{width:100%;height:100%;object-fit:cover}.bs button:hover span,.bs button:focus-visible span{transform:scale(1.07);box-shadow:0 0 0 3px #7A4E2D}
+.bs button{border:0;background:none;padding:0;font:400 17px/1.4 'Gowun Batang',serif}
+.bs span{display:block;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#ECE7DD;margin-bottom:10px;transition:box-shadow .8s var(--e)}
+.bs img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--e)}.bs button:hover img{transform:scale(1.08)}.bs button:hover span,.bs button:focus-visible span{box-shadow:0 0 0 5px #F8F6F1,0 0 0 6px #7A4E2D}
+.bs button{animation:bb 1.4s var(--e) both}.bs button:nth-child(1){animation-delay:0.44s}.bs button:nth-child(2){animation-delay:0.53s}.bs button:nth-child(3){animation-delay:0.62s}.bs button:nth-child(4){animation-delay:0.71s}.bs button:nth-child(5){animation-delay:0.80s}.bs button:nth-child(6){animation-delay:0.89s}@keyframes bb{from{opacity:0;transform:translateY(26px) scale(.94)}}
 .bs button:nth-child(even){margin-top:22px}
-dialog{border:0;padding:0;width:min(680px,100vw);max-width:none;max-height:86svh;margin:auto;background:#FBFAF7;color:inherit;overflow:auto;overscroll-behavior:contain}
-dialog::backdrop{background:#1F1E1C99}dialog[open]{animation:up .35s ease}@keyframes up{from{opacity:0;transform:translateY(28px) scale(.97)}}
-.dh{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 28px;background:#FBFAF7;border-bottom:1px solid #DDD8CF}.dh h2{font-size:22px}
+dialog{border:0;padding:0;width:min(680px,100vw);max-width:none;max-height:86svh;margin:auto;background:#F8F6F1;color:inherit;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#24221F8c;backdrop-filter:blur(5px)}dialog[open]{animation:up .8s var(--e)}dialog[open]::backdrop{animation:bg .6s ease}@keyframes up{from{opacity:0;transform:translateY(40px)}}@keyframes bg{from{opacity:0}}
+dialog.bye{animation:dw .32s ease-in forwards}dialog.bye::backdrop{animation:bo .32s ease forwards}@keyframes dw{to{opacity:0;transform:translateY(24px)}}@keyframes bo{to{opacity:0}}
+.dh{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 28px;background:#F8F6F1;border-bottom:1px solid #DDD8CF}.dh h2{font-size:22px}
 .dh button{flex:none;width:48px;height:48px;border:0;background:none;font-size:28px;line-height:1}
 .db{padding:24px 28px 36px;text-align:left}.db .p{display:grid;gap:14px;margin-top:24px}
 @media(max-width:900px){.bs{grid-template-columns:repeat(3,minmax(0,150px));gap:18px 16px}}
 @media(max-width:560px){.pg{gap:28px;padding:24px 16px}.bs button{font-size:15px}dialog{margin:auto auto 0;max-height:88svh}.dh{padding-left:20px}.db{padding:20px 20px 32px}}
+/* 곡선: 버블을 활 모양으로 놓는다 */
+.pg{position:relative;overflow:hidden}.pg>*{position:relative}
+.pg .arc{position:absolute;left:50%;top:50%;width:1240px;height:auto;margin-left:-620px;margin-top:-70px}
+.bs button:nth-child(even){margin-top:0}
+.bs button{--y:0px;translate:0 var(--y)}
+@media(min-width:901px){.bs{margin-bottom:50px}.bs button:is(:nth-child(1),:nth-child(6)){--y:56px}.bs button:is(:nth-child(2),:nth-child(5)){--y:18px}}
+@media(max-width:900px){.bs button:nth-child(3n+2){--y:-14px}.pg .arc{width:760px;margin-left:-380px;margin-top:-40px}}
+.dh{border-bottom:0}dialog{border-radius:36px}.dh button{border-radius:50%}
+@media(max-width:560px){dialog{border-radius:32px 32px 0 0}}
 </style>
 </head>
 <body>
 {% include orot/switch.html %}
 <main class="pg">
-<div><h1>{{ home.title | escape | newline_to_br }}</h1><p class="s"><b>오롯이 교회</b> · {{ visit.title | escape }} · 대전 관저동</p></div>
+<svg class="arc" viewBox="0 0 1240 260" aria-hidden="true"><path pathLength="1" d="M0 250C260 20 980 20 1240 250"/></svg>
+<div><h1>{% include orot/title.html %}</h1><p class="s fi"><b>오롯이 교회</b> · {{ visit.title | escape }} · 대전 관저동</p></div>
 <div class="bs">
 <button data-d="first"><span><img src="/orot/new/img/tea.jpg" alt=""></span>처음 오신 분</button>
 <button data-d="visit"><span><img src="{{ home.photo | escape }}" alt=""></span>시간과 길</button>
@@ -36,7 +48,7 @@ dialog::backdrop{background:#1F1E1C99}dialog[open]{animation:up .35s ease}@keyfr
 <button data-d="sermon"><span><img src="/orot/new/img/pulpit.jpg" alt=""></span>설교와 책</button>
 <button data-d="pastor"><span><img src="{% if pastor.photo != nil and pastor.photo != '' %}{{ pastor.photo | escape }}{% else %}/orot/img/cross.jpg{% endif %}" alt=""></span>목사님</button>
 </div>
-<p><a class="btn" href="https://map.naver.com/p/search/{{ mapq }}">{{ visit.address | escape }}</a></p>
+<p class="fi l"><a class="btn" href="https://map.naver.com/p/search/{{ mapq }}">{{ visit.address | escape }}</a></p>
 </main>
 <dialog id="first" aria-labelledby="h1"><div class="dh"><h2 id="h1">처음 오신 분</h2><button aria-label="닫기">×</button></div><div class="db">{% include orot/first.html %}</div></dialog>
 <dialog id="visit" aria-labelledby="h2"><div class="dh"><h2 id="h2">시간과 길</h2><button aria-label="닫기">×</button></div><div class="db">{% include orot/times.html %}<div class="p">{% include orot/place.html %}</div>{% if events.show %}<h2 style="font-size:22px;margin:36px 0 12px">{{ events.title | escape }}</h2>{% include orot/events.html %}{% endif %}</div></dialog>
@@ -45,9 +57,12 @@ dialog::backdrop{background:#1F1E1C99}dialog[open]{animation:up .35s ease}@keyfr
 <dialog id="sermon" aria-labelledby="h5"><div class="dh"><h2 id="h5">설교와 책</h2><button aria-label="닫기">×</button></div><div class="db">{% include orot/sermon.html %}<h2 style="font-size:22px;margin:36px 0 12px">함께 읽는 책</h2>{% include orot/book.html %}</div></dialog>
 <dialog id="pastor" aria-labelledby="h6"><div class="dh"><h2 id="h6">{{ pastor.name | escape }}</h2><button aria-label="닫기">×</button></div><div class="db">{% include orot/pastor.html %}</div></dialog>
 {% include orot/foot.html %}
+{% include orot/motion.html %}
 <script>
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=document.getElementById(b.dataset.d);d.showModal();d.scrollTop=0});
-document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.dh button').onclick=()=>d.close();d.onclick=e=>{if(e.target==d)d.close()}});
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.querySelectorAll('dialog').forEach(d=>{const bye=()=>{if(calm)return d.close();d.classList.add('bye');setTimeout(()=>{d.close();d.classList.remove('bye')},300)};
+d.querySelector('.dh button').onclick=bye;d.onclick=e=>{if(e.target==d)bye()};d.oncancel=e=>{e.preventDefault();bye()}});
 </script>
 </body>
 </html>

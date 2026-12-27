@@ -1,0 +1,1 @@
+{% assign lines = home.title | newline_to_br | split: '<br />' %}{% for l in lines %}<span class="ln"><span>{{ l | strip | escape }}</span></span>{% endfor %}
