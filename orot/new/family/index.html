@@ -1,0 +1,80 @@
+---
+layout: null
+draft: family
+---
+<!doctype html>
+<html lang="ko">
+<head>
+{% include orot/head.html %}
+<title>우리끼리 · 오롯이 교회</title>
+<style>
+main{max-width:760px;margin:0 auto;padding:0 20px 32px}
+.top{padding:clamp(40px,7vw,80px) 0 36px}.top h1{font-size:clamp(30px,5vw,44px)}.top p{margin-top:14px;color:#5E5B55}
+.go a,.go div{display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid #DDD8CF;color:inherit;text-decoration:none}
+.go img{flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover}
+.go b{display:block;font:400 19px/1.4 'Gowun Batang',serif}.go small{display:block;font-size:14px;color:#5E5B55}
+.go a::after{content:"›";margin-left:auto;font-size:24px;color:#7A4E2D}
+.sec{padding-top:72px;scroll-margin-top:0}.sec h2{font-size:26px;margin-bottom:12px}
+.note{padding:14px 18px;border-radius:18px;background:#EFEBE2;font-size:15px}
+form{display:grid;gap:16px;margin:24px 0 36px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}legend,label.l{font-weight:500;padding:0;margin-bottom:6px;display:block}
+.pick{position:relative}.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span{display:flex;align-items:center;min-height:46px;padding:0 20px;border:1px solid #8A8478;border-radius:999px}
+.pick input:checked+span{background:#24221F;border-color:#24221F;color:#F8F6F1}.pick input:focus-visible+span{outline:3px solid #7A4E2D;outline-offset:3px}
+input[type=text],textarea{width:100%;font:inherit;color:inherit;padding:12px 16px;border:1px solid #8A8478;border-radius:16px;background:#fff}textarea{min-height:140px;resize:vertical}
+form .btn{cursor:pointer;justify-self:start}
+#list{display:grid;gap:16px}#list li{background:#fff;border-radius:24px;padding:22px 24px}
+#list .k{font-size:14px;color:#7A4E2D}#list .t{white-space:pre-wrap;margin:8px 0 14px}
+#list button{min-height:44px;padding:0 18px;border:1px solid #8A8478;border-radius:999px;background:none;font-size:15px;margin-right:8px}
+#list button[aria-pressed=true]{background:#7A4E2D;border-color:#7A4E2D;color:#fff}
+</style>
+</head>
+<body>
+{% include orot/switch.html %}
+<main>
+<section class="top"><h1><span class="ln"><span>우리끼리</span></span></h1><p class="fi">오롯이 식구들이 함께 쓰는 곳입니다.</p></section>
+{% assign clean = site.pages | where: "url", "/orot/clean/" | first %}
+<nav class="go" aria-label="우리끼리 메뉴">
+<a class="rv" href="#pray"><img src="/orot/new/img/c-cross.jpg" alt=""><span><b>기도</b><small>기도문과 기도제목을 나눕니다</small></span></a>
+{% if clean %}<a class="rv" href="/orot/clean/"><img src="/orot/new/img/c-flower.jpg" alt=""><span><b>청소 방법</b><small>한 단계씩 따라 하는 설명서</small></span></a>{% else %}<div class="rv"><img src="/orot/new/img/c-flower.jpg" alt=""><span><b>청소 방법</b><small>설명서를 만들고 있습니다</small></span></div>{% endif %}
+{% for l in visit.links %}{% if l.label contains '주보' %}<a class="rv" href="{{ l.url | escape }}"><img src="/orot/new/img/c-cup.jpg" alt=""><span><b>{{ l.label | escape }}</b><small>이번 주 순서와 소식</small></span></a>{% endif %}{% endfor %}
+<a class="rv" href="#times"><img src="/orot/new/img/c-bread.jpg" alt=""><span><b>예배와 모임</b><small>한 주의 시간표</small></span></a>
+</nav>
+<section class="sec" id="pray"><h2>기도</h2>
+<p class="note">지금은 체험용입니다. 올린 글은 이 기기에만 저장되고 다른 사람에게 보이지 않습니다.</p>
+<form id="f">
+<fieldset><legend>무엇을 올리시나요?</legend><label class="pick"><input type="radio" name="k" value="기도문" checked><span>기도문</span></label><label class="pick"><input type="radio" name="k" value="기도제목"><span>기도제목</span></label></fieldset>
+<div><label class="l" for="w">이름 (안 적어도 됩니다)</label><input type="text" id="w" maxlength="20" autocomplete="off"></div>
+<div><label class="l" for="t">내용</label><textarea id="t" maxlength="3000" required></textarea></div>
+<button class="btn on">올리기</button>
+</form>
+<p id="say" role="status"></p>
+<ul id="list"></ul>
+</section>
+<section class="sec" id="times"><h2>예배와 모임</h2>{% include orot/times.html %}<ul class="x" style="margin-top:20px;gap:0">{% for w in sunday.weekdays %}<li>{{ w | escape }}</li>{% endfor %}</ul></section>
+</main>
+{% include orot/foot.html %}
+{% include orot/motion.html %}
+<script>
+(()=>{
+const K='orot-pray-demo',$=i=>document.getElementById(i),list=$('list');
+let a;try{a=JSON.parse(localStorage.getItem(K))}catch{}
+if(!Array.isArray(a))a=[{k:'기도제목',w:'예시',t:'이번 주 처음 오시는 분들이 편안히 머물다 가시도록 함께 기도해 주세요.',d:''}];
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(a));return true}catch{return false}};
+const el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;e.textContent=t;return e};
+function draw(){
+  list.replaceChildren(...a.map(p=>{
+    const li=document.createElement('li'),b=el('button','',p.y?'기도했어요':'함께 기도하기'),x=el('button','','지우기');
+    b.type=x.type='button';b.setAttribute('aria-pressed',!!p.y);
+    b.onclick=()=>{p.y=!p.y;save();b.textContent=p.y?'기도했어요':'함께 기도하기';b.setAttribute('aria-pressed',p.y)};
+    x.onclick=()=>{if(confirm('이 글을 지울까요?')){a=a.filter(q=>q!==p);save();draw();$('say').textContent='지웠습니다.'}};
+    li.append(el('p','k',[p.k,p.w,p.d].filter(Boolean).join(' · ')),el('p','t',p.t),b,x);return li}));
+}
+$('f').onsubmit=e=>{e.preventDefault();const t=$('t').value.trim();if(!t){$('say').textContent='내용을 적어 주세요.';$('t').focus();return}
+  const d=new Date();a.unshift({k:document.querySelector('[name=k]:checked').value,w:$('w').value.trim(),t,d:`${d.getMonth()+1}월 ${d.getDate()}일`});
+  $('say').textContent=save()?'이 기기에 저장했습니다.':'저장하지 못했습니다. 창을 닫으면 사라집니다.';$('t').value='';draw()};
+draw();
+})();
+</script>
+</body>
+</html>
