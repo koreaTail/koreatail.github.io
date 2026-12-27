@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://koreatail.github.io/orot/sitemap.xml

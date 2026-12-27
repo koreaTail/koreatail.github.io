@@ -5,13 +5,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오롯이 교회</title>
-<meta name="description" content="말씀을 읽고, 밥을 먹고, 삶을 나눕니다. 주일 오전 11시, 대전 관저동 오롯이 교회입니다.">
-<meta property="og:title" content="오롯이 교회">
-<meta property="og:description" content="말씀을 읽고, 밥을 먹고, 삶을 나눕니다. 주일 오전 11시, 대전 관저동">
+<title>오롯이교회 | 대전 서구 관저동 교회 (기독교한국침례회)</title>
+{% capture seo %}대전 서구 관저동에 있는 기독교한국침례회 오롯이교회입니다. {% for i in visit.times %}{{ i.name }} {{ i.time }}{% unless forloop.last %}, {% endunless %}{% endfor %}. {{ visit.address }} {{ visit.building }}, 전화 {{ visit.phone }}.{% endcapture %}<meta name="description" content="{{ seo | escape }}">
+<link rel="canonical" href="https://koreatail.github.io/orot/">
+<meta property="og:title" content="오롯이교회 | 대전 서구 관저동 교회">
+<meta property="og:site_name" content="오롯이교회">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:description" content="{{ seo | escape }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://koreatail.github.io/orot/">
 <meta property="og:image" content="https://koreatail.github.io/orot/img/table.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Church","@id":"https://koreatail.github.io/orot/#church","name":"오롯이교회","alternateName":["오롯이 교회","Orosi Church"],"url":"https://koreatail.github.io/orot/","description":{{ seo | jsonify }},"image":"https://koreatail.github.io/orot/img/table.jpg","logo":"https://koreatail.github.io/orot/img/logo.jpg","telephone":{{ visit.phone | jsonify }},"address":{"@type":"PostalAddress","addressCountry":"KR","addressRegion":"대전광역시","addressLocality":"서구 관저동","streetAddress":{{ visit.address | append: ' ' | append: visit.building | jsonify }}},"parentOrganization":{"@type":"Organization","name":"기독교한국침례회"},"sameAs":[{% for l in visit.links %}{{ l.url | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}]}
+</script>
 <link rel="icon" href="img/logo.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
