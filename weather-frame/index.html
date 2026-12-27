@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>우리집 날씨 액자</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#f4efe6;color:#2b2a27;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;display:flex;flex-direction:column;justify-content:space-between;padding:4vmin 5vmin;min-height:100vh;transition:background 1s,color 1s}
+body.night{background:#15171c;color:#a9a59c}
+.row{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+#clock{font-size:15vmin;font-weight:700;line-height:1;letter-spacing:-.03em}
+#date{font-size:4.5vmin;padding-bottom:1vmin}
+#temp{font-size:26vmin;font-weight:700;line-height:1.05;letter-spacing:-.04em}
+#sky{font-size:7vmin;font-weight:700}
+.sub{font-size:4vmin;opacity:.75;margin-top:1vmin}
+#dust{color:#fff;border-radius:3vmin;padding:3vmin 4vmin;min-width:38vmin;text-align:center;background:#888}
+#dust b{display:block;font-size:10vmin;line-height:1.2}
+#dust span{font-size:3.4vmin}
+#tip{font-size:5.4vmin;font-weight:700;margin:2vmin 0}
+#days{display:flex}
+.day{flex:1;font-size:3.8vmin;line-height:1.5;border-top:.4vmin solid currentColor;padding-top:1.5vmin;margin-right:3vmin}
+.day:last-child{margin-right:0}
+#word{font-size:4vmin;line-height:1.6;margin-top:2vmin}
+#foot{font-size:2.4vmin;opacity:.6;margin-top:1.5vmin}
+@media (orientation:landscape){#clock{font-size:12vmin}#temp{font-size:21vmin}#sky{font-size:6vmin}#tip{font-size:4.8vmin;margin:1vmin 0}.day{font-size:3.4vmin}#word{font-size:3.6vmin;margin-top:1vmin}#foot{margin-top:.5vmin}body{padding:3vmin 5vmin}}
+</style></head><body>
+<div class="row"><div id="clock"></div><div id="date"></div></div>
+<div class="row"><div><div id="temp">··</div><div id="sky">불러오는 중</div><div class="sub" id="feel"></div></div>
+<div id="dust"><span>미세먼지</span><b>··</b><span id="dustnum"></span></div></div>
+<div><div id="tip"></div><div id="days"></div><div id="word"></div><div id="foot"></div></div>
+<script>
+// 위치는 주소 끝에 #위도,경도 로 붙인다 (예: #37.57,126.98). 한 번 열면 그 기기가 기억한다. 없으면 서울.
+var LAT=37.57, LON=126.98, HERE=0;
+(function(){var re=/^#?(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/,m=re.exec(decodeURIComponent(location.hash));
+ try{if(m)localStorage.setItem("frame-loc",m[1]+","+m[2]);else m=re.exec(localStorage.getItem("frame-loc")||"")}catch(e){}
+ if(m){LAT=+m[1];LON=+m[2];HERE=1}})();
+// 아빠가 예전에 직접 쓴 문장들. 하루에 하나씩 돌아갑니다. 자유롭게 바꾸세요.
+var WORDS=["주님, 한 걸음을 보여주세요. (2015)","주님께로 갑니다. 그래도 주님께로 갑니다. (2015)","나는 하루를 살아간다. 그 하루가 모여 내 인생을 말할 수 있게 될 것이다. (2015)","우리는 의미를 기억해야 한다. 의미를 잊어버리면, 곧 행위를 잊게 된다. (2016)","근심과 염려는 믿음으로, 욕심은 주님을 닮아가는 열심으로 바꿔 주십시오. (2024)"];
+var $=function(i){return document.getElementById(i)},W="일월화수목금토",ok=0;
+function p(n){return(n<10?"0":"")+n}
+function tick(){var d=new Date(),h=d.getHours();
+ $("clock").textContent=h+":"+p(d.getMinutes());
+ $("date").textContent=(d.getMonth()+1)+"월 "+d.getDate()+"일 "+W[d.getDay()]+"요일";
+ document.body.className=(h>=21||h<5)?"night":"";
+ $("word").textContent=WORDS[Math.floor((d.getTime()+324e5)/864e5)%WORDS.length];
+ if(ok&&d.getTime()-ok>72e5)$("foot").textContent="두 시간 넘게 새 소식을 못 받았어요. 와이파이를 확인해 주세요."}
+function sky(c){return c==0?"맑음":c<=2?"구름 조금":c==3?"흐림":c<=48?"안개":c<=57?"이슬비":c<=67?"비":c<=77?"눈":c<=82?"소나기":c<=86?"눈 소나기":"천둥번개"}
+function get(u,f){var x=new XMLHttpRequest();x.open("GET",u);x.onload=function(){if(x.status==200)f(JSON.parse(x.responseText));else bad()};x.onerror=bad;x.send()}
+function bad(){$("foot").textContent="날씨를 못 받아 왔어요. 10분 뒤 다시 해 볼게요."}
+function level(v,a){return v<=a[0]?0:v<=a[1]?1:v<=a[2]?2:3}
+var rain=0,cold=0,lv=0;
+function tip(){$("tip").textContent=lv>=2?"오늘은 마스크를 써요":rain>=50?"우산이나 장화를 챙겨요":cold<=-5?"많이 추워요. 모자와 장갑!":cold>=31?"더워요. 물을 자주 마셔요":"나가 놀기 괜찮은 날이에요"}
+function load(){
+ get("https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=3",function(j){
+  var c=j.current,d=j.daily,n=["오늘","내일","모레"],h="";ok=Date.now();
+  $("temp").textContent=Math.round(c.temperature_2m)+"°";$("sky").textContent=sky(c.weather_code);
+  cold=c.apparent_temperature;rain=d.precipitation_probability_max[0]||0;
+  $("feel").textContent="몸으로 느끼는 온도 "+Math.round(cold)+"°";
+  for(var i=0;i<3;i++)h+='<div class="day"><b>'+n[i]+"</b> "+sky(d.weather_code[i])+"<br>"+Math.round(d.temperature_2m_min[i])+"° / "+Math.round(d.temperature_2m_max[i])+"°<br>비·눈 "+(d.precipitation_probability_max[i]||0)+"%</div>";
+  $("days").innerHTML=h;tip();
+  var t=new Date();$("foot").textContent=t.getHours()+":"+p(t.getMinutes())+" 새로 받음 · "+(HERE?"":"서울 날씨 · ")+"자료 Open-Meteo (예측값이라 측정소 수치와 다를 수 있어요)"});
+ get("https://air-quality-api.open-meteo.com/v1/air-quality?latitude="+LAT+"&longitude="+LON+"&current=pm10,pm2_5&timezone=Asia%2FSeoul",function(j){
+  var a=j.current.pm10,b=j.current.pm2_5;if(a==null||b==null)return;
+  lv=Math.max(level(a,[30,80,150]),level(b,[15,35,75]));
+  $("dust").style.background=["#2f6fb3","#3c8552","#b8651b","#b3352f"][lv];
+  $("dust").getElementsByTagName("b")[0].textContent=["좋음","보통","나쁨","아주 나쁨"][lv];
+  $("dustnum").textContent="미세 "+Math.round(a)+" · 초미세 "+Math.round(b);tip()})}
+function awake(){if(navigator.wakeLock&&document.visibilityState=="visible")navigator.wakeLock.request("screen")["catch"](function(){})}
+document.addEventListener("visibilitychange",awake);
+document.body.onclick=function(){var e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen();awake()};
+tick();load();awake();setInterval(tick,5000);setInterval(load,6e5);
+</script></body></html>
