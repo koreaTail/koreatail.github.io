@@ -1,0 +1,53 @@
+---
+layout: null
+draft: 3
+---
+<!doctype html>
+<html lang="ko">
+<head>
+{% include orot/head.html %}
+<title>시안 3 버블 · 오롯이 교회</title>
+<style>
+.pg{min-height:calc(100svh - 42px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:36px 20px;text-align:center}
+.pg h1{font-size:clamp(28px,4vw,42px)}.pg .s{margin-top:12px;color:#3C3A36}
+.bs{display:grid;grid-template-columns:repeat(6,132px);gap:20px}
+.bs button{border:0;background:none;padding:0;font:700 17px/1.4 'Gowun Batang',serif}
+.bs span{display:block;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#ECE7DD;margin-bottom:10px;transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .35s}
+.bs img{width:100%;height:100%;object-fit:cover}.bs button:hover span,.bs button:focus-visible span{transform:scale(1.07);box-shadow:0 0 0 3px #7A4E2D}
+.bs button:nth-child(even){margin-top:22px}
+dialog{border:0;padding:0;width:min(680px,100vw);max-width:none;max-height:86svh;margin:auto;background:#FBFAF7;color:inherit;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#1F1E1C99}dialog[open]{animation:up .35s ease}@keyframes up{from{opacity:0;transform:translateY(28px) scale(.97)}}
+.dh{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 28px;background:#FBFAF7;border-bottom:1px solid #DDD8CF}.dh h2{font-size:22px}
+.dh button{flex:none;width:48px;height:48px;border:0;background:none;font-size:28px;line-height:1}
+.db{padding:24px 28px 36px;text-align:left}.db .p{display:grid;gap:14px;margin-top:24px}
+@media(max-width:900px){.bs{grid-template-columns:repeat(3,minmax(0,150px));gap:18px 16px}}
+@media(max-width:560px){.pg{gap:28px;padding:24px 16px}.bs button{font-size:15px}dialog{margin:auto auto 0;max-height:88svh}.dh{padding-left:20px}.db{padding:20px 20px 32px}}
+</style>
+</head>
+<body>
+{% include orot/switch.html %}
+<main class="pg">
+<div><h1>{{ home.title | escape | newline_to_br }}</h1><p class="s"><b>오롯이 교회</b> · {{ visit.title | escape }} · 대전 관저동</p></div>
+<div class="bs">
+<button data-d="first"><span><img src="/orot/new/img/tea.jpg" alt=""></span>처음 오신 분</button>
+<button data-d="visit"><span><img src="{{ home.photo | escape }}" alt=""></span>시간과 길</button>
+<button data-d="name"><span><img src="{{ name.logo_photo | escape }}" alt=""></span>우리의 이름</button>
+<button data-d="keep"><span><img src="/orot/img/bread.jpg" alt=""></span>우리의 방식</button>
+<button data-d="sermon"><span><img src="/orot/new/img/pulpit.jpg" alt=""></span>설교와 책</button>
+<button data-d="pastor"><span><img src="{% if pastor.photo != nil and pastor.photo != '' %}{{ pastor.photo | escape }}{% else %}/orot/img/cross.jpg{% endif %}" alt=""></span>목사님</button>
+</div>
+<p><a class="btn" href="https://map.naver.com/p/search/{{ mapq }}">{{ visit.address | escape }}</a></p>
+</main>
+<dialog id="first" aria-labelledby="h1"><div class="dh"><h2 id="h1">처음 오신 분</h2><button aria-label="닫기">×</button></div><div class="db">{% include orot/first.html %}</div></dialog>
+<dialog id="visit" aria-labelledby="h2"><div class="dh"><h2 id="h2">시간과 길</h2><button aria-label="닫기">×</button></div><div class="db">{% include orot/times.html %}<div class="p">{% include orot/place.html %}</div>{% if events.show %}<h2 style="font-size:22px;margin:36px 0 12px">{{ events.title | escape }}</h2>{% include orot/events.html %}{% endif %}</div></dialog>
+<dialog id="name" aria-labelledby="h3"><div class="dh"><h2 id="h3">우리의 이름</h2><button aria-label="닫기">×</button></div><div class="db">{% include orot/name.html %}</div></dialog>
+<dialog id="keep" aria-labelledby="h4"><div class="dh"><h2 id="h4">우리의 방식</h2><button aria-label="닫기">×</button></div><div class="db">{% include orot/keep.html %}</div></dialog>
+<dialog id="sermon" aria-labelledby="h5"><div class="dh"><h2 id="h5">설교와 책</h2><button aria-label="닫기">×</button></div><div class="db">{% include orot/sermon.html %}<h2 style="font-size:22px;margin:36px 0 12px">함께 읽는 책</h2>{% include orot/book.html %}</div></dialog>
+<dialog id="pastor" aria-labelledby="h6"><div class="dh"><h2 id="h6">{{ pastor.name | escape }}</h2><button aria-label="닫기">×</button></div><div class="db">{% include orot/pastor.html %}</div></dialog>
+{% include orot/foot.html %}
+<script>
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=document.getElementById(b.dataset.d);d.showModal();d.scrollTop=0});
+document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.dh button').onclick=()=>d.close();d.onclick=e=>{if(e.target==d)d.close()}});
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+<div class="x"><p>{{ sermons.text | escape }}</p>
+<ul>{% for i in sermons.items %}<li><p class="m">{{ i.service | escape }}{% if i.passage != nil and i.passage != '' %} · {{ i.passage | escape }}{% endif %}</p><h3>{% if i.link != nil and i.link != '' %}<a href="{{ i.link | escape }}">{{ i.title | escape }}</a>{% else %}{{ i.title | escape }}{% endif %}</h3></li>{% endfor %}</ul>
+<p>{% for l in visit.links %}{% if l.label contains '주보' or l.label contains '유튜브' %}<a class="btn" href="{{ l.url | escape }}" style="margin:0 8px 8px 0">{{ l.label | escape }}</a>{% endif %}{% endfor %}</p></div>

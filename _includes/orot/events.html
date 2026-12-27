@@ -1,0 +1,1 @@
+<div class="x"><p>{{ events.text | escape | newline_to_br }}</p><ul class="two">{% for i in events.items %}<li><p class="m">{{ i.date | escape }}</p><h3>{{ i.title | escape }}</h3><p>{{ i.text | escape | newline_to_br }}</p></li>{% endfor %}</ul></div>

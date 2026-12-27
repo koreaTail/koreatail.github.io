@@ -1,0 +1,2 @@
+<div class="x"><div><h3>{{ book.title | escape }}</h3><p class="m">{{ book.info | escape }}</p></div>{% assign paras = book.text | split: nl2 %}{% for p in paras %}<p>{{ p | escape | newline_to_br }}</p>{% endfor %}
+<details><summary>지금까지 함께 읽은 책</summary><div class="two">{% for y in booklist.years %}<div><h3>{{ y.year | escape }}</h3><ul>{% for b in y.books %}<li>{{ b.month | escape }} · {{ b.title | escape }}{% if b.author != nil and b.author != '' %} <span class="m">{{ b.author | escape }}</span>{% endif %}</li>{% endfor %}</ul></div>{% endfor %}</div></details></div>

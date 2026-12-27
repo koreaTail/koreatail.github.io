@@ -1,0 +1,1 @@
+<p>{{ visit.address | escape }}<br>{{ visit.building | escape }}</p><p>전화 <a href="tel:{{ visit.phone | remove: "-" | escape }}" style="color:inherit">{{ visit.phone | escape }}</a></p><p style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="https://map.naver.com/p/search/{{ mapq }}">네이버 지도</a><a class="btn" href="https://map.kakao.com/?q={{ mapq }}">카카오맵</a></p>

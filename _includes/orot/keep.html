@@ -1,0 +1,2 @@
+<div class="x"><ul class="two">{% for i in keep.items %}<li><h3>{{ i.title | escape }}</h3><p class="m">{{ i.text | escape }}</p></li>{% endfor %}</ul>
+<div><p class="m">나눔 모임에서는</p>{% for i in keep.rules %}<p class="big">{{ i.text | escape }}</p>{% if i.note != nil and i.note != '' %}<p class="m">{{ i.note | escape }}</p>{% endif %}{% endfor %}</div></div>

@@ -1,0 +1,59 @@
+---
+layout: null
+draft: 1
+---
+<!doctype html>
+<html lang="ko">
+<head>
+{% include orot/head.html %}
+<title>시안 1 카드 · 오롯이 교회</title>
+<style>
+main{max-width:1080px;margin:0 auto;padding:0 20px}
+.hero{display:grid;grid-template-columns:5fr 6fr;gap:48px;align-items:center;padding:56px 0 48px}
+.hero h1{font-size:clamp(30px,4vw,44px)}.hero .n{font-family:'Gowun Batang',serif;font-weight:700;font-size:19px;margin-bottom:28px}
+.hero img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 65%}
+.hero .w{margin:16px 0 24px;color:#3C3A36}.b{display:flex;flex-wrap:wrap;gap:10px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:dense;gap:0 16px}
+.c{position:relative;padding:0;border:0;background:#fff;text-align:left;display:flex;flex-direction:column;margin-bottom:16px;scroll-margin-top:12px}
+.c .i{overflow:hidden;aspect-ratio:4/3;width:100%;background:#ECE7DD}.c img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.c:hover img{transform:scale(1.04)}.c .t{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:14px 16px;font:700 18px/1.4 'Gowun Batang',serif}
+.c .t::after{content:"+";font:400 26px/1 sans-serif;color:#7A4E2D;transition:transform .3s}.c[aria-expanded=true] .t::after{transform:rotate(45deg)}
+.c[aria-expanded=true]{box-shadow:0 0 0 2px #7A4E2D}
+.d{grid-column:1/-1;display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s ease,margin .4s,visibility 0s .4s}
+.d>div{overflow:hidden;min-height:0;background:#fff}.d .in{padding:28px clamp(18px,5vw,56px) 36px;max-width:860px;margin:0 auto}.d h2{font-size:24px;margin-bottom:16px}
+.d.o{grid-template-rows:1fr;visibility:visible;margin-bottom:16px;transition:grid-template-rows .4s ease,margin .4s}
+.ev{margin-top:56px;padding:36px clamp(20px,5vw,56px);background:#1F1E1C;color:#FBFAF7}.ev h2{font-size:24px;margin-bottom:12px}.ev .m{color:#CFC8BB}.ev li{border-color:#5E5B55}
+.v{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding:72px 0 40px;scroll-margin-top:0}.v h2{font-size:26px;margin-bottom:12px}.v .p{display:grid;gap:12px;align-content:start}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:28px;padding:28px 0 36px}.hero div{order:1}.hero .n{margin-bottom:16px}.g{grid-template-columns:1fr 1fr;gap:0 12px}.c,.d.o{margin-bottom:12px}.c .i{aspect-ratio:1}.c .t{padding:10px 12px;font-size:16px}.v{grid-template-columns:1fr;gap:32px;padding-top:56px}}
+</style>
+</head>
+<body>
+{% include orot/switch.html %}
+<main>
+<section class="hero"><div><p class="n">오롯이 교회</p><h1>{{ home.title | escape | newline_to_br }}</h1><p class="w">{{ visit.title | escape }} · 대전 관저동</p><p class="b"><a class="btn on" href="#c1" data-open="1">처음 오셨나요?</a><a class="btn" href="#visit">오시는 길</a></p></div><img src="{{ home.photo | escape }}" alt="{{ home.photo_alt | escape }}"></section>
+<section class="g" aria-label="더 알아보기">
+<button class="c" id="c1" aria-expanded="false" aria-controls="d1"><span class="i"><img src="/orot/new/img/tea.jpg" alt=""></span><span class="t">처음 오신 분</span></button>
+<div class="d" id="d1"><div><div class="in"><h2>{{ sunday.title | escape }}</h2>{% include orot/first.html %}</div></div></div>
+<button class="c" id="c2" aria-expanded="false" aria-controls="d2"><span class="i"><img src="{{ name.logo_photo | escape }}" alt=""></span><span class="t">우리의 이름</span></button>
+<div class="d" id="d2"><div><div class="in"><h2>{{ name.title | escape }}</h2>{% include orot/name.html %}</div></div></div>
+<button class="c" id="c3" aria-expanded="false" aria-controls="d3"><span class="i"><img src="/orot/img/bread.jpg" alt=""></span><span class="t">우리의 방식</span></button>
+<div class="d" id="d3"><div><div class="in"><h2>{{ keep.title | escape }}</h2>{% include orot/keep.html %}</div></div></div>
+<button class="c" id="c4" aria-expanded="false" aria-controls="d4"><span class="i"><img src="/orot/new/img/pulpit.jpg" alt=""></span><span class="t">설교</span></button>
+<div class="d" id="d4"><div><div class="in"><h2>설교</h2>{% include orot/sermon.html %}</div></div></div>
+<button class="c" id="c5" aria-expanded="false" aria-controls="d5"><span class="i" style="background:#1d3a4a"><img src="{{ book.cover | escape }}" alt="" style="object-fit:contain;padding:12px"></span><span class="t">함께 읽는 책</span></button>
+<div class="d" id="d5"><div><div class="in"><h2>함께 읽는 책</h2>{% include orot/book.html %}</div></div></div>
+<button class="c" id="c6" aria-expanded="false" aria-controls="d6"><span class="i"><img src="{% if pastor.photo != nil and pastor.photo != '' %}{{ pastor.photo | escape }}{% else %}/orot/img/cross.jpg{% endif %}" alt=""></span><span class="t">목사님</span></button>
+<div class="d" id="d6"><div><div class="in"><h2>{{ pastor.name | escape }}</h2>{% include orot/pastor.html %}</div></div></div>
+</section>
+{% if events.show %}<section class="ev"><h2>{{ events.title | escape }}</h2>{% include orot/events.html %}</section>{% endif %}
+<section class="v" id="visit"><div><h2>예배 시간</h2>{% include orot/times.html %}</div><div class="p"><h2>오시는 길</h2>{% include orot/place.html %}</div></section>
+</main>
+{% include orot/foot.html %}
+<script>
+const cs=[...document.querySelectorAll('.c')];
+function open(b,on,go){cs.forEach(c=>{const o=c==b&&on;c.setAttribute('aria-expanded',o);document.getElementById(c.getAttribute('aria-controls')).classList.toggle('o',o)});if(on&&go)setTimeout(()=>b.scrollIntoView({block:'start'}),430)}
+cs.forEach(b=>b.onclick=()=>open(b,b.getAttribute('aria-expanded')!='true',true));
+document.querySelector('[data-open]').onclick=e=>{e.preventDefault();open(cs[0],true,true)};
+</script>
+</body>
+</html>
