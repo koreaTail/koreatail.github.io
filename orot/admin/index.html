@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>오롯이 교회 홈페이지 관리</title>
+<link rel="icon" href="../img/logo.jpg">
+<style>
+body{margin:0;background:#FBFAF7;color:#1F1E1C;font:17px/1.7 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}
+main{max-width:640px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:28px;margin:0 0 8px}h2{font-size:20px;margin:48px 0 8px;padding-top:24px;border-top:1px solid #1F1E1C}
+p{margin:0 0 12px}.sub{color:#5E5B55;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;box-sizing:border-box;background:#1F1E1C;color:#FBFAF7;text-decoration:none;font:inherit;border:1px solid #1F1E1C;cursor:pointer}
+.btn.line{background:none;color:#1F1E1C}.row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}input:focus-visible+label{outline:3px solid #7A4E2D;outline-offset:2px}
+ol{padding-left:24px;margin:0}li{margin-bottom:6px}
+.pic{display:flex;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid #DDD8CF}.pic img{width:88px;height:88px;object-fit:cover}.pic a{color:#7A4E2D}
+</style>
+</head>
+<body>
+<main>
+<h1>홈페이지 관리</h1>
+<p>초대받은 이메일로 로그인하면 글과 사진을 고칠 수 있습니다. 체험판에서는 실제 홈페이지를 바꾸지 않고 방식만 볼 수 있습니다.</p>
+<div class="row">
+<a class="btn" href="https://app.pagescms.org/koreaTail/koreatail.github.io/main">로그인하고 고치기</a>
+<a class="btn line" href="demo/">로그인 없이 체험하기</a>
+<a class="btn line" href="../">홈페이지 보기</a>
+</div>
+
+<h2>고치는 순서</h2>
+<ol>
+<li>왼쪽 목록에서 고칠 곳을 고릅니다.</li>
+<li>글을 고치거나 사진을 바꿉니다.</li>
+<li>저장(Save)을 누릅니다.</li>
+<li>1~2분 뒤 홈페이지를 새로고침해 확인합니다.</li>
+</ol>
+
+<h2>사진 올리기 전에</h2>
+<p>휴대폰 사진에는 찍은 위치가 들어 있을 수 있습니다. 여기서 고르면 위치 정보를 지우고 크기를 줄여 줍니다. 사진은 이 기기 안에서만 처리됩니다.</p>
+<div class="row"><span><input type="file" id="f" accept="image/*" multiple><label class="btn line" for="f">사진 고르기</label></span></div>
+<div id="out" aria-live="polite"></div>
+<p class="sub">올린 사진은 나중에 지워도 공개 기록에 남습니다. 얼굴이 나온 사진은 동의를 받은 뒤 올려 주세요. 교인 명단이나 연락처는 올리지 마세요.</p>
+</main>
+<script>
+const out=document.getElementById('out'),MAX=1600;
+document.getElementById('f').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';
+  for(const f of files){
+    const row=document.createElement('div');row.className='pic';row.textContent=f.name+' 줄이는 중…';out.append(row);
+    const src=URL.createObjectURL(f);
+    try{
+      const im=new Image();im.src=src;await im.decode();
+      const k=Math.min(1,MAX/Math.max(im.naturalWidth,im.naturalHeight));
+      const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+      const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+      const b=await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(),'image/jpeg',.85));
+      const url=URL.createObjectURL(b),t=document.createElement('img'),d=document.createElement('div'),a=document.createElement('a');
+      t.src=url;t.alt='';a.href=url;a.download=f.name.replace(/\.[^.]*$/,'')+'-홈페이지용.jpg';a.textContent='저장하기';
+      d.append(f.name,document.createElement('br'),Math.round(b.size/1024)+'KB · ',a);row.replaceChildren(t,d);
+    }catch{row.textContent=f.name+' 파일은 열 수 없습니다. JPG나 PNG 사진으로 다시 골라 주세요.'}
+    URL.revokeObjectURL(src);
+  }
+};
+</script>
+</body>
+</html>

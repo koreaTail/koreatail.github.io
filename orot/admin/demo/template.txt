@@ -1,0 +1,216 @@
+{% assign home = site.data.orot.home %}{% assign sunday = site.data.orot.sunday %}{% assign name = site.data.orot.name %}{% assign keep = site.data.orot.keep %}{% assign sermons = site.data.orot.sermons %}{% assign book = site.data.orot.book %}{% assign booklist = site.data.orot.booklist %}{% assign events = site.data.orot.events %}{% assign pastor = site.data.orot.pastor %}{% assign photos = site.data.orot.photos %}{% assign visit = site.data.orot.visit %}{% capture nl2 %}
+
+{% endcapture %}{% assign mapq = visit.address | url_encode | replace: '+', '%20' %}<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오롯이 교회</title>
+<meta name="description" content="말씀을 읽고, 밥을 먹고, 삶을 나눕니다. 주일 오전 11시, 대전 관저동 오롯이 교회입니다.">
+<meta property="og:title" content="오롯이 교회">
+<meta property="og:description" content="말씀을 읽고, 밥을 먹고, 삶을 나눕니다. 주일 오전 11시, 대전 관저동">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://koreatail.github.io/orot/">
+<meta property="og:image" content="https://koreatail.github.io/orot/img/table.jpg">
+<link rel="icon" href="img/logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth}
+li,summary,span{word-break:keep-all}
+body{margin:0;background:#FBFAF7}
+a{color:#7A4E2D}a:hover{color:#4F311B}
+h1,h2,h3{font-family:'Gowun Batang',Georgia,serif;font-weight:700;margin:0;word-break:keep-all}
+p{margin:0;word-break:keep-all;text-wrap:pretty}
+</style>
+</head>
+<body>
+<div style="font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; color: #1F1E1C; background: #FBFAF7; font-size: 17px; line-height: 1.75">
+
+<header style="max-width: 1080px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #DDD8CF">
+<a href="#top" style="font-family: 'Gowun Batang', serif; font-size: 22px; font-weight: 700; color: #1F1E1C; text-decoration: none">오롯이 교회</a>
+<nav style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 15px">
+<a href="#sunday" style="color: #1F1E1C; text-decoration: none">주일 하루</a>
+<a href="#name" style="color: #1F1E1C; text-decoration: none">우리의 이름</a>
+<a href="#keep" style="color: #1F1E1C; text-decoration: none">우리의 방식</a>
+<a href="#sermon" style="color: #1F1E1C; text-decoration: none">설교 글</a>
+<a href="#book" style="color: #1F1E1C; text-decoration: none">함께 읽는 책</a>
+<a href="#pastor" style="color: #1F1E1C; text-decoration: none">목사님</a>
+<a href="#visit" style="color: #1F1E1C; text-decoration: none">오시는 길</a>
+</nav>
+</header>
+
+<section id="top" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 96px; display: flex; flex-direction: column; gap: 28px">
+<p style="font-size: 14px; letter-spacing: 0.08em; color: #5E5B55">{{ home.eyebrow | escape }}</p>
+<h1 style="font-size: clamp(40px, 6vw, 68px); line-height: 1.25">{{ home.title | escape | newline_to_br }}</h1>
+<p style="font-size: 19px; color: #3C3A36; max-width: 560px">{{ home.intro | escape | newline_to_br }}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px">
+<a href="#sunday" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: #1F1E1C; color: #FBFAF7; text-decoration: none; font-size: 16px">처음 오셨나요?</a>
+<a href="#visit" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid #1F1E1C; color: #1F1E1C; text-decoration: none; font-size: 16px">오시는 길</a>
+</div>
+</section>
+
+<div style="max-width: 1080px; margin: 0 auto; padding: 0 24px">
+<img src="{{ home.photo | escape }}" alt="{{ home.photo_alt | escape }}" style="display: block; width: 100%; aspect-ratio: 21 / 9; object-fit: cover; object-position: center 62%; background: #ECE7DD">
+</div>
+
+<section id="sunday" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">주일 하루</p>
+<h2 style="font-size: 36px; line-height: 1.35">{{ sunday.title | escape | newline_to_br }}</h2>
+{% for p in sunday.intro %}<p style="color: #5E5B55">{{ p | escape }}</p>
+{% endfor %}
+</div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid #1F1E1C">
+{% for i in sunday.steps %}<li style="display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 24px 0; border-bottom: 1px solid #DDD8CF"><span style="font-family: 'Gowun Batang', serif; font-size: {% if i.time contains ':' %}22px{% else %}18px{% endif %}; font-weight: 700">{{ i.time | escape }}</span><div><h3 style="font-size: 20px">{{ i.title | escape }}</h3><p style="color: #5E5B55">{{ i.text | escape }}</p></div></li>
+{% endfor %}
+<li style="display: flex; flex-direction: column; gap: 6px; padding: 24px 0 0"><p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">주중에도 함께 모입니다</p>{% for p in sunday.weekdays %}<p style="color: #3C3A36; font-size: 16px">{{ p | escape }}</p>
+{% endfor %}</li>
+</ol>
+</section>
+
+<section id="name" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0; display: flex; flex-direction: column; gap: 48px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">우리의 이름</p>
+<h2 style="font-size: 36px; line-height: 1.35">{{ name.title | escape | newline_to_br }}</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="color: #3C3A36">{{ name.text | escape | newline_to_br }}</p>
+<p style="font-family: 'Gowun Batang', serif; font-size: 20px; line-height: 1.6">{{ name.highlight | escape | newline_to_br }}</p>
+<p style="color: #5E5B55; font-size: 15px">{{ name.mottos | escape | newline_to_br }}</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 32px">
+{% for i in name.visions %}{% assign nums = '하나,둘,셋,넷,다섯,여섯,일곱,여덟' | split: ',' %}<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1F1E1C; padding-top: 20px"><span style="font-family: 'Gowun Batang', serif; font-size: 15px; color: #7A4E2D">{{ nums[forloop.index0] }}</span><h3 style="font-size: 20px">{{ i.title | escape }}</h3><p style="color: #5E5B55; font-size: 15px">{{ i.text | escape }}</p></div>
+{% endfor %}
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px; align-items: center; border-top: 1px solid #DDD8CF; padding-top: 40px">
+<img src="{{ name.logo_photo | escape }}" alt="{{ name.logo_photo_alt | escape }}" style="display: block; width: 100%; max-width: 360px; aspect-ratio: 1 / 1; object-fit: cover; background: #ECE7DD">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h3 style="font-size: 22px">로고에 담은 네 가지</h3>
+{% for i in name.logo %}<p style="color: #3C3A36; font-size: 16px"><b style="font-weight: 500; color: #1F1E1C">{{ i.title | escape }}</b> · {{ i.text | escape }}</p>
+{% endfor %}
+</div>
+</div>
+</section>
+
+<section id="keep" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">우리는 이렇게 합니다</p>
+<h2 style="font-size: 36px; line-height: 1.35">{{ keep.title | escape | newline_to_br }}</h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 32px">
+{% for i in keep.items %}<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1F1E1C; padding-top: 20px"><h3 style="font-size: 20px">{{ i.title | escape }}</h3><p style="color: #5E5B55; font-size: 16px">{{ i.text | escape }}</p></div>
+{% endfor %}
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px; border-top: 1px solid #1F1E1C; padding-top: 32px">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 24px">나눔 모임에서는</h3><p style="color: #5E5B55; font-size: 16px">목장과 티타임에서 서로의 이야기를 이렇게 듣습니다.</p></div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+{% for i in keep.rules %}<li style="padding: 16px 0; border-bottom: 1px solid #DDD8CF; font-family: 'Gowun Batang', serif; font-size: 20px; line-height: 1.6">{{ i.text | escape }}{% if i.note != nil and i.note != '' %}<span style="display: block; margin-top: 4px; font-family: 'Noto Sans KR', sans-serif; font-size: 16px; color: #5E5B55">{{ i.note | escape }}</span>{% endif %}</li>
+{% endfor %}
+</ul>
+</div>
+</section>
+
+<section id="sermon" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">설교 글</p>
+<h2 style="font-size: 36px; line-height: 1.35">{{ sermons.title | escape | newline_to_br }}</h2>
+<p style="color: #5E5B55">{{ sermons.text | escape | newline_to_br }}</p>
+<a href="https://orosi.notion.site/1dc6f70e570c4a36bcf66dc7efb04318" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-size: 16px">모바일 주보에서 설교 글 보기 →</a>
+</div>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #1F1E1C">
+{% for i in sermons.items %}<div style="display: flex; flex-direction: column; gap: 4px; padding: 20px 0; border-bottom: 1px solid #DDD8CF; color: #1F1E1C; text-decoration: none"><span style="font-size: 14px; color: #5E5B55">{{ i.service | escape }}{% if i.passage != nil and i.passage != '' %} · {{ i.passage | escape }}{% endif %}</span><span style="font-family: 'Gowun Batang', serif; font-size: 21px; font-weight: 700">{% if i.link != nil and i.link != '' %}<a href="{{ i.link | escape }}" style="color: #1F1E1C">{{ i.title | escape }}</a>{% else %}{{ i.title | escape }}{% endif %}</span></div>
+{% endfor %}
+</div>
+</section>
+
+<section id="book" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">함께 읽는 책</p>
+<h2 style="font-size: 36px; line-height: 1.35">{{ book.title | escape }}</h2>
+<p style="color: #5E5B55">{{ book.info | escape }}</p>
+{% assign bookparas = book.text | split: nl2 %}{% for p in bookparas %}<p style="color: #3C3A36">{{ p | escape | newline_to_br }}</p>
+{% endfor %}
+</div>
+<div>
+<img src="{{ book.cover | escape }}" alt="{{ book.cover_alt | escape }}" style="display: block; width: 200px; aspect-ratio: 155 / 227; object-fit: cover; background: #ECE7DD">
+</div>
+</section>
+<div style="max-width: 1080px; margin: 0 auto; padding: 48px 24px 0">
+<details style="border-top: 1px solid #1F1E1C; border-bottom: 1px solid #DDD8CF">
+<summary style="min-height: 48px; padding: 16px 0; cursor: pointer; font-family: 'Gowun Batang', serif; font-size: 20px; font-weight: 700">2014년부터 함께 읽어 온 책 모두 보기</summary>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px 48px; padding: 16px 0 40px">
+{% for y in booklist.years %}<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">{{ y.year | escape }}</h3>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
+{% for b in y.books %}<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">{{ b.month | escape }}</span><span>{{ b.title | escape }}{% if b.author != nil and b.author != "" %} <span style="color: #5E5B55">· {{ b.author | escape }}</span>{% endif %}</span></li>
+{% endfor %}
+</ul></div>
+{% endfor %}
+</div>
+</details>
+</div>
+
+{% if events.show %}<section id="yearend" style="max-width: 1080px; margin: 120px auto 0; padding: 0 24px">
+<div style="background: #1F1E1C; color: #FBFAF7; padding: 72px clamp(24px, 6vw, 80px); display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 16px; max-width: 680px">
+<p style="font-size: 14px; letter-spacing: 0.08em; color: #CFC8BB">{{ events.eyebrow | escape }}</p>
+<h2 style="font-size: 34px; line-height: 1.4">{{ events.title | escape | newline_to_br }}</h2>
+<p style="color: #E4DED3">{{ events.text | escape | newline_to_br }}</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 40px">
+{% for i in events.items %}<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #5E5B55; padding-top: 20px"><p style="font-size: 15px; color: #CFC8BB">{{ i.date | escape }}</p><h3 style="font-size: 22px">{{ i.title | escape }}</h3><p style="color: #E4DED3; font-size: 16px">{{ i.text | escape | newline_to_br }}</p></div>
+{% endfor %}
+</div>
+</div>
+</section>{% endif %}
+
+<section id="pastor" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0{% if pastor.photo != nil and pastor.photo != '' %}; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px; align-items: center{% endif %}">
+{% if pastor.photo != nil and pastor.photo != '' %}<img src="{{ pastor.photo | escape }}" alt="{{ pastor.photo_alt | escape }}" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #ECE7DD">
+{% endif %}<div style="display: flex; flex-direction: column; gap: 16px; max-width: 720px">
+<p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">목사님</p>
+<h2 style="font-size: 36px">{{ pastor.name | escape }}</h2>
+<p style="font-family: 'Gowun Batang', serif; font-size: 19px; line-height: 1.7; color: #3C3A36">{{ pastor.greeting | escape | newline_to_br }}</p>
+<p style="color: #5E5B55; font-size: 15px">{{ pastor.sign | escape }}</p>
+<ul style="list-style: none; margin: 8px 0 0; padding: 16px 0 0; border-top: 1px solid #DDD8CF; display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: #3C3A36">
+{% for c in pastor.career %}<li>{{ c | escape }}</li>
+{% endfor %}
+</ul>
+</div>
+</section>
+
+<section style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px">
+{% for i in photos.items %}<img src="{{ i.photo | escape }}" alt="{{ i.alt | escape }}" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #ECE7DD">
+{% endfor %}
+</section>
+
+<section id="visit" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">오시는 길</p>
+<h2 style="font-size: 36px">{{ visit.title | escape }}</h2>
+<p>{{ visit.address | escape }}<br>{{ visit.building | escape }}</p>
+<p style="color: #5E5B55">전화 <a href="tel:{{ visit.phone | remove: "-" | escape }}">{{ visit.phone | escape }}</a></p>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #DDD8CF; margin-top: 8px">
+{% for i in visit.times %}<p style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #DDD8CF; font-size: 16px"><span>{{ i.name | escape }}</span><span style="color: #5E5B55">{{ i.time | escape }}</span></p>
+{% endfor %}
+</div>
+<p style="color: #5E5B55; font-size: 15px">{{ visit.note | escape | newline_to_br }}</p>
+<p style="font-size: 15px; display: flex; flex-wrap: wrap; gap: 16px">{% for l in visit.links %}<a href="{{ l.url | escape }}">{{ l.label | escape }}</a>
+{% endfor %}</p>
+</div>
+<div style="background: #ECE7DD; padding: 40px 32px; display: flex; flex-direction: column; justify-content: center; gap: 16px; box-sizing: border-box">
+<h3 style="font-size: 22px">지도에서 찾기</h3>
+<p style="color: #3C3A36; font-size: 16px">누르면 교회 주소가 지도에서 열립니다.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="https://map.naver.com/p/search/{{ mapq }}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid #1F1E1C; color: #1F1E1C; text-decoration: none; font-size: 16px">네이버 지도</a><a href="https://map.kakao.com/?q={{ mapq }}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid #1F1E1C; color: #1F1E1C; text-decoration: none; font-size: 16px">카카오맵</a></div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #DDD8CF">
+<div style="max-width: 1080px; margin: 0 auto; padding: 32px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: #5E5B55">
+<span>오롯이교회 · 기독교한국침례회</span>
+<span>{{ visit.address | escape }} {{ visit.building | escape }} · {{ visit.phone | escape }}</span>
+</div>
+</footer>
+</div>
+</body>
+</html>

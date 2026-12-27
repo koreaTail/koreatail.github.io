@@ -1,0 +1,39 @@
+{
+  "title": "주일 오전 11시",
+  "address": "대전광역시 서구 관저동로 64-63",
+  "building": "돌샘빌딩 4층",
+  "phone": "0507-1366-3659",
+  "times": [
+    {
+      "name": "주일 공동체예배",
+      "time": "일 오전 11:00"
+    },
+    {
+      "name": "수요예배 · 기도회",
+      "time": "수 저녁 7:30"
+    },
+    {
+      "name": "아침예배",
+      "time": "화~금 오전 6:30"
+    }
+  ],
+  "note": "같은 건물의 ‘카페오롯이’는 늘 열려 있는 동네 사랑방입니다.",
+  "links": [
+    {
+      "label": "모바일 주보",
+      "url": "https://orosi.notion.site/1dc6f70e570c4a36bcf66dc7efb04318"
+    },
+    {
+      "label": "블로그",
+      "url": "https://blog.naver.com/orosi_church"
+    },
+    {
+      "label": "유튜브",
+      "url": "https://www.youtube.com/@orosichurch"
+    },
+    {
+      "label": "인스타그램",
+      "url": "https://www.instagram.com/orosi_church_official/"
+    }
+  ]
+}

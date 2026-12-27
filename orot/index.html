@@ -1,4 +1,9 @@
-<!doctype html>
+---
+layout: null
+---
+{% assign home = site.data.orot.home %}{% assign sunday = site.data.orot.sunday %}{% assign name = site.data.orot.name %}{% assign keep = site.data.orot.keep %}{% assign sermons = site.data.orot.sermons %}{% assign book = site.data.orot.book %}{% assign booklist = site.data.orot.booklist %}{% assign events = site.data.orot.events %}{% assign pastor = site.data.orot.pastor %}{% assign photos = site.data.orot.photos %}{% assign visit = site.data.orot.visit %}{% capture nl2 %}
+
+{% endcapture %}{% assign mapq = visit.address | url_encode | replace: '+', '%20' %}<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -38,9 +43,9 @@ p{margin:0;word-break:keep-all;text-wrap:pretty}
 </header>
 
 <section id="top" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 96px; display: flex; flex-direction: column; gap: 28px">
-<p style="font-size: 14px; letter-spacing: 0.08em; color: #5E5B55">기독교한국침례회 · 대전 관저동</p>
-<h1 style="font-size: clamp(40px, 6vw, 68px); line-height: 1.25">말씀을 읽고,<br>밥을 먹고,<br>삶을 나눕니다.</h1>
-<p style="font-size: 19px; color: #3C3A36; max-width: 560px">주일 오전 11시에 함께 예배합니다. 예배가 끝나면 같은 식탁에서 점심을 먹고, 차를 마시며 한 주를 나눕니다.</p>
+<p style="font-size: 14px; letter-spacing: 0.08em; color: #5E5B55">{{ home.eyebrow | escape }}</p>
+<h1 style="font-size: clamp(40px, 6vw, 68px); line-height: 1.25">{{ home.title | escape | newline_to_br }}</h1>
+<p style="font-size: 19px; color: #3C3A36; max-width: 560px">{{ home.intro | escape | newline_to_br }}</p>
 <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px">
 <a href="#sunday" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: #1F1E1C; color: #FBFAF7; text-decoration: none; font-size: 16px">처음 오셨나요?</a>
 <a href="#visit" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid #1F1E1C; color: #1F1E1C; text-decoration: none; font-size: 16px">오시는 길</a>
@@ -48,21 +53,21 @@ p{margin:0;word-break:keep-all;text-wrap:pretty}
 </section>
 
 <div style="max-width: 1080px; margin: 0 auto; padding: 0 24px">
-<img src="img/table.jpg" alt="꽃과 찻잔, 다과가 차려진 둥근 티타임 탁자" style="display: block; width: 100%; aspect-ratio: 21 / 9; object-fit: cover; object-position: center 62%; background: #ECE7DD">
+<img src="{{ home.photo | escape }}" alt="{{ home.photo_alt | escape }}" style="display: block; width: 100%; aspect-ratio: 21 / 9; object-fit: cover; object-position: center 62%; background: #ECE7DD">
 </div>
 
 <section id="sunday" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px">
 <div style="display: flex; flex-direction: column; gap: 16px">
 <p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">주일 하루</p>
-<h2 style="font-size: 36px; line-height: 1.35">처음 오시는 날,<br>이렇게 흘러갑니다</h2>
-<p style="color: #5E5B55">따로 준비하실 것은 없습니다. 이 순서대로 함께하시면 됩니다.</p>
-<p style="color: #5E5B55">방문카드를 써 주시면 예배 후 목사님과 인사를 나눌 수 있습니다.</p>
+<h2 style="font-size: 36px; line-height: 1.35">{{ sunday.title | escape | newline_to_br }}</h2>
+{% for p in sunday.intro %}<p style="color: #5E5B55">{{ p | escape }}</p>
+{% endfor %}
 </div>
 <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid #1F1E1C">
-<li style="display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 24px 0; border-bottom: 1px solid #DDD8CF"><span style="font-family: 'Gowun Batang', serif; font-size: 22px; font-weight: 700">11:00</span><div><h3 style="font-size: 20px">예배</h3><p style="color: #5E5B55">모든 세대가 한 예배에 함께합니다. 성경 본문을 차근차근 읽고 풀어 갑니다. 어린이 축복의 시간이 끝나면 초등 저학년 아이들은 어린이예배로 자리를 옮깁니다.</p></div></li>
-<li style="display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 24px 0; border-bottom: 1px solid #DDD8CF"><span style="font-family: 'Gowun Batang', serif; font-size: 18px; font-weight: 700; color: #5E5B55">예배 후</span><div><h3 style="font-size: 20px">점심 식사</h3><p style="color: #5E5B55">다 같이 한 식탁에 둘러앉아 밥을 먹습니다.</p></div></li>
-<li style="display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 24px 0; border-bottom: 1px solid #DDD8CF"><span style="font-family: 'Gowun Batang', serif; font-size: 18px; font-weight: 700; color: #5E5B55">식사 후</span><div><h3 style="font-size: 20px">티타임 나눔 · 목장 모임</h3><p style="color: #5E5B55">차 한 잔을 두고 가볍게 한 주를 나눕니다. 목장 모임도 이 시간에 함께합니다. 중고등부는 예배 후 따로 모여 말씀을 나눕니다.</p></div></li>
-<li style="display: flex; flex-direction: column; gap: 6px; padding: 24px 0 0"><p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">주중에도 함께 모입니다</p><p style="color: #3C3A36; font-size: 16px">수요예배와 기도회 · 수요일 저녁 7시 30분 · 말씀과 기도로 한 주의 힘을 얻습니다.</p><p style="color: #3C3A36; font-size: 16px">아침예배 · 화요일~금요일 오전 6시 30분 · 개인기도와 공동체 성경읽기로 하루를 엽니다.</p><p style="color: #3C3A36; font-size: 16px">목장교회 · 목장마다 정한 시간 · 교회 속의 작은 교회입니다.</p><p style="color: #3C3A36; font-size: 16px">가정예배 · 가정이 정한 시간 · 매주 ‘큐티나눔예배’ 자료를 드립니다.</p></li>
+{% for i in sunday.steps %}<li style="display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 24px 0; border-bottom: 1px solid #DDD8CF"><span style="font-family: 'Gowun Batang', serif; font-size: {% if i.time contains ':' %}22px{% else %}18px{% endif %}; font-weight: 700">{{ i.time | escape }}</span><div><h3 style="font-size: 20px">{{ i.title | escape }}</h3><p style="color: #5E5B55">{{ i.text | escape }}</p></div></li>
+{% endfor %}
+<li style="display: flex; flex-direction: column; gap: 6px; padding: 24px 0 0"><p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">주중에도 함께 모입니다</p>{% for p in sunday.weekdays %}<p style="color: #3C3A36; font-size: 16px">{{ p | escape }}</p>
+{% endfor %}</li>
 </ol>
 </section>
 
@@ -70,28 +75,24 @@ p{margin:0;word-break:keep-all;text-wrap:pretty}
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px">
 <div style="display: flex; flex-direction: column; gap: 16px">
 <p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">우리의 이름</p>
-<h2 style="font-size: 36px; line-height: 1.35">오롯이,<br>부족함 없이 온전하게</h2>
+<h2 style="font-size: 36px; line-height: 1.35">{{ name.title | escape | newline_to_br }}</h2>
 </div>
 <div style="display: flex; flex-direction: column; gap: 16px">
-<p style="color: #3C3A36">‘오롯이’는 ‘부족함 없이 온전하게’라는 뜻의 우리말입니다. 우리는 말씀을 따라 온전함을 이루어 가며, 하나님을 예배하고 그 사랑을 우리 세대에 전합니다.</p>
-<p style="font-family: 'Gowun Batang', serif; font-size: 20px; line-height: 1.6">하나님의 사람으로 온전하게 함께 세워져 가는 영적 가족 공동체입니다.</p>
-<p style="color: #5E5B55; font-size: 15px">교회 표어 · “하나님의 사람으로 온전하게” (마 5:48, 딤후 3:17)<br>2026년 표어 · “함께 지어져 가느니라” (엡 2:22) — 주님과 함께, 공동체가 함께, 이웃과 함께</p>
+<p style="color: #3C3A36">{{ name.text | escape | newline_to_br }}</p>
+<p style="font-family: 'Gowun Batang', serif; font-size: 20px; line-height: 1.6">{{ name.highlight | escape | newline_to_br }}</p>
+<p style="color: #5E5B55; font-size: 15px">{{ name.mottos | escape | newline_to_br }}</p>
 </div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 32px">
-<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1F1E1C; padding-top: 20px"><span style="font-family: 'Gowun Batang', serif; font-size: 15px; color: #7A4E2D">하나</span><h3 style="font-size: 20px">세상을 향해 열린 교회</h3><p style="color: #5E5B55; font-size: 15px">하나님을 향한 질문에서 시작해 그리스도의 제자가 되도록 돕습니다.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1F1E1C; padding-top: 20px"><span style="font-family: 'Gowun Batang', serif; font-size: 15px; color: #7A4E2D">둘</span><h3 style="font-size: 20px">성숙을 추구하는 교회</h3><p style="color: #5E5B55; font-size: 15px">하나님과, 나 자신과, 성도와, 세상과의 관계에서 균형 있게 자랍니다.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1F1E1C; padding-top: 20px"><span style="font-family: 'Gowun Batang', serif; font-size: 15px; color: #7A4E2D">셋</span><h3 style="font-size: 20px">완전한 목표를 가지는 교회</h3><p style="color: #5E5B55; font-size: 15px">하나님의 형상을 회복하는 길을 서로의 다양함을 존중하며 함께 갑니다.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1F1E1C; padding-top: 20px"><span style="font-family: 'Gowun Batang', serif; font-size: 15px; color: #7A4E2D">넷</span><h3 style="font-size: 20px">진실한 공동체</h3><p style="color: #5E5B55; font-size: 15px">내가 ‘나’일 수 있어 회복되고, 이웃을 진심으로 사랑합니다.</p></div>
+{% for i in name.visions %}{% assign nums = '하나,둘,셋,넷,다섯,여섯,일곱,여덟' | split: ',' %}<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1F1E1C; padding-top: 20px"><span style="font-family: 'Gowun Batang', serif; font-size: 15px; color: #7A4E2D">{{ nums[forloop.index0] }}</span><h3 style="font-size: 20px">{{ i.title | escape }}</h3><p style="color: #5E5B55; font-size: 15px">{{ i.text | escape }}</p></div>
+{% endfor %}
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px; align-items: center; border-top: 1px solid #DDD8CF; padding-top: 40px">
-<img src="img/logo.jpg" alt="나무에 새긴 오롯이교회 로고 — 부족함 없이 온전하게" style="display: block; width: 100%; max-width: 360px; aspect-ratio: 1 / 1; object-fit: cover; background: #ECE7DD">
+<img src="{{ name.logo_photo | escape }}" alt="{{ name.logo_photo_alt | escape }}" style="display: block; width: 100%; max-width: 360px; aspect-ratio: 1 / 1; object-fit: cover; background: #ECE7DD">
 <div style="display: flex; flex-direction: column; gap: 12px">
 <h3 style="font-size: 22px">로고에 담은 네 가지</h3>
-<p style="color: #3C3A36; font-size: 16px"><b style="font-weight: 500; color: #1F1E1C">가운데 원</b> · ‘오롯이’의 첫소리 ㅇ. 하나님 앞에 온전히 서 있는 공동체입니다.</p>
-<p style="color: #3C3A36; font-size: 16px"><b style="font-weight: 500; color: #1F1E1C">원을 감싼 십자가</b> · 우리는 복음 안에 세워진 공동체입니다.</p>
-<p style="color: #3C3A36; font-size: 16px"><b style="font-weight: 500; color: #1F1E1C">물방울</b> · 우리를 위해 흘리신 그리스도의 보혈을 기억합니다.</p>
-<p style="color: #3C3A36; font-size: 16px"><b style="font-weight: 500; color: #1F1E1C">기울이면 물고기</b> · “주는 그리스도시요 살아계신 하나님의 아들이십니다”라는 고백을 잇습니다.</p>
+{% for i in name.logo %}<p style="color: #3C3A36; font-size: 16px"><b style="font-weight: 500; color: #1F1E1C">{{ i.title | escape }}</b> · {{ i.text | escape }}</p>
+{% endfor %}
 </div>
 </div>
 </section>
@@ -99,20 +100,17 @@ p{margin:0;word-break:keep-all;text-wrap:pretty}
 <section id="keep" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0; display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 16px">
 <p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">우리는 이렇게 합니다</p>
-<h2 style="font-size: 36px; line-height: 1.35">말씀과 나눔에<br>시간을 씁니다</h2>
+<h2 style="font-size: 36px; line-height: 1.35">{{ keep.title | escape | newline_to_br }}</h2>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 32px">
-<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1F1E1C; padding-top: 20px"><h3 style="font-size: 20px">헌금은 이름 없이 드립니다</h3><p style="color: #5E5B55; font-size: 16px">드린 것은 하나님과 드린 사람만 압니다.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1F1E1C; padding-top: 20px"><h3 style="font-size: 20px">재정은 거의 다 함께 봅니다</h3><p style="color: #5E5B55; font-size: 16px">들어온 돈과 쓴 돈을 교인이 함께 봅니다.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1F1E1C; padding-top: 20px"><h3 style="font-size: 20px">본문을 따라 설교합니다</h3><p style="color: #5E5B55; font-size: 16px">성경 한 단락을 정해 그 뜻을 따라갑니다.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1F1E1C; padding-top: 20px"><h3 style="font-size: 20px">말씀과 나눔을 중심에 둡니다</h3><p style="color: #5E5B55; font-size: 16px">함께 읽고 나누는 데 시간을 씁니다.</p></div>
+{% for i in keep.items %}<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1F1E1C; padding-top: 20px"><h3 style="font-size: 20px">{{ i.title | escape }}</h3><p style="color: #5E5B55; font-size: 16px">{{ i.text | escape }}</p></div>
+{% endfor %}
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px; border-top: 1px solid #1F1E1C; padding-top: 32px">
 <div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 24px">나눔 모임에서는</h3><p style="color: #5E5B55; font-size: 16px">목장과 티타임에서 서로의 이야기를 이렇게 듣습니다.</p></div>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
-<li style="padding: 16px 0; border-bottom: 1px solid #DDD8CF; font-family: 'Gowun Batang', serif; font-size: 20px; line-height: 1.6">여기서 나눈 이야기는 여기서만 머뭅니다.</li>
-<li style="padding: 16px 0; border-bottom: 1px solid #DDD8CF; font-family: 'Gowun Batang', serif; font-size: 20px; line-height: 1.6">고쳐 주기보다 먼저 들어 줍니다.<span style="display: block; margin-top: 4px; font-family: 'Noto Sans KR', sans-serif; font-size: 16px; color: #5E5B55">우리 모두 아는 대로 다 살지 못하는 사람들이니까요.</span></li>
-<li style="padding: 16px 0; border-bottom: 1px solid #DDD8CF; font-family: 'Gowun Batang', serif; font-size: 20px; line-height: 1.6">들은 이야기는 조언보다 기도로 품습니다.</li>
+{% for i in keep.rules %}<li style="padding: 16px 0; border-bottom: 1px solid #DDD8CF; font-family: 'Gowun Batang', serif; font-size: 20px; line-height: 1.6">{{ i.text | escape }}{% if i.note != nil and i.note != '' %}<span style="display: block; margin-top: 4px; font-family: 'Noto Sans KR', sans-serif; font-size: 16px; color: #5E5B55">{{ i.note | escape }}</span>{% endif %}</li>
+{% endfor %}
 </ul>
 </div>
 </section>
@@ -120,271 +118,100 @@ p{margin:0;word-break:keep-all;text-wrap:pretty}
 <section id="sermon" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px">
 <div style="display: flex; flex-direction: column; gap: 16px">
 <p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">설교 글</p>
-<h2 style="font-size: 36px; line-height: 1.35">주보에 실린 설교를<br>글로 모아 둡니다</h2>
-<p style="color: #5E5B55">매주 설교 요약이 주보에 실립니다. 지난 설교를 천천히 다시 읽을 수 있습니다.</p>
+<h2 style="font-size: 36px; line-height: 1.35">{{ sermons.title | escape | newline_to_br }}</h2>
+<p style="color: #5E5B55">{{ sermons.text | escape | newline_to_br }}</p>
 <a href="https://orosi.notion.site/1dc6f70e570c4a36bcf66dc7efb04318" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-size: 16px">모바일 주보에서 설교 글 보기 →</a>
 </div>
 <div style="display: flex; flex-direction: column; border-top: 1px solid #1F1E1C">
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 20px 0; border-bottom: 1px solid #DDD8CF; color: #1F1E1C; text-decoration: none"><span style="font-size: 14px; color: #5E5B55">주일예배 · 창세기 24:1-67</span><span style="font-family: 'Gowun Batang', serif; font-size: 21px; font-weight: 700">하나님의 약속을 이루어 가는 믿음</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 20px 0; border-bottom: 1px solid #DDD8CF; color: #1F1E1C; text-decoration: none"><span style="font-size: 14px; color: #5E5B55">주일예배 · 창세기 23:1-20</span><span style="font-family: 'Gowun Batang', serif; font-size: 21px; font-weight: 700">상실 속에서도 약속을 붙들라</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 20px 0; border-bottom: 1px solid #DDD8CF; color: #1F1E1C; text-decoration: none"><span style="font-size: 14px; color: #5E5B55">아침예배 · 고린도후서 11:22-33</span><span style="font-family: 'Gowun Batang', serif; font-size: 21px; font-weight: 700">하나님께서 기뻐하시는 일꾼</span></div>
+{% for i in sermons.items %}<div style="display: flex; flex-direction: column; gap: 4px; padding: 20px 0; border-bottom: 1px solid #DDD8CF; color: #1F1E1C; text-decoration: none"><span style="font-size: 14px; color: #5E5B55">{{ i.service | escape }}{% if i.passage != nil and i.passage != '' %} · {{ i.passage | escape }}{% endif %}</span><span style="font-family: 'Gowun Batang', serif; font-size: 21px; font-weight: 700">{% if i.link != nil and i.link != '' %}<a href="{{ i.link | escape }}" style="color: #1F1E1C">{{ i.title | escape }}</a>{% else %}{{ i.title | escape }}{% endif %}</span></div>
+{% endfor %}
 </div>
 </section>
 
 <section id="book" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px">
 <div style="display: flex; flex-direction: column; gap: 16px">
 <p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">함께 읽는 책</p>
-<h2 style="font-size: 36px; line-height: 1.35">기다림의 의미</h2>
-<p style="color: #5E5B55">폴라 구더 · 2024년 12월의 추천도서</p>
-<p style="color: #3C3A36">기다리는 시간이 낭비처럼 느껴질 때, 그 시간에도 의미가 있다고 말해 주는 책입니다. 성탄을 기다리는 이맘때 읽기 좋습니다.</p>
-<p style="color: #3C3A36">담임 목사님이 2014년부터 한 달에 한 권씩 신앙서적을 추천해 왔습니다.</p>
+<h2 style="font-size: 36px; line-height: 1.35">{{ book.title | escape }}</h2>
+<p style="color: #5E5B55">{{ book.info | escape }}</p>
+{% assign bookparas = book.text | split: nl2 %}{% for p in bookparas %}<p style="color: #3C3A36">{{ p | escape | newline_to_br }}</p>
+{% endfor %}
 </div>
 <div>
-<img src="img/book.jpg" alt="『기다림의 의미』 표지, 별빛 아래 마구간의 아기 예수" style="display: block; width: 200px; aspect-ratio: 155 / 227; object-fit: cover; background: #ECE7DD">
+<img src="{{ book.cover | escape }}" alt="{{ book.cover_alt | escape }}" style="display: block; width: 200px; aspect-ratio: 155 / 227; object-fit: cover; background: #ECE7DD">
 </div>
 </section>
 <div style="max-width: 1080px; margin: 0 auto; padding: 48px 24px 0">
 <details style="border-top: 1px solid #1F1E1C; border-bottom: 1px solid #DDD8CF">
 <summary style="min-height: 48px; padding: 16px 0; cursor: pointer; font-family: 'Gowun Batang', serif; font-size: 20px; font-weight: 700">2014년부터 함께 읽어 온 책 모두 보기</summary>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px 48px; padding: 16px 0 40px">
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2026년</h3>
+{% for y in booklist.years %}<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">{{ y.year | escape }}</h3>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">5월</span><span>무신론자 아버지 vs 신학자 아들</span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>한국 교회 트렌드 2027 <span style="color: #5E5B55">· 목회데이터연구소 외</span></span></li>
+{% for b in y.books %}<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">{{ b.month | escape }}</span><span>{{ b.title | escape }}{% if b.author != nil and b.author != "" %} <span style="color: #5E5B55">· {{ b.author | escape }}</span>{% endif %}</span></li>
+{% endfor %}
 </ul></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2025년</h3>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">1월</span><span>빅스토리 바이블 <span style="color: #5E5B55">· 톰 라이트</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">2월</span><span>성경이 말하는 하나님의 인도 <span style="color: #5E5B55">· 피터 블룸필드</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">3월</span><span>평생 배움 <span style="color: #5E5B55">· 존 파이퍼</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">4월</span><span>일과 은혜 <span style="color: #5E5B55">· 브라이언 채플</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">5월</span><span>내 마음 그리스도의 집 <span style="color: #5E5B55">· 로버트 멍어, 캐롤린 나이스트롬</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">6월</span><span>지성적 회심 <span style="color: #5E5B55">· 알리스터 맥그래스</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">7월</span><span>시간 관리도 영성이다 <span style="color: #5E5B55">· 조던 레이너</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">8월</span><span>좁은 길, 그 생명 길로 <span style="color: #5E5B55">· 리치 빌로다스</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">9월</span><span>몸이라는 선물 <span style="color: #5E5B55">· 폴 브랜드, 필립 얀시</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">10월</span><span>먹다 듣다 걷다 <span style="color: #5E5B55">· 이어령</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">11월</span><span>그리스도인의 생각 사용법 <span style="color: #5E5B55">· 카일 아이들먼</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>십자가로 돌아가라 <span style="color: #5E5B55">· 알리스터 맥그래스</span></span></li>
-</ul></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2024년</h3>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">1월</span><span>팀 켈러의 정의란 무엇인가 <span style="color: #5E5B55">· 팀 켈러</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">2월</span><span>바른 신앙을 위한 질문들 <span style="color: #5E5B55">· 김세윤</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">3월</span><span>부활의 주와 함께 살라 <span style="color: #5E5B55">· 맥스 루케이도</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">4월</span><span>풀타임 크리스천 <span style="color: #5E5B55">· 김상수</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">5월</span><span>부탁합니다, 미안합니다, 고맙습니다 <span style="color: #5E5B55">· 마크 배터슨</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">6월</span><span>헨리 나우웬의 공동체 <span style="color: #5E5B55">· 헨리 나우웬</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">7월</span><span>마음 다해 주일예배 <span style="color: #5E5B55">· 폴 트립</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">8월</span><span>같이 있는 부모, 가치 있는 아이 <span style="color: #5E5B55">· 유한익</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">9월</span><span>삶이 뜻대로 안 될 때 <span style="color: #5E5B55">· 카일 아이들먼</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">10월</span><span>당신의 사람을 찾으라 <span style="color: #5E5B55">· 제니 앨런</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">11월</span><span>기다림은 낭비가 아니다 <span style="color: #5E5B55">· 마크 브로갑</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>기다림의 의미 <span style="color: #5E5B55">· 폴라 구더</span></span></li>
-</ul></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2023년</h3>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">1월</span><span>용서를 배우다 <span style="color: #5E5B55">· 팀 켈러</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">2월</span><span>헤아려 본 믿음 <span style="color: #5E5B55">· 레이첼 헬드 에반스</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">3월</span><span>엄마 아빠가 읽어주는 꼬꼬마 교리문답 <span style="color: #5E5B55">· 장혜영</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">4월</span><span>일상, 부활을 살다 <span style="color: #5E5B55">· 유진 피터슨</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">5월</span><span>양과 목자 <span style="color: #5E5B55">· 필립 켈러</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">6월</span><span>잘 산다는 것 <span style="color: #5E5B55">· 유진 피터슨</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">7월</span><span>오늘이라는 예배 <span style="color: #5E5B55">· 티시 해리슨 워런</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">8월</span><span>부족한 것이 없는 사람에게 왜 복음이 필요한가? <span style="color: #5E5B55">· 윌리엄 윌리몬</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">9월</span><span>조정민의 답답답 <span style="color: #5E5B55">· 조정민</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">10월</span><span>조정민의 답답답 2 <span style="color: #5E5B55">· 조정민</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">11월</span><span>풍성한 삶으로의 초대 <span style="color: #5E5B55">· 김형국</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>현실, 하나님의 세계 <span style="color: #5E5B55">· 유진 피터슨</span></span></li>
-</ul></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2022년</h3>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">1월</span><span>큐티하면 행복해집니다 <span style="color: #5E5B55">· 하용조</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">2월</span><span>다윗: 현실에 뿌리박은 영성 <span style="color: #5E5B55">· 유진 피터슨</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">3월</span><span>위로 <span style="color: #5E5B55">· 마르바 던</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">4월</span><span>의문은 지성을 낳고 믿음은 영성을 낳는다 <span style="color: #5E5B55">· 이어령</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">5월</span><span>두려움 없는 복음전도 <span style="color: #5E5B55">· 존 레녹스</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">6월</span><span>나는 작아지고 하나님은 커진다 <span style="color: #5E5B55">· 맥스 루케이도</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">7월</span><span>한 번에 한 사람 <span style="color: #5E5B55">· 카일 아이들먼</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">8월</span><span>회개 <span style="color: #5E5B55">· 토머스 왓슨</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">9월</span><span>큐티하면 행복해집니다 <span style="color: #5E5B55">· 하용조</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">10월</span><span>내향적인 그리스도인을 위한 교회 사용 설명서 <span style="color: #5E5B55">· 애덤 맥휴</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">11월</span><span>기독교가 직면한 12가지 질문 <span style="color: #5E5B55">· 레베카 맥클러플린</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>하나님의 치유 <span style="color: #5E5B55">· 앤드류 머레이</span></span></li>
-</ul></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2021년</h3>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">1월</span><span>맥스 루케이도가 들려주는 25가지 성경 이야기 <span style="color: #5E5B55">· 맥스 루케이도</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">2월</span><span>하나님과 팬데믹 <span style="color: #5E5B55">· 톰 라이트</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">3월</span><span>기도의 자리로 <span style="color: #5E5B55">· C. S. 루이스</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">4월</span><span>부활을 입다 <span style="color: #5E5B55">· 팀 켈러</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">5월</span><span>아이에게 배우는 아빠 <span style="color: #5E5B55">· 이재철</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">6월</span><span>위조된 각인 <span style="color: #5E5B55">· 김형국</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">7월</span><span>한밤을 걷는 기도 <span style="color: #5E5B55">· 필립 얀시</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">8월</span><span>폭풍 속의 가정 <span style="color: #5E5B55">· 러셀 무어</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">9월</span><span>책 읽는 삶 <span style="color: #5E5B55">· C. S. 루이스</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">10월</span><span>슬로우 영성 <span style="color: #5E5B55">· 존 마크 코머</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">11월</span><span>아는 만큼 누리는 예배 <span style="color: #5E5B55">· 송인규</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>이어령의 마지막 수업 <span style="color: #5E5B55">· 김지수, 이어령</span></span></li>
-</ul></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2020년</h3>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">1월</span><span>기도 PRAYER <span style="color: #5E5B55">· A. W. 토저</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">2월</span><span>초대교회에 길을 묻다 <span style="color: #5E5B55">· 알랜 크라이더</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">3월</span><span>내가 바울을 사랑하는 30가지 이유 <span style="color: #5E5B55">· 존 파이퍼</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">4월</span><span>하나님을 열망하다 <span style="color: #5E5B55">· R. T. 켄달</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">5월</span><span>예수의 길 <span style="color: #5E5B55">· 헨리 나우웬</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">6월</span><span>삶을 허비하지 말라 <span style="color: #5E5B55">· 존 파이퍼</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">7월</span><span>어린이를 위한 신앙낱말사전 <span style="color: #5E5B55">· 김주련</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">8월</span><span>우물을 파는 사람 <span style="color: #5E5B55">· 이어령</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">9월</span><span>게으름 <span style="color: #5E5B55">· 김남준</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">10월</span><span>다시 춤추기 시작할 때까지 <span style="color: #5E5B55">· 월터 브루그만</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">11월</span><span>차이를 뛰어넘는 그리스도인 <span style="color: #5E5B55">· 팀 켈러, 존 이나주</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>톰 라이트와 함께하는 기독교 여행 <span style="color: #5E5B55">· 톰 라이트</span></span></li>
-</ul></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2019년</h3>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">1월</span><span>1세기 교회 예배 이야기 <span style="color: #5E5B55">· 로버트 뱅크스</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">2월</span><span>바이블 인포그래픽 <span style="color: #5E5B55">· 브라이언 허스트 외</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">3월</span><span>원.라이프 <span style="color: #5E5B55">· 스캇 맥나이트</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">4월</span><span>우리는 왜 죽어야 하나요? <span style="color: #5E5B55">· 린다 골드만</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">5월</span><span>존 비비어의 광야에서 <span style="color: #5E5B55">· 존 비비어</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">6월</span><span>팀 켈러의 일과 영성 <span style="color: #5E5B55">· 팀 켈러</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">7월</span><span>갈림길 <span style="color: #5E5B55">· 윌리엄 폴 영</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">8월</span><span>교회 밖 하나님 나라 <span style="color: #5E5B55">· 김형석</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">9월</span><span>다음 세대를 위한 관계 전도법 <span style="color: #5E5B55">· 리 스트로벨, 마크 미텔버그</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">10월</span><span>팀 켈러, 결혼을 말하다 <span style="color: #5E5B55">· 팀 켈러</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">11월</span><span>자녀의 5가지 사랑의 언어 <span style="color: #5E5B55">· 게리 채프먼, 로스 캠벨</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>복음이 울다 <span style="color: #5E5B55">· 데이비드 플랫</span></span></li>
-</ul></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2018년</h3>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">1월</span><span>그리스도인의 계획 어떻게 세울 것인가 <span style="color: #5E5B55">· 이진섭</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">2월</span><span>눈뜬 자들의 영성 <span style="color: #5E5B55">· 크리스토퍼 휴어츠</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">3월</span><span>예수와 함께한 복음서 여행 <span style="color: #5E5B55">· 데이비드 그레고리</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">4월</span><span>부활: 왜 예수의 부활을 믿는가? <span style="color: #5E5B55">· 제임스 D. G. 던</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">5월</span><span>5가지 사랑의 언어 <span style="color: #5E5B55">· 게리 채프먼</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">6월</span><span>나의 끝, 예수의 시작 <span style="color: #5E5B55">· 카일 아이들먼</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">7월</span><span>늘 급한 일로 쫓기는 삶 <span style="color: #5E5B55">· 찰스 험멜</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">8월</span><span>존 오트버그의 관계 훈련 <span style="color: #5E5B55">· 존 오트버그</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">9월</span><span>성경이 말하는 하나님의 인도 <span style="color: #5E5B55">· 피터 블룸필드</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">10월</span><span>사랑한다면 예수님처럼 <span style="color: #5E5B55">· 필 라이큰</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">11월</span><span>거짓 신들의 세상 <span style="color: #5E5B55">· 팀 켈러</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>1세기 그리스도인의 하루 이야기 <span style="color: #5E5B55">· 로버트 뱅크스</span></span></li>
-</ul></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2017년</h3>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">1월</span><span>그분이 내 안에 내가 그분 안에 <span style="color: #5E5B55">· 김영봉</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">2월</span><span>법정에서 만난 예수 <span style="color: #5E5B55">· 데이비드 림보</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">3월</span><span>관계의 법칙 <span style="color: #5E5B55">· 강준민</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">4월</span><span>침묵 <span style="color: #5E5B55">· 엔도 슈사쿠</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">5월</span><span>데스티니: 하나님의 계획 <span style="color: #5E5B55">· 고성준</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">6월</span><span>기대 <span style="color: #5E5B55">· 이용규</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">7월</span><span>논쟁자 그리스도 <span style="color: #5E5B55">· 존 스토트</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">8월</span><span>기도하면 뭐가 달라지나요? <span style="color: #5E5B55">· 필립 얀시</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">9월</span><span>아무도 보는 이 없을 때 당신은 누구인가? <span style="color: #5E5B55">· 빌 하이벨스</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">10월</span><span>성경 사용 설명서 <span style="color: #5E5B55">· 이진섭</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>가르침과 배움의 영성 <span style="color: #5E5B55">· 파커 팔머</span></span></li>
-</ul></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2016년</h3>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">1월</span><span>안아주심 <span style="color: #5E5B55">· 옥한흠</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">2월</span><span>비전의 사람 <span style="color: #5E5B55">· 이재철</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">3월</span><span>영적침체를 극복하라 <span style="color: #5E5B55">· 존 파이퍼</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">4월</span><span>나는 왜 그리스도인이 되었는가 <span style="color: #5E5B55">· 존 스토트</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">5월</span><span>고맙다 <span style="color: #5E5B55">· 서정인</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">6월</span><span>스크루테이프의 편지 <span style="color: #5E5B55">· C. S. 루이스</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">7월</span><span>하나님이 기뻐하시는 작은 교회 <span style="color: #5E5B55">· 루스 A. 터커</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">8월</span><span>아, 내안에 하나님이 없다 <span style="color: #5E5B55">· 필립 얀시</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">9월</span><span>팀 켈러의 탕부 하나님 <span style="color: #5E5B55">· 팀 켈러</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">10월</span><span>살아 있는 교회 <span style="color: #5E5B55">· 존 스토트</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">11월</span><span>현대인을 위한 성도의 공동생활 <span style="color: #5E5B55">· 디트리히 본회퍼</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>하나님의 임재 연습 <span style="color: #5E5B55">· 로렌스 형제</span></span></li>
-</ul></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2015년</h3>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">1월</span><span>제자도 <span style="color: #5E5B55">· 존 스토트</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">2월</span><span>예수님의 이름으로 <span style="color: #5E5B55">· 헨리 나우웬</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">3월</span><span>죽을만큼 기도하라 <span style="color: #5E5B55">· 찰스 피니</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">4월</span><span>세상을 바꾸는 작은 예수들 <span style="color: #5E5B55">· 마이클 프로스트, 앨런 허쉬</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">5월</span><span>스타벅스 세대를 위한 전도 <span style="color: #5E5B55">· 릭 리처드슨</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">6월</span><span>오두막 <span style="color: #5E5B55">· 윌리엄 폴 영</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">7월</span><span>특종 믿음 사건 <span style="color: #5E5B55">· 리 스트로벨</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">8월</span><span>세상의 길 그리스도의 길 <span style="color: #5E5B55">· 헨리 나우웬</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">9월</span><span>너무 바빠서 기도합니다 <span style="color: #5E5B55">· 빌 하이벨스</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">10월</span><span>예수와 함께한 저녁식사 <span style="color: #5E5B55">· 데이비드 그레고리</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">11월</span><span>영성에의 길 <span style="color: #5E5B55">· 헨리 나우웬</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>생각하는 신앙 <span style="color: #5E5B55">· 박영선</span></span></li>
-</ul></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px; color: #7A4E2D">2014년</h3>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.6; word-break: keep-all">
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">11월</span><span>팬인가 제자인가 <span style="color: #5E5B55">· 카일 아이들먼</span></span></li>
-<li style="display: grid; grid-template-columns: 40px 1fr; gap: 8px"><span style="color: #5E5B55">12월</span><span>래디컬 <span style="color: #5E5B55">· 데이비드 플랫</span></span></li>
-</ul></div>
+{% endfor %}
 </div>
 </details>
 </div>
 
-<section id="yearend" style="max-width: 1080px; margin: 120px auto 0; padding: 0 24px">
+{% if events.show %}<section id="yearend" style="max-width: 1080px; margin: 120px auto 0; padding: 0 24px">
 <div style="background: #1F1E1C; color: #FBFAF7; padding: 72px clamp(24px, 6vw, 80px); display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 16px; max-width: 680px">
-<p style="font-size: 14px; letter-spacing: 0.08em; color: #CFC8BB">성탄과 한 해 마무리</p>
-<h2 style="font-size: 34px; line-height: 1.4">성탄과 새해 첫날은<br>가족과 보냅니다</h2>
-<p style="color: #E4DED3">대신 24일 저녁엔 성탄전야 파티를, 31일 밤엔 한 해의 마지막 편지를 쓰며 함께 한 해를 닫습니다.</p>
+<p style="font-size: 14px; letter-spacing: 0.08em; color: #CFC8BB">{{ events.eyebrow | escape }}</p>
+<h2 style="font-size: 34px; line-height: 1.4">{{ events.title | escape | newline_to_br }}</h2>
+<p style="color: #E4DED3">{{ events.text | escape | newline_to_br }}</p>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 40px">
-<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #5E5B55; padding-top: 20px"><p style="font-size: 15px; color: #CFC8BB">12월 24일 저녁 7시</p><h3 style="font-size: 22px">성탄전야 파티</h3><p style="color: #E4DED3; font-size: 16px">함께 모여 성탄을 기뻐합니다. 25일은 각자 가족과 보냅니다.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #5E5B55; padding-top: 20px"><p style="font-size: 15px; color: #CFC8BB">12월 31일 밤 11시</p><h3 style="font-size: 22px">한 해의 마지막 편지</h3><p style="color: #E4DED3; font-size: 16px">예배를 드리고, 잔잔한 음악 속에서 한 해를 돌아보며 유서의 형식으로 편지를 씁니다. 그리고 작년에 쓴 편지를 돌려받아 다시 읽습니다. 자정이 되면 박수로 한 해를 마무리하고 각자 집으로 돌아갑니다. 1월 1일은 가족과 보냅니다.</p></div>
+{% for i in events.items %}<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #5E5B55; padding-top: 20px"><p style="font-size: 15px; color: #CFC8BB">{{ i.date | escape }}</p><h3 style="font-size: 22px">{{ i.title | escape }}</h3><p style="color: #E4DED3; font-size: 16px">{{ i.text | escape | newline_to_br }}</p></div>
+{% endfor %}
 </div>
 </div>
-</section>
+</section>{% endif %}
 
-<section id="pastor" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0">
-<div style="display: flex; flex-direction: column; gap: 16px; max-width: 720px">
+<section id="pastor" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0{% if pastor.photo != nil and pastor.photo != '' %}; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px; align-items: center{% endif %}">
+{% if pastor.photo != nil and pastor.photo != '' %}<img src="{{ pastor.photo | escape }}" alt="{{ pastor.photo_alt | escape }}" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #ECE7DD">
+{% endif %}<div style="display: flex; flex-direction: column; gap: 16px; max-width: 720px">
 <p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">목사님</p>
-<h2 style="font-size: 36px">진승환 목사</h2>
-<p style="font-family: 'Gowun Batang', serif; font-size: 19px; line-height: 1.7; color: #3C3A36">“교회는 이 땅에 세우신 하나님의 기관이요 공동체입니다. 오롯이교회는 그 아름다움을 드러내고 담아내기 위해 애쓰는 사람들의 모임입니다. 진심으로 환영합니다.”</p>
-<p style="color: #5E5B55; font-size: 15px">— 작은 자 진승환</p>
+<h2 style="font-size: 36px">{{ pastor.name | escape }}</h2>
+<p style="font-family: 'Gowun Batang', serif; font-size: 19px; line-height: 1.7; color: #3C3A36">{{ pastor.greeting | escape | newline_to_br }}</p>
+<p style="color: #5E5B55; font-size: 15px">{{ pastor.sign | escape }}</p>
 <ul style="list-style: none; margin: 8px 0 0; padding: 16px 0 0; border-top: 1px solid #DDD8CF; display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: #3C3A36">
-<li>두란노 『생명의 삶 플러스』 집필진</li>
-<li>네이버 오디오클립 ‘바이블타임’ 채널</li>
-<li>전 극동방송 ‘한시에 만나요’ ‘징검다리’ 진행</li>
-<li style="color: #5E5B55">침례신학대학교 신학과, 같은 학교 목회신학대학원(M.Div.), 에스라성경대학원대학교 성서신학(M.A.)</li>
+{% for c in pastor.career %}<li>{{ c | escape }}</li>
+{% endfor %}
 </ul>
 </div>
 </section>
 
 <section style="max-width: 1080px; margin: 0 auto; padding: 120px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px">
-<img src="img/cross.jpg" alt="나무 벽에 걸린, 주기도문 글자로 만든 십자가" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #ECE7DD">
-<img src="img/bread.jpg" alt="성찬 상 앞에서 빵을 떼는 손" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #ECE7DD">
-<img src="img/sea.jpg" alt="바닷가에 나란히 서서 바다를 보는 교인들의 뒷모습" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #ECE7DD">
+{% for i in photos.items %}<img src="{{ i.photo | escape }}" alt="{{ i.alt | escape }}" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #ECE7DD">
+{% endfor %}
 </section>
 
 <section id="visit" style="max-width: 1080px; margin: 0 auto; padding: 120px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px">
 <div style="display: flex; flex-direction: column; gap: 16px">
 <p style="font-size: 14px; letter-spacing: 0.08em; color: #7A4E2D">오시는 길</p>
-<h2 style="font-size: 36px">주일 오전 11시</h2>
-<p>대전광역시 서구 관저동로 64-63<br>돌샘빌딩 4층</p>
-<p style="color: #5E5B55">전화 <a href="tel:050713663659">0507-1366-3659</a></p>
+<h2 style="font-size: 36px">{{ visit.title | escape }}</h2>
+<p>{{ visit.address | escape }}<br>{{ visit.building | escape }}</p>
+<p style="color: #5E5B55">전화 <a href="tel:{{ visit.phone | remove: "-" | escape }}">{{ visit.phone | escape }}</a></p>
 <div style="display: flex; flex-direction: column; border-top: 1px solid #DDD8CF; margin-top: 8px">
-<p style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #DDD8CF; font-size: 16px"><span>주일 공동체예배</span><span style="color: #5E5B55">일 오전 11:00</span></p>
-<p style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #DDD8CF; font-size: 16px"><span>수요예배 · 기도회</span><span style="color: #5E5B55">수 저녁 7:30</span></p>
-<p style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #DDD8CF; font-size: 16px"><span>아침예배</span><span style="color: #5E5B55">화~금 오전 6:30</span></p>
+{% for i in visit.times %}<p style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #DDD8CF; font-size: 16px"><span>{{ i.name | escape }}</span><span style="color: #5E5B55">{{ i.time | escape }}</span></p>
+{% endfor %}
 </div>
-<p style="color: #5E5B55; font-size: 15px">같은 건물의 ‘카페오롯이’는 늘 열려 있는 동네 사랑방입니다.</p>
-<p style="font-size: 15px; display: flex; flex-wrap: wrap; gap: 16px"><a href="https://orosi.notion.site/1dc6f70e570c4a36bcf66dc7efb04318">모바일 주보</a><a href="https://blog.naver.com/orosi_church">블로그</a><a href="https://www.youtube.com/@orosichurch">유튜브</a><a href="https://www.instagram.com/orosi_church_official/">인스타그램</a></p>
+<p style="color: #5E5B55; font-size: 15px">{{ visit.note | escape | newline_to_br }}</p>
+<p style="font-size: 15px; display: flex; flex-wrap: wrap; gap: 16px">{% for l in visit.links %}<a href="{{ l.url | escape }}">{{ l.label | escape }}</a>
+{% endfor %}</p>
 </div>
 <div style="background: #ECE7DD; padding: 40px 32px; display: flex; flex-direction: column; justify-content: center; gap: 16px; box-sizing: border-box">
 <h3 style="font-size: 22px">지도에서 찾기</h3>
 <p style="color: #3C3A36; font-size: 16px">누르면 교회 주소가 지도에서 열립니다.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="https://map.naver.com/p/search/%EB%8C%80%EC%A0%84%20%EC%84%9C%EA%B5%AC%20%EA%B4%80%EC%A0%80%EB%8F%99%EB%A1%9C%2064-63" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid #1F1E1C; color: #1F1E1C; text-decoration: none; font-size: 16px">네이버 지도</a><a href="https://map.kakao.com/?q=%EB%8C%80%EC%A0%84%20%EC%84%9C%EA%B5%AC%20%EA%B4%80%EC%A0%80%EB%8F%99%EB%A1%9C%2064-63" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid #1F1E1C; color: #1F1E1C; text-decoration: none; font-size: 16px">카카오맵</a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="https://map.naver.com/p/search/{{ mapq }}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid #1F1E1C; color: #1F1E1C; text-decoration: none; font-size: 16px">네이버 지도</a><a href="https://map.kakao.com/?q={{ mapq }}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid #1F1E1C; color: #1F1E1C; text-decoration: none; font-size: 16px">카카오맵</a></div>
 </div>
 </section>
 
 <footer style="border-top: 1px solid #DDD8CF">
 <div style="max-width: 1080px; margin: 0 auto; padding: 32px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: #5E5B55">
 <span>오롯이교회 · 기독교한국침례회</span>
-<span>대전 서구 관저동로 64-63 돌샘빌딩 4층 · 0507-1366-3659</span>
+<span>{{ visit.address | escape }} {{ visit.building | escape }} · {{ visit.phone | escape }}</span>
 </div>
 </footer>
 </div>

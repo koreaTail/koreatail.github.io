@@ -1,0 +1,93 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>관리 화면 체험판 · 오롯이 교회</title>
+<link rel="icon" href="../../img/logo.jpg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#FBFAF7;color:#1F1E1C;font:16px/1.6 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;background:#1F1E1C;color:#FBFAF7}
+header p{margin:0;flex:1 1 240px;font-size:14px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid #1F1E1C;background:#fff;color:#1F1E1C;cursor:pointer}
+button.main{background:#7A4E2D;border-color:#7A4E2D;color:#fff}
+#app{flex:1;min-height:0;display:grid;grid-template-columns:210px minmax(300px,440px) 1fr}
+nav{overflow:auto;border-right:1px solid #DDD8CF;padding:8px}
+nav button{display:block;width:100%;text-align:left;border:0;background:none}nav button[aria-current=true]{background:#ECE7DD;font-weight:700}
+nav select{display:none;width:100%}
+form{overflow:auto;padding:16px;border-right:1px solid #DDD8CF}
+iframe{width:100%;height:100%;border:0;background:#fff}
+h1{font-size:20px;margin:0 0 12px}
+.f{margin-bottom:16px}.f>label,.f>.l{display:block;font-weight:700;font-size:15px;margin-bottom:4px}.h{font-size:13px;color:#5E5B55;margin:4px 0 0}
+input[type=text],textarea,select{width:100%;font:inherit;padding:10px;border:1px solid #8b867c;background:#fff;color:inherit}textarea{min-height:96px;resize:vertical}
+details,.it{border:1px solid #DDD8CF;background:#fff;margin-bottom:8px;padding:0 12px}summary{padding:10px 0;cursor:pointer}.it{padding:10px}
+.t{display:flex;gap:6px;margin:0 0 10px}.t button{font-size:13px;padding:0 10px}
+.p{display:flex;gap:12px;align-items:center}.p img{width:96px;height:96px;object-fit:cover;background:#ECE7DD}
+.p input{max-width:100%}
+input[type=checkbox]{width:24px;height:24px}
+#v{display:none}
+@media(max-width:899px){#app{grid-template:auto 1fr/1fr}nav{border:0;border-bottom:1px solid #DDD8CF}nav button{display:none}nav select{display:block}form{border:0}#v{display:inline-block}iframe{display:none}.pv form{display:none}.pv iframe{display:block}}
+</style>
+</head>
+<body>
+<header><p><b>체험판</b> · 마음껏 바꿔 보세요. 실제 홈페이지는 바뀌지 않고, 새로고침하면 처음으로 돌아갑니다.</p>
+<button type="button" id="v">미리보기</button><button type="button" id="r">처음으로</button><button type="button" class="main" id="s">저장</button></header>
+<div id="app"><nav aria-label="고칠 곳"></nav><form></form><iframe title="홈페이지 미리보기"></iframe></div>
+<script type="application/json" id="d">{{ site.data.orot | jsonify | replace: '</', '<\/' }}</script>
+<script src="liquid.browser.min.js"></script>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const [schema,tpl]=await Promise.all([fetch('schema.json').then(r=>r.json()),fetch('template.txt').then(r=>r.text())]);
+const orig=$('#d').textContent;let data=JSON.parse(orig),cur=schema[0],id=0;
+const L=new liquidjs.Liquid(),T=L.parse(tpl),fr=$('iframe'),form=$('form'),nav=$('nav'),app=$('#app');
+const where={home:'top',events:'yearend',sermons:'sermon',book:'book',booklist:'book',photos:'photos',sunday:'sunday',visit:'visit',pastor:'pastor',name:'name',keep:'keep'};
+const html=()=>L.renderSync(T,{site:{data:{orot:data}}});
+let ready=new Promise(ok=>fr.onload=ok);fr.srcdoc=html();await ready;fr.onload=null;
+fr.contentDocument.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const h=a.getAttribute('href');if(h[0]=='#')fr.contentDocument.getElementById(h.slice(1))?.scrollIntoView()});
+let tm;const draw=()=>{clearTimeout(tm);tm=setTimeout(()=>{const w=fr.contentWindow,y=w.scrollY,open=fr.contentDocument.querySelector('details')?.open;fr.contentDocument.body.innerHTML=new DOMParser().parseFromString(html(),'text/html').body.innerHTML;if(open)fr.contentDocument.querySelector('details').open=true;w.scrollTo({top:y,behavior:'instant'})},150)};
+const go=()=>{const k=cur.name,d=fr.contentDocument,e=k=='photos'?d.getElementById('pastor')?.nextElementSibling:d.getElementById(where[k]);if(k=='booklist')d.querySelector('details').open=true;e?.scrollIntoView({behavior:'instant'})};
+const blank=f=>f.type=='object'?Object.fromEntries(f.fields.map(x=>[x.name,x.list?[]:x.type=='boolean'?false:''])):'';
+const sum=(f,o,i)=>(f.list.collapsible?.summary||'{index}').replace(/\{(\w+)\}/g,(m,k)=>k=='index'?i+1:o[k]||'').trim()||'새 항목';
+function input(f,o,k){
+  const i='i'+id++;let e;
+  if(f.type=='image'){
+    const im=el('img',{src:o[k]||'data:,',alt:''});im.hidden=!o[k];
+    e=el('div',{className:'p'},im,el('input',{type:'file',accept:'image/*',id:i,onchange(){const x=this.files[0];if(x){o[k]=im.src=URL.createObjectURL(x);im.hidden=false;draw()}}}));
+  }else if(f.type=='boolean')e=el('input',{type:'checkbox',id:i,checked:o[k],onchange(){o[k]=this.checked;draw()}});
+  else e=el(f.type=='text'?'textarea':'input',{id:i,value:o[k]??'',oninput(){o[k]=this.value;draw()}}),f.type!='text'&&(e.type='text');
+  return [i,e];
+}
+function fields(fs,o,box){
+  for(const f of fs){
+    const w=el('div',{className:'f'});
+    if(f.list){
+      w.append(el('div',{className:'l',textContent:f.label}));const a=o[f.name]??=[],b=el('div');w.append(b);
+      const show=(openAt)=>{b.replaceChildren(...a.map((x,n)=>{
+        const mv=d=>{const m=n+d;if(m<0||m>=a.length)return;[a[n],a[m]]=[a[m],a[n]];show();draw()};
+        const t=el('div',{className:'t'},el('button',{type:'button',textContent:'위로',onclick:()=>mv(-1)}),el('button',{type:'button',textContent:'아래로',onclick:()=>mv(1)}),el('button',{type:'button',textContent:'빼기',onclick(){a.splice(n,1);show();draw()}}));
+        if(f.type=='object'){const s=el('summary',{textContent:sum(f,x,n)}),d=el('details',{open:openAt===n},s);fields(f.fields,x,d);d.append(t);d.addEventListener('input',()=>s.textContent=sum(f,x,n));return d}
+        const [,e]=input(f,a,n);e.setAttribute('aria-label',f.label+' '+(n+1));t.style.margin='8px 0 0';return el('div',{className:'it'},e,t)}))};
+      show();w.append(el('button',{type:'button',textContent:'+ 추가',onclick(){a.push(blank(f));show(a.length-1);draw()}}));
+    }else{const [i,e]=input(f,o,f.name);w.append(el('label',{htmlFor:i,textContent:f.label}),e)}
+    if(f.description)w.append(el('p',{className:'h',textContent:f.description}));
+    box.append(w);
+  }
+}
+const sel=el('select',{onchange(){pick(schema[this.selectedIndex])}},...schema.map(c=>el('option',{textContent:c.label})));sel.setAttribute('aria-label','고칠 곳');
+nav.append(sel,...schema.map(c=>el('button',{type:'button',textContent:c.label,onclick:()=>pick(c)})));
+function pick(c){cur=c;sel.selectedIndex=schema.indexOf(c);nav.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',schema[i]==c));form.replaceChildren(el('h1',{textContent:c.label}));fields(c.fields,data[c.name],form);form.scrollTop=0;go()}
+form.onsubmit=e=>e.preventDefault();
+$('#r').onclick=()=>{data=JSON.parse(orig);pick(cur);draw()};
+$('#s').onclick=()=>alert('체험판이라 저장되지 않습니다.\n실제 관리 화면에서는 저장하면 1~2분 뒤 홈페이지에 나타납니다.');
+$('#v').onclick=function(){const p=app.classList.toggle('pv');this.textContent=p?'고치기':'미리보기';if(p)go()};
+pick(cur);
+})().catch(e=>{document.querySelector('form').textContent='체험판을 여는 데 문제가 생겼습니다. 새로고침해 주세요.';console.error(e)});
+</script>
+</body>
+</html>
