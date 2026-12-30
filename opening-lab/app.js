@@ -54,8 +54,9 @@ function home() {
     <div class="wrap">${group('w', '백으로 둘 때', '첫 수를 e4나 d4 하나로 정하면 외울 것이 절반으로 줄어요.')}
       ${group('b', '흑으로 둘 때', 'e4에는 e5나 카로칸 중 하나, d4에는 d5를 익혀요.')}
       ${group('t', '함정과 처벌', '상대의 흔한 실수를 놓치지 않는 연습이에요.')}</div>
-    <div class="band"><div class="wrap row" style="justify-content:space-between"><div><h2>내 게임 점검</h2><p class="sub">체스닷컴 아이디로 최근 게임을 읽어, 오프닝에서 어디부터 벗어나는지 찾아요.</p></div><button class="btn go" data-go="#/games">점검하기</button></div></div>
-    <div class="wrap foot">줄마다 수순은 Stockfish로 확인했어요. 기록은 이 기기 안에만 남아요. 엔진 Stockfish.js(<a href="vendor/stockfish-COPYING.txt">GPL-3.0</a>, <a href="https://github.com/nmrugg/stockfish.js">소스</a>), 규칙 chess.js(<a href="vendor/chess.js-LICENSE.txt">BSD-2</a>), 기물 그림 Cburnett(<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>).</div>`;
+    <div class="band"><div class="wrap tools"><div><h2>오프닝 이름 찾기</h2><p class="sub">수를 하나씩 두면 무슨 오프닝인지 바로 알려 줘요.</p></div><button class="btn go" data-go="#/name">이름 찾기</button></div>
+      <div class="wrap tools"><div><h2>내 게임 점검</h2><p class="sub">체스닷컴 아이디로 최근 게임을 읽어, 오프닝에서 어디부터 벗어나는지 찾아요.</p></div><button class="btn go" data-go="#/games">점검하기</button></div></div>
+    <div class="wrap foot">줄마다 수순은 Stockfish로 확인했어요. 기록은 이 기기 안에만 남아요. 엔진 Stockfish.js(<a href="vendor/stockfish-COPYING.txt">GPL-3.0</a>, <a href="https://github.com/nmrugg/stockfish.js">소스</a>), 규칙 chess.js(<a href="vendor/chess.js-LICENSE.txt">BSD-2</a>), 오프닝 이름 <a href="https://github.com/lichess-org/chess-openings">Lichess</a>(CC0), 기물 그림 Cburnett(<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>).</div>`;
 }
 
 /* ── 오프닝 하나 ── */
@@ -87,11 +88,11 @@ function learn(id, at = 0) {
   });
   const step = n => { i = Math.max(0, Math.min(l.moves.length, n)); note = ''; draw(); };
   const draw = () => {
-    const m = l.moves[i - 1], n = l.moves[i], mine = n?.color === l.side;
+    const m = l.moves[i - 1], n = l.moves[i], mine = n?.color === l.side, nm = nameAt(l.moves.slice(0, i));
     board.set({ fen: m ? m.after : l.moves[0].before, flip: l.side === 'b', last: m && [m.from, m.to], arrows: mine ? [[n.from, n.to]] : [], can: mine ? l.side : null });
     // 같은 자리에서 상대가 다르게 두는 다른 줄
     const alts = n && !mine ? l.open.lines.filter(x => x !== l && x.side === l.side).map(x => ({ x, j: x.moves.findIndex(y => key(y.before) === key(n.before)) })).filter(a => a.j >= 0 && a.x.moves[a.j].san !== n.san) : [];
-    $('#pn').innerHTML = `<div><h2>${l.name}${l.risky ? '<span class="pill warn">도박 수</span>' : ''}</h2><span class="sub">${sideName(l.side)}으로 두기</span></div>
+    $('#pn').innerHTML = `<div><h2>${l.name}${l.risky ? '<span class="pill warn">도박 수</span>' : ''}</h2><span class="sub">${sideName(l.side)}으로 두기</span>${nm ? `<p class="en">지금 이름: ${esc(nm.ko)}</p>` : ''}</div>
       <div class="say" aria-live="polite">${note}${m ? `<p><b class="mv">${m.san}</b> <span class="sub">${m.color === l.side ? '내 수' : '상대'}</span></p>${m.note ? `<p>${m.note}</p>` : ''}` : '<p>화살표대로 직접 두거나, 다음 버튼으로 넘겨 보세요. 수마다 이유가 나와요.</p>'}
         ${!n ? `<h3>이제부터의 계획</h3><ul class="plan">${l.plan.map(p => `<li>${p}</li>`).join('')}</ul>` : ''}</div>
       ${n ? `<div class="nav"><button class="btn" data-a="first" aria-label="처음으로">«</button><button class="btn" data-a="prev" aria-label="이전 수">‹</button><button class="btn go" data-a="next">다음 ›</button></div>`
@@ -102,7 +103,44 @@ function learn(id, at = 0) {
   };
   acts = { first: () => step(0), prev: () => step(i - 1), next: () => step(i + 1), play: () => startPlay({ fen: endFen(l), side: l.side, back: location.hash, title: l.name }) };
   $('#pn').onclick = e => { const b = e.target.closest('.list button'); if (b) step(+b.dataset.i); };
-  stepKey = d => step(i + d); draw();
+  const token = view; stepKey = d => step(i + d); draw();
+  if (!NM) loadNames().then(() => { if (token === view) draw(); }, () => {});
+}
+
+/* ── 이름 찾기: 양쪽 수를 자유롭게 두면 오프닝 이름을 알려 줘요 ── */
+let NM, nmJob;
+const loadNames = () => nmJob ||= fetch('names.json?v=1').then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => NM = j).catch(e => { nmJob = null; throw e; });
+const named = fen => { const p = NM?.pos[key(fen)]; return p && { en: NM.names[p[0]][0], ko: NM.names[p[0]][1], w: p[1] }; };
+/* 지나온 자리 가운데 마지막으로 이름이 붙은 곳 */
+const nameAt = moves => { for (let i = moves.length; i > 0; i--) { const n = named(moves[i - 1].after); if (n) return { ...n, at: i }; } return null; };
+let nmMoves = [], nmAt = 0, nmFlip = false;
+function finder() {
+  const token = view, START = new Chess().fen(); let failed = false;
+  stage('#/', '오프닝 목록');
+  const put = m => { nmMoves = [...nmMoves.slice(0, nmAt), { san: m.san, from: m.from, to: m.to, color: m.color, before: m.before, after: m.after }]; nmAt++; draw(); };
+  const draw = () => {
+    const done = nmMoves.slice(0, nmAt), m = done.at(-1), fen = m ? m.after : START, n = nameAt(done), g = new Chess(fen);
+    board.set({ fen, flip: nmFlip, last: m && [m.from, m.to], can: g.turn() });
+    const next = NM ? g.moves({ verbose: true }).map(x => ({ x, n: named(x.after) })).filter(a => a.n).sort((a, b) => b.n.w - a.n.w).slice(0, 8) : [];
+    const seen = new Set(), less = m ? LINES.map(l => ({ l, j: l.moves.findIndex(y => key(y.after) === key(fen)) })).filter(a => a.j >= 0 && !seen.has(a.l.open.id) && seen.add(a.l.open.id)).slice(0, 4) : [];
+    $('#pn').innerHTML = `<div class="say" aria-live="polite">${failed ? '<p class="r">이름 자료를 불러오지 못했어요. 인터넷을 확인하고 새로 고쳐 주세요.</p>' : !NM ? '<p class="sub">이름을 불러오는 중…</p>' : !m ? '<h2>오프닝 이름 찾기</h2><p>백과 흑의 수를 번갈아 둬 보세요. 둘 때마다 오프닝 이름을 알려 줘요.</p>'
+      : n ? `<h2>${esc(n.ko)}</h2><p class="en">${esc(n.en)}</p>${n.at < nmAt ? `<p class="sub">${num(n.at - 1)}${n.at % 2 ? '' : ' '}${esc(done[n.at - 1].san)}까지의 이름이에요. 그 뒤로는 새 이름이 붙지 않았어요.</p>` : ''}` : '<h2>아직 이름이 없어요</h2>'}</div>
+      <div class="nav four"><button class="btn" data-a="first" aria-label="처음으로" ${nmAt ? '' : 'disabled'}>«</button><button class="btn" data-a="prev" aria-label="이전 수" ${nmAt ? '' : 'disabled'}>‹</button><button class="btn" data-a="next" aria-label="다음 수" ${nmAt < nmMoves.length ? '' : 'disabled'}>›</button><button class="btn" data-a="flip">판 돌리기</button></div>
+      ${nmMoves.length ? moveList(nmMoves, nmAt, true) : ''}
+      ${next.length ? `<div class="alt"><h3>다음 수에 따라</h3><div class="nexts">${next.map(a => `<button data-m="${esc(a.x.san)}"><b>${esc(a.x.san)}</b><span>${n && a.n.en === n.en ? '같은 오프닝' : esc(a.n.ko)}</span></button>`).join('')}</div></div>` : ''}
+      ${less.length ? `<div class="alt"><span class="sub">이 자리를 지나는 배우기</span><div class="row">${less.map(a => `<button class="btn" data-go="#/learn/${a.l.id}/${a.j + 1}">${a.l.open.name}</button>`).join('')}</div></div>` : ''}`;
+    scrollList();
+  };
+  board = new Board($('#bd'), put);
+  const step = k => { nmAt = Math.max(0, Math.min(nmMoves.length, k)); draw(); };
+  acts = { first: () => step(0), prev: () => step(nmAt - 1), next: () => step(nmAt + 1), flip: () => { nmFlip = !nmFlip; draw(); } };
+  stepKey = d => step(nmAt + d);
+  $('#pn').onclick = e => {
+    const b = e.target.closest('.list button'), c = e.target.closest('[data-m]');
+    if (b) step(+b.dataset.i);
+    if (c) put(new Chess(nmAt ? nmMoves[nmAt - 1].after : START).move(c.dataset.m));
+  };
+  draw(); loadNames().catch(() => { failed = true; }).then(() => { if (token === view) draw(); });
 }
 
 /* ── 연습: 상대 수는 저절로, 내 수는 기억해서 ── */
@@ -282,6 +320,7 @@ function route() {
   else if (page === 'review') drill(shuffle(dueLines()), '#/', '오늘의 복습');
   else if (page === 'play') play();
   else if (page === 'games') games();
+  else if (page === 'name') finder();
   else home();
   scrollTo(0, 0);
 }
