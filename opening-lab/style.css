@@ -61,6 +61,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .list button:hover{background:var(--soft)}.list .on{background:var(--main)!important;color:var(--onmain)}
 .nav{display:grid;grid-template-columns:52px 52px 1fr;gap:8px}.nav .btn{padding:8px}
 .nav.four{grid-template-columns:52px 52px 52px 1fr}.nexts{display:grid;border-top:1px solid var(--line)}.nexts button{display:grid;grid-template-columns:58px 1fr;gap:8px;width:100%;min-height:44px;align-items:center;padding:7px 4px;border:0;border-bottom:1px solid var(--line);background:none;line-height:1.35}.nexts button:hover{background:var(--soft)}
+.verdict{border-left:4px solid var(--line);padding:2px 0 2px 14px;min-height:88px;display:grid;gap:4px;align-content:start}.verdict p{line-height:1.5}
+.tag{display:inline-block;font-size:14px;font-weight:700;line-height:1.6;padding:0 9px;border-radius:99px;margin:0 3px}.tag.g{background:#1f7a3d;color:#fff}.tag.y{background:#f5d547;color:#1c211d}.tag.r{background:#b3361f;color:#fff}
+.list [data-q]::after{content:attr(data-q);color:var(--bad);margin-left:1px}.list .on::after{color:inherit!important}
 .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}.tools+.tools{margin-top:22px}
 .alt{display:grid;gap:6px}.alt button{justify-self:start;text-align:left}
 .plan{padding-left:20px;display:grid;gap:4px}

@@ -43,13 +43,16 @@ export class Board {
       else { const d = document.createElement('div'); d.className = 'pc'; d.innerHTML = piece(c); this.pcs.append(d); now[q] = { c, d }; }
     }
     free.forEach(([, p]) => p.d.remove()); this.map = now;
-    this.arr.innerHTML = arrows.map(([a, b, c = 'var(--arrow)']) => {
-      const [x1, y1] = this.xy(a).map(v => v * 10 + 5), [x2, y2] = this.xy(b).map(v => v * 10 + 5), L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, bx = x2 - ux * 4, by = y2 - uy * 4;
-      return `<g fill="${c}" stroke="${c}"><line x1="${x1 + ux * 3}" y1="${y1 + uy * 3}" x2="${bx}" y2="${by}" stroke-width="1.7"/><path stroke="none" d="M${x2} ${y2}L${bx - uy * 2.4} ${by + ux * 2.4}L${bx + uy * 2.4} ${by - ux * 2.4}z"/></g>`;
-    }).join('');
+    this.arrows(arrows);
     const turn = this.g.turn() === 'w' ? '백' : '흑';
     this.el.setAttribute('role', 'img'); this.el.setAttribute('aria-label', `체스판, ${turn} 차례. ` + Object.entries(next).map(([q, c]) => (c[0] === 'w' ? '백 ' : '흑 ') + NAMES[c[1]] + ' ' + q).join(', '));
     this.layout();
+  }
+  arrows(list) {   // 고르던 말은 그대로 두고 화살표만 바꿔요
+    this.arr.innerHTML = list.map(([a, b, c = 'var(--arrow)']) => {
+      const [x1, y1] = this.xy(a).map(v => v * 10 + 5), [x2, y2] = this.xy(b).map(v => v * 10 + 5), L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, bx = x2 - ux * 4, by = y2 - uy * 4;
+      return `<g fill="${c}" stroke="${c}"><line x1="${x1 + ux * 3}" y1="${y1 + uy * 3}" x2="${bx}" y2="${by}" stroke-width="1.7"/><path stroke="none" d="M${x2} ${y2}L${bx - uy * 2.4} ${by + ux * 2.4}L${bx + uy * 2.4} ${by - ux * 2.4}z"/></g>`;
+    }).join('');
   }
   layout() {
     const dst = this.sel ? this.g.moves({ square: this.sel, verbose: true }) : [];

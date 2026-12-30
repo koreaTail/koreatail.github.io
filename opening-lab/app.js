@@ -1,5 +1,5 @@
 import { build, key, Chess } from './lib.js';
-import { Board, mini, NAMES } from './board.js';
+import { Board, mini, NAMES } from './board.js?v=3';
 import { analyse, uci, sans } from './engine.js';
 import { fetchGames, report } from './games.js';
 
@@ -54,7 +54,7 @@ function home() {
     <div class="wrap">${group('w', '백으로 둘 때', '첫 수를 e4나 d4 하나로 정하면 외울 것이 절반으로 줄어요.')}
       ${group('b', '흑으로 둘 때', 'e4에는 e5나 카로칸 중 하나, d4에는 d5를 익혀요.')}
       ${group('t', '함정과 처벌', '상대의 흔한 실수를 놓치지 않는 연습이에요.')}</div>
-    <div class="band"><div class="wrap tools"><div><h2>오프닝 이름 찾기</h2><p class="sub">수를 하나씩 두면 무슨 오프닝인지 바로 알려 줘요.</p></div><button class="btn go" data-go="#/name">이름 찾기</button></div>
+    <div class="band"><div class="wrap tools"><div><h2>오프닝 이름 찾기</h2><p class="sub">수를 하나씩 두면 무슨 오프닝인지, 괜찮은 수인지 알려 줘요.</p></div><button class="btn go" data-go="#/name">이름 찾기</button></div>
       <div class="wrap tools"><div><h2>내 게임 점검</h2><p class="sub">체스닷컴 아이디로 최근 게임을 읽어, 오프닝에서 어디부터 벗어나는지 찾아요.</p></div><button class="btn go" data-go="#/games">점검하기</button></div></div>
     <div class="wrap foot">줄마다 수순은 Stockfish로 확인했어요. 기록은 이 기기 안에만 남아요. 엔진 Stockfish.js(<a href="vendor/stockfish-COPYING.txt">GPL-3.0</a>, <a href="https://github.com/nmrugg/stockfish.js">소스</a>), 규칙 chess.js(<a href="vendor/chess.js-LICENSE.txt">BSD-2</a>), 오프닝 이름 <a href="https://github.com/lichess-org/chess-openings">Lichess</a>(CC0), 기물 그림 Cburnett(<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>).</div>`;
 }
@@ -114,22 +114,69 @@ const named = fen => { const p = NM?.pos[key(fen)]; return p && { en: NM.names[p
 /* 지나온 자리 가운데 마지막으로 이름이 붙은 곳 */
 const nameAt = moves => { for (let i = moves.length; i > 0; i--) { const n = named(moves[i - 1].after); if (n) return { ...n, at: i }; } return null; };
 let nmMoves = [], nmAt = 0, nmFlip = false;
+
+/* 둔 수의 평가: 두기 전 자리와 둔 뒤 자리를 엔진으로 견줘요 */
+const EV = new Map(), cap = n => Math.max(-1000, Math.min(1000, n));
+const QUAL = [['괜찮은 수', 'g'], ['조금 손해', 'y'], ['큰 실수', 'r']];
+function quality(m) {
+  const a = EV.get(m.before), b = EV.get(m.after); if (!a || !b) return null;
+  const same = a.best === m.from + m.to + (m.promotion || ''), mated = b.cp > 9000 && a.cp > -9000;
+  const loss = same ? 0 : Math.max(0, cap(a.cp) + cap(b.cp));
+  return { a, b, same, mated, loss, q: same ? 0 : mated || loss >= 150 ? 2 : loss >= 50 ? 1 : 0 };
+}
+const bat = (w, yes, no) => w + ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? yes : no);
+const ro = w => bat(w, (w.charCodeAt(w.length - 1) - 0xAC00) % 28 === 8 ? '로' : '으로', '로');
+function tellMove(fen, u) {   // 첫 수가 하는 일을 말로
+  const g = new Chess(fen), x = g.move(uci(u)), t = [];
+  if (x.captured) t.push(`${ro(NAMES[x.piece])} ${bat(NAMES[x.captured], '을', '를')} 잡아요`);
+  if (g.isCheckmate()) t.push('체크메이트예요'); else if (g.isCheck()) t.push('체크예요');
+  return t.join('. ') + (t.length ? '.' : '');
+}
+const standing = cp => { const s = Math.abs(cp), who = cp > 0 ? '백' : '흑'; return s > 9000 ? `${who}이 메이트로 이기는 자리예요.` : s < 50 ? '지금은 둘이 비슷해요.' : `지금은 ${who}이 ${s < 150 ? '조금' : '많이'} 좋아요 (약 ${(s / 100).toFixed(1)}점).`; };
 function finder() {
-  const token = view, START = new Chess().fen(); let failed = false;
+  const token = view, START = new Chess().fen(); let failed = false, broken = false, busy = false;
   stage('#/', '오프닝 목록');
-  const put = m => { nmMoves = [...nmMoves.slice(0, nmAt), { san: m.san, from: m.from, to: m.to, color: m.color, before: m.before, after: m.after }]; nmAt++; draw(); };
+  const put = m => { nmMoves = [...nmMoves.slice(0, nmAt), { san: m.san, from: m.from, to: m.to, color: m.color, promotion: m.promotion, before: m.before, after: m.after }]; nmAt++; draw(); };
   const draw = () => {
     const done = nmMoves.slice(0, nmAt), m = done.at(-1), fen = m ? m.after : START, n = nameAt(done), g = new Chess(fen);
     board.set({ fen, flip: nmFlip, last: m && [m.from, m.to], can: g.turn() });
     const next = NM ? g.moves({ verbose: true }).map(x => ({ x, n: named(x.after) })).filter(a => a.n).sort((a, b) => b.n.w - a.n.w).slice(0, 8) : [];
     const seen = new Set(), less = m ? LINES.map(l => ({ l, j: l.moves.findIndex(y => key(y.after) === key(fen)) })).filter(a => a.j >= 0 && !seen.has(a.l.open.id) && seen.add(a.l.open.id)).slice(0, 4) : [];
-    $('#pn').innerHTML = `<div class="say" aria-live="polite">${failed ? '<p class="r">이름 자료를 불러오지 못했어요. 인터넷을 확인하고 새로 고쳐 주세요.</p>' : !NM ? '<p class="sub">이름을 불러오는 중…</p>' : !m ? '<h2>오프닝 이름 찾기</h2><p>백과 흑의 수를 번갈아 둬 보세요. 둘 때마다 오프닝 이름을 알려 줘요.</p>'
+    $('#pn').innerHTML = `<div class="say" aria-live="polite">${failed ? '<p class="r">이름 자료를 불러오지 못했어요. 인터넷을 확인하고 새로 고쳐 주세요.</p>' : !NM ? '<p class="sub">이름을 불러오는 중…</p>' : !m ? '<h2>오프닝 이름 찾기</h2><p>백과 흑의 수를 번갈아 둬 보세요. 둘 때마다 오프닝 이름과, 괜찮은 수인지 실수인지를 알려 줘요.</p>'
       : n ? `<h2>${esc(n.ko)}</h2><p class="en">${esc(n.en)}</p>${n.at < nmAt ? `<p class="sub">${num(n.at - 1)}${n.at % 2 ? '' : ' '}${esc(done[n.at - 1].san)}까지의 이름이에요. 그 뒤로는 새 이름이 붙지 않았어요.</p>` : ''}` : '<h2>아직 이름이 없어요</h2>'}</div>
       <div class="nav four"><button class="btn" data-a="first" aria-label="처음으로" ${nmAt ? '' : 'disabled'}>«</button><button class="btn" data-a="prev" aria-label="이전 수" ${nmAt ? '' : 'disabled'}>‹</button><button class="btn" data-a="next" aria-label="다음 수" ${nmAt < nmMoves.length ? '' : 'disabled'}>›</button><button class="btn" data-a="flip">판 돌리기</button></div>
+      ${m ? '<div class="verdict" id="vd" aria-live="polite"></div>' : ''}
       ${nmMoves.length ? moveList(nmMoves, nmAt, true) : ''}
       ${next.length ? `<div class="alt"><h3>다음 수에 따라</h3><div class="nexts">${next.map(a => `<button data-m="${esc(a.x.san)}"><b>${esc(a.x.san)}</b><span>${n && a.n.en === n.en ? '같은 오프닝' : esc(a.n.ko)}</span></button>`).join('')}</div></div>` : ''}
       ${less.length ? `<div class="alt"><span class="sub">이 자리를 지나는 배우기</span><div class="row">${less.map(a => `<button class="btn" data-go="#/learn/${a.l.id}/${a.j + 1}">${a.l.open.name}</button>`).join('')}</div></div>` : ''}`;
-    scrollList();
+    scrollList(); verdict(); pump();
+  };
+  /* 판과 단추는 그대로 두고 평가만 채워요 */
+  const verdict = () => {
+    app.querySelectorAll('.list button').forEach(b => { b.dataset.q = ['', '?!', '?'][quality(nmMoves[b.dataset.i - 1])?.q || 0]; });
+    const m = nmMoves[nmAt - 1], el = $('#vd'); if (!m || !el) return;
+    const r = quality(m), mv = `<b>${esc(m.san)}</b>`;
+    if (!r) { el.innerHTML = `<p class="sub">${broken ? '엔진을 켜지 못해 평가는 못 보여 줘요. 이름은 그대로 볼 수 있어요.' : m.san + ' 평가 중…'}</p>`; return; }
+    const [t, c] = QUAL[r.q], own = NM && named(m.after), pv = r.b.lines[0]?.pv, over = new Chess(m.after).isGameOver();
+    const why = r.mated ? '메이트를 허용해요.' : r.q ? `약 ${(r.loss / 100).toFixed(1)}점 손해예요.` : r.same ? '엔진이 고른 수와 같아요.' : '';
+    const nm = !NM || over ? '' : r.q && own ? '이름은 있지만 좋은 수는 아니에요.' : !r.q && !own ? '이름은 없지만 약점은 아니에요.' : '';
+    el.innerHTML = `<p>${mv} <span class="tag ${c}">${t}</span> ${why} ${nm}</p>${r.q && pv ? `<p>${r.q > 1 ? '벌주는 수' : '상대의 좋은 답'}: <b>${esc(sans(m.after, pv, 1)[0])}</b> ${tellMove(m.after, pv[0])}</p>${pv.length > 1 ? `<p class="sub">이어지는 흐름: ${esc(sans(m.after, pv, 5).join(' '))}</p>` : ''}` : ''}
+      ${r.q && r.a.best ? `<p>더 좋았던 수: <b>${esc(sans(m.before, [r.a.best], 1)[0])}</b></p>` : ''}<p class="sub">${over ? (new Chess(m.after).isCheckmate() ? '체크메이트로 끝났어요.' : '무승부로 끝났어요.') : standing(m.color === 'w' ? -r.b.cp : r.b.cp)}</p>`;
+    board.arrows(r.q && pv ? [[pv[0].slice(0, 2), pv[0].slice(2, 4)]] : []);
+  };
+  /* 보고 있는 수부터, 한 자리씩 */
+  const pump = async () => {
+    if (busy || broken) return; busy = true;
+    try {
+      for (;;) {
+        const m = nmMoves[nmAt - 1], f = [...(m ? [m.before, m.after] : [START]), ...nmMoves.flatMap(x => [x.before, x.after])].find(x => !EV.has(x));
+        if (!f) break;
+        const r = await analyse(f, { ms: 600 }); EV.set(f, r);
+        if (token !== view) return;
+        verdict();
+      }
+    } catch { broken = true; if (token === view) verdict(); }
+    busy = false;
   };
   board = new Board($('#bd'), put);
   const step = k => { nmAt = Math.max(0, Math.min(nmMoves.length, k)); draw(); };
