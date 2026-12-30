@@ -42,7 +42,7 @@ th{opacity:.7}
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-const SITES = {'four-forces': '🧲 네 가지 힘 탐험', 'block-words': '🔤 마크 영어 단어', 'block-quiz': '🧱 마크 박사 시험', 'element-craft': '⚗️ 원소 블록 공방', 'coord-craft': '📍 좌표 크래프트', 'earth-orbit': '🌍 지구의 자전과 공전', 'lens-lab': '🔭 렌즈 실험실', 'lens-lab-3d': '🔮 3D 렌즈 실험실'};
+const SITES = {'opening-lab': '♟️ 체스 오프닝 연습장', 'four-forces': '🧲 네 가지 힘 탐험', 'block-words': '🔤 마크 영어 단어', 'block-quiz': '🧱 마크 박사 시험', 'element-craft': '⚗️ 원소 블록 공방', 'coord-craft': '📍 좌표 크래프트', 'earth-orbit': '🌍 지구의 자전과 공전', 'lens-lab': '🔭 렌즈 실험실', 'lens-lab-3d': '🔮 3D 렌즈 실험실'};
 const siteName = s => SITES[s] || s;
 const fmt = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 let sel = null;
