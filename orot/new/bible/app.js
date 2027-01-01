@@ -56,8 +56,8 @@ function book(b) {
   $('m-read').onclick = () => { marking = false; book(b) }; $('m-mark').onclick = () => { marking = true; book(b) };
 }
 const texts = {}, text = id => texts[id] ||= fetch(`text/${id}.json`).then(r => { if (!r.ok) throw r.status; return r.json() }).catch(e => { delete texts[id]; throw e });
-/* 공회 사이트 주소. 아가 6장은 다른 번역이 13절까지라 마지막 절로 맞춘다 */
-const out = (v, b, c, n) => `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=${v}&book=${b.id}&chap=${c}${n ? `&sec=${b.id == 'sng' && c == 6 ? Math.min(n, 13) : n}#focus` : ''}`;
+/* 공회 사이트 주소. 절 위치(#focus)는 그 사이트가 스스로 붙이므로 여기서 붙이면 안 된다. 아가 6장은 다른 번역이 13절까지라 마지막 절로 맞춘다 */
+const out = (v, b, c, n) => `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=${v}&book=${b.id}&chap=${c}${n ? `&sec=${b.id == 'sng' && c == 6 ? Math.min(n, 13) : n}` : ''}`;
 let turn = 0;
 async function chap(b, c, v) {
   const my = ++turn, i = b.at + c - 1;
@@ -82,7 +82,7 @@ async function chap(b, c, v) {
     const li = el('li'), n = el('button', '', z > k + 1 ? `${k + 1}-${z}` : k + 1); n.type = 'button'; n.setAttribute('aria-label', n.textContent + '절 고르기'); li.dataset.v = k + 1; li.append(n, el('span', '', t));
     li.onclick = () => { if (String(getSelection())) return; cur = cur == k + 1 ? 0 : k + 1; pick(cur); history.replaceState(null, '', `#${b.id}/${c}${cur ? '/' + cur : ''}`) }; return li;
   }));
-  if (v) { const li = [...$('vs').children].findLast(l => +l.dataset.v <= v); if (li) { cur = +li.dataset.v; pick(cur); li.scrollIntoView({ block: 'center' }) } }
+  if (v) { const li = [...$('vs').children].findLast(l => +l.dataset.v <= v); if (li) { cur = +li.dataset.v; pick(cur); const go = () => li.scrollIntoView({ block: 'center' }); go(); const y = scrollY; document.fonts?.ready.then(() => { if (my == turn && Math.abs(scrollY - y) < 2) go() }) } }
 }
 const size = d => { s.size = Math.min(28, Math.max(15, (s.size || 18) + d)); document.documentElement.style.setProperty('--fs', s.size + 'px'); if (d) save() };
 $('small').onclick = () => size(-2); $('large').onclick = () => size(2);
