@@ -1,5 +1,14 @@
 [
   {
+    "id": "family-budget",
+    "title": "우리집 가계부",
+    "desc": "엄마 아빠만 열 수 있어요",
+    "date": "2027-01-02",
+    "icon": "💰",
+    "group": "아빠 도구",
+    "url": "https://claude.ai/artifact/U4o4aHNQVcgpiKqHvPHeJq"
+  },
+  {
     "id": "mc-island-guide",
     "title": "멋진 건축 섬 탐험 가이드",
     "desc": "우리 집 마크 월드 지도! 놀이공원·과학관·도토비 마을까지 28곳의 가는 법과 미션 도장",
