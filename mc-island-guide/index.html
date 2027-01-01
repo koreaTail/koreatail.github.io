@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>멋진 건축 섬 탐험 가이드</title>
+<meta name="description" content="마크 월드 '멋진 건축 섬'의 지도와 장소 안내, 타고 다니는 법, 미션 도장">
+<meta name="theme-color" content="#406ec8">
+<link rel="icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sea:#406ec8;--deep:#1d3568;--ink:#1c2a3f;--sun:#ffd750;--grass:#5f9e3e;--wood:#5b4226;--paper:#fffdf6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3,.pin,button,.sign{font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400}
+h1{margin:0;font-size:clamp(36px,6vw,60px);line-height:1.08}
+h2{margin:0 0 8px;font-size:clamp(28px,4vw,40px);line-height:1.15}
+h3{margin:0 0 4px;font-size:22px;line-height:1.25}
+p{margin:0 0 12px}img{max-width:100%;display:block}
+button{font-size:17px;min-height:44px;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.band{padding:clamp(32px,5vw,64px) max(16px,calc((100% - 1200px)/2))}
+.hero{position:relative;min-height:min(78vh,680px);display:flex;align-items:flex-end;background:#9fc3f5 url(img/hero.webp) 50% 40%/cover;color:#fff;padding-top:120px}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 35%,#12244ad9)}
+.hero>div{position:relative;max-width:700px}.hero p{margin:10px 0 18px;font-size:19px}
+.home{position:absolute!important;top:12px;left:max(16px,calc((100% - 1200px)/2));z-index:2}
+.home,.go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;text-decoration:none;font-family:Jua,sans-serif;font-size:18px}
+.home{background:#12244acc;color:#fff}.go{background:var(--sun);color:#2c2200}
+.map{background:var(--sea);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}.top p{margin:0}
+.count{display:flex;align-items:center;gap:12px;font-family:Jua,sans-serif;font-size:20px}
+.bar{width:150px;height:14px;border-radius:7px;background:#1d3568;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--sun)}
+.who{background:#1d3568;color:#fff;border:0;border-radius:6px;padding:0 14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.board{position:relative;min-width:980px;aspect-ratio:1664/1024}.board img{width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);min-height:32px;padding:2px 9px;border:2px solid #fff;border-radius:6px;background:var(--wood);color:#fff;font-size:15px;line-height:1.2;white-space:nowrap}
+.pin:hover,.pin:focus-visible{z-index:3;background:#8a6232}.pin.done{background:var(--sun);color:#2c2200}
+.hint{margin:10px 0 0;font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.tabs button{border:2px solid var(--ink);background:none;border-radius:6px;padding:0 16px}.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px 18px}
+.card{display:block;position:relative;border:0;padding:0;background:none;text-align:start;width:100%}
+.card img{width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:6px;background:#b7cdef}
+.card b{display:block;font-size:22px;font-weight:400;margin-top:8px;line-height:1.2}.card span{font:15px/1.5 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#46546a}
+.card.done::after,dialog .stamp.on::before{content:"다녀옴";font-family:Jua,sans-serif}
+.card.done::after{position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:6px;background:var(--sun);color:#2c2200;transform:rotate(6deg)}
+.ride{background:#dff0c9}.rides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:26px 36px;margin-top:20px}
+.rides p{margin:0}
+.line{display:flex;flex-wrap:wrap;gap:6px 0;margin:8px 0;font-size:16px}.line b{font-weight:600;flex:none;width:4.2em}.line span:not(:last-child)::after{content:"–";margin:0 7px}
+.course{background:var(--sun);color:#2c2200}.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 36px;margin-top:20px}
+ol{margin:0;padding:0;list-style:none;counter-reset:n}.courses li{counter-increment:n;display:flex;gap:10px;margin:8px 0}
+.courses li::before{content:counter(n);flex:none;width:28px;height:28px;border-radius:50%;background:#2c2200;color:var(--sun);text-align:center;font:18px/28px Jua,sans-serif}
+.courses button{min-height:28px;border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:18px}
+.know dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px 40px;margin:18px 0 0}.know dt{font:21px/1.3 Jua,sans-serif}.know dd{margin:2px 0 0}
+footer{background:var(--deep);color:#dfe8fb;font-size:15px}footer p{margin:0 0 6px}footer a{color:#fff}
+dialog{width:min(820px,calc(100% - 24px));max-height:92vh;max-height:92dvh;padding:0;border:0;border-radius:10px;background:var(--paper);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#12244acc}
+dialog img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.in{padding:18px 22px 22px}.in h2{font-size:32px}.in h3{margin-top:16px;color:var(--wood)}.in ul{margin:4px 0;padding-left:20px}
+.sign{display:inline-block;padding:3px 12px;border-radius:5px;background:var(--wood);color:#fff;font-size:18px}
+details{margin-top:14px;background:#efe6cf;border-radius:6px;padding:0 14px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-family:Jua,sans-serif;font-size:18px}details p{padding-bottom:12px;margin:0}
+.mission{margin-top:16px;padding:14px;border-radius:8px;background:#dff0c9;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.mission p{margin:0;flex:1 1 260px}
+.stamp{border:0;border-radius:6px;padding:0 18px;background:#3f7a26;color:#fff}.stamp.on{background:var(--sun);color:#2c2200}
+.x{position:sticky;float:right;top:10px;margin:10px 10px -54px 0;width:44px;height:44px;border:0;border-radius:6px;background:#12244a;color:#fff;font-size:24px;z-index:2}
+body #plBadge{background:#12244acc}
+@media(max-width:600px){.hero{min-height:86vh}.in{padding:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.home,.tabs,.stamp,#plBadge{display:none}}
+</style></head><body>
+<header class="band hero"><a class="home" href="../">← 놀이터</a>
+<div><h1>멋진 건축 섬 탐험 가이드</h1><p>우리 집 마크 월드에 있는 <span id="num">28</span>곳의 지도와 안내예요. 가 본 곳에는 도장을 찍어 봐요.</p><a class="go" href="#map">지도 펼치기</a></div></header>
+<main>
+<section class="band map" id="map"><div class="top"><div><h2>섬 지도</h2><p>가고 싶은 곳 이름을 눌러 보세요.</p></div>
+<div class="count"><span id="cnt">도장 0개</span><div class="bar"><i id="fill"></i></div><button class="who" id="who">이름 고르기</button></div></div>
+<div class="scroll"><div class="board" id="board"><img src="img/map.webp" alt="위에서 내려다본 섬 지도" width="1664" height="1024"></div></div>
+<p class="hint">위쪽이 북쪽이에요. 화면이 좁으면 지도를 옆으로 밀어 보세요.</p></section>
+
+<section class="band" id="places"><h2>어디부터 가 볼까요?</h2><div class="tabs" id="tabs"></div><div class="grid" id="grid"></div></section>
+
+<section class="band ride" id="ride"><h2>섬에서 돌아다니는 법</h2><p>가장 빠른 건 시작 광장의 순간이동 표지판이에요. 천천히 구경하려면 탈것을 타요.</p>
+<div class="rides">
+<div><h3>순간이동 표지판</h3><p>시작 광장 안내판에서 장소 이름을 오른쪽 클릭하면 바로 가요. 섬 곳곳의 큰 지도판에는 시작 광장으로 돌아오는 표지판도 있어요.</p></div>
+<div><h3>말친구</h3><p>처음 들어오면 '말친구 뿔피리'를 하나 받아요. 불면 아주 빠른 말이 달려와요. 지도판의 [말친구] 표지판을 눌러도 돼요.</p></div>
+<div><h3>순환 열차</h3><p>섬을 계속 도는 기차예요. 역 13곳에서 서고, 표는 필요 없어요. 열차가 서면 좌석을 오른쪽 클릭하고, 내릴 때는 Shift를 눌러요.</p></div>
+<div><h3>지하철</h3><p>물속을 헤엄쳐 가는 지하철이에요. 물에 뛰어들면 숨쉬기와 돌고래 효과가 저절로 걸려요.</p>
+<div class="line"><b>1호선</b><span>성</span><span>광장</span><span>마을·농장</span><span>항구</span></div><div class="line"><b>2호선</b><span>한옥마을</span><span>광장</span><span>신도시</span><span>공장단지</span></div><div class="line"><b>3호선</b><span>호수</span><span>마을·농장</span><span>놀이공원</span></div></div>
+<div><h3>열기구</h3><p>시작 광장 옆에서 네 명까지 타요. 한 사람이 타면 10초 뒤에 떠나서, 3분 동안 섬을 한 바퀴 돌아요.</p></div>
+<div><h3>해피가스트</h3><p>섬에 6마리가 떠 있어요. 오른쪽 클릭으로 올라타면 마음대로 날 수 있어요. 하늘에서 내려도 천천히 떨어져요.</p></div>
+</div></section>
+
+<section class="band course" id="course"><h2>이렇게 돌면 재밌어요</h2><div class="courses" id="courses"></div></section>
+
+<section class="band know" id="know"><h2>알아 두면 좋아요</h2><dl>
+<div><dt>캐도 아이템이 안 나와요</dt><dd>크리에이티브 모드라서 그래요. 시작 광장이나 햇살 농장, 지도판의 [서바이벌] 표지판을 누르면 나와요.</dd></div>
+<div><dt>마음껏 짓고 날고 싶어요</dt><dd>[크리에이티브] 표지판을 눌러요. 언제든 다시 바꿀 수 있어요.</dd></div>
+<div><dt>길을 잃었어요</dt><dd>가까운 지도판을 찾아요. '▼ 여기예요' 표시가 지금 있는 곳이에요.</dd></div>
+<div><dt>미로나 방 탈출을 그만두고 싶어요</dt><dd>빨간 글씨의 [나가기]나 [포기하기] 표지판을 눌러요. 원래 모드로 돌아와요.</dd></div>
+<div><dt>작물을 다 캐 버렸어요</dt><dd>걱정하지 마세요. 햇살 농장의 밭은 저절로 다시 심어지고 자라요.</dd></div>
+<div><dt>밤이 됐어요</dt><dd>하늘을 올려다보세요. 도토리, 하트, 기차, 왕관, 물고기, 별 모양 별자리가 떠요.</dd></div>
+</dl></section>
+</main>
+<footer class="band"><p>사진은 우리 월드의 건물을 그대로 그린 그림이에요. 열기구, 동물, 글자판은 그림에 나오지 않아요.</p><p>도장은 이 기기 안에만 저장돼요. 마인크래프트 공식 페이지가 아니에요.</p><p><a href="../">놀이터로 돌아가기</a></p></footer>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script src="../players.js"></script>
+<script>{
+const B='시작 광장 표지판';
+/* id, 이름, x, z, 종류, 한 줄, 가는 법, 할 일, 미션, 힌트, 지도 이름 위치 */
+const D=[
+['spawn','시작 광장',0,-4,'구경','모든 탐험이 시작되는 분수 광장','',['순간이동 표지판으로 어디든 가요','[서바이벌]과 [크리에이티브] 모드를 바꿔요','큰 섬 지도를 봐요'],'안내판에서 가고 싶은 곳을 하나 골라 순간이동하기'],
+['town','중세 마을',6,72,'구경','나무 기둥 집이 모인 옛날 마을','중세 마을',['집마다 문을 열고 들어가 봐요','돌길을 따라 강까지 걸어요'],'마음에 드는 집을 골라 안을 구경하기'],
+['church','대성당',80,-28,'구경','뾰족탑이 두 개인 큰 성당','대성당',['둥근 장미 창을 찾아봐요','안에서 색유리를 올려다봐요'],'장미 모양 색유리 창 찾기'],
+['castle','성',0,-125,'구경','산 위의 청록 지붕 성','성',['긴 계단을 올라 성문으로 들어가요','성벽에서 섬을 내려다봐요'],'성에서 시작 광장 내려다보기'],
+['temple','그리스 신전',140,-118,'구경','절벽 위의 하얀 기둥 신전','그리스 신전',['절벽 계단을 올라가요','기둥이 몇 개인지 세어 봐요'],'신전 앞까지 계단으로 올라가기'],
+['tower','유리 타워',152,-34,'구경','섬에서 눈에 띄는 비틀린 유리 건물','유리 타워',['로비 표지판을 눌러 옥상 전망대로 가요','옥상에서 공장 섬까지 봐요'],'옥상 전망대에 올라가기'],
+['mansion','저택',165,42,'구경','수영장이 있는 하얀 현대식 집','저택',['긴 수영장에서 헤엄쳐요','2층 마당에 올라가 봐요'],'수영장에 풍덩 들어가기'],
+['hanok','한옥 궁궐',-125,-18,'구경','연못이 있는 기와집 궁궐','한옥 궁궐',['기와 담을 따라 한 바퀴 돌아요','연못 위 정자를 찾아봐요'],'연못 정자에 가 보기'],
+['pagoda','5층 탑',-122,62,'구경','벚꽃에 둘러싸인 층층 탑','5층 탑',['벚나무 사이를 걸어요','층마다 지붕을 세어 봐요'],'벚꽃과 탑이 같이 보이는 자리 찾기'],
+['tree','트리하우스',-138,-116,'구경','커다란 나무 위의 집','트리하우스',['나무를 둘러싼 길로 올라가요','다리를 건너 작은 집으로 가요'],'나무 위 작은 집까지 가기'],
+['lake','호수와 떠 있는 섬',-72,150,'구경','하늘 섬에서 폭포가 떨어지는 호수','떠있는 섬',['하늘 섬의 분홍 지붕 탑을 구경해요','폭포가 떨어지는 호수를 내려다봐요'],'하늘에 떠 있는 섬에 가 보기'],
+['light','등대',-76,206,'구경','빨간 줄무늬 등대','등대',['바닷가를 따라 걸어요','등대 불빛을 찾아요'],'밤에 등대 보기'],
+['harbor','항구',30,230,'구경','돛을 올린 큰 배가 있는 곳','항구와 배',['배에 올라타 봐요','바닷가에서 등대 쪽을 바라봐요'],'배 위에 서 보기'],
+['mill','풍차 농장',66,158,'구경','큰 날개가 달린 나무 풍차','풍차 농장',['풍차를 아래에서 올려다봐요','햇살 농장과 항구까지 걸어가 봐요'],'풍차 날개 수 세기'],
+['farm','햇살 농장',-4,136,'모으기','캐도 캐도 다시 자라는 농장','★햇살 농장★',['밀, 당근, 감자, 비트, 호박, 수박을 캐요','내 텃밭에 원하는 걸 심어요','농산물을 팔고 씨앗과 빵을 사요','양, 소, 돼지, 닭을 만나요'],'[서바이벌]로 바꾸고 작물 세 가지 캐기'],
+['park','놀이공원',152,160,'놀기','진짜로 타는 놀이기구가 가득','★놀이공원★',['롤러코스터, 바이킹, 회전 그네를 타요','범퍼보트로 꽝 부딪혀요','자이로드롭에서 뛰어내려요','점프맵, 미로, 유령의 집에 도전해요'],'놀이기구 세 가지 타기'],
+['zoo','동물원',100,202,'놀기','사파리 열차로 도는 동물원','★동물원★',['[클릭] 표지판으로 사파리 열차를 타요','북극곰 마을, 판다 숲, 사바나를 구경해요','수족관 터널에서 물고기 사이를 걸어요','앵무새 돔에 들어가 봐요'],'사파리 열차 타고 한 바퀴 돌기'],
+['dot','도토비 마을',-192,46,'놀기','날다람쥐 도토비와 친구들의 마을','',['거대한 도토비 안을 층마다 올라가요','활공 용품점에서 겉날개를 챙겨요','꼭대기 점프대에서 날아요','친구들 집에 놀러 가고 간식도 먹어요'],'도토비 꼭대기에서 활공하기','','순환 열차를 타고 한옥마을·5층탑역에서 내리면 바로 앞이 마을 입구예요.'],
+['maze','별빛 미로와 방 탈출',-211,-20,'놀기','할 때마다 바뀌는 미로와 네 개의 방','★미로·방탈출★',['미로는 길이 6가지이고 기록을 재요','금색 바닥에 닿으면 에메랄드 5개를 받아요','천문대 방 4개를 나가면 다이아몬드 3개를 받아요','친구와 함께 할 수 있어요'],'미로나 방 탈출 하나 성공하기','1번 방은 촛불 개수가 적은 색부터 눌러요. 2번 방은 통을 하나씩 열어 봐요. 3번 방은 천장도 꼭 세어 봐요. 4번 방은 [길 보기]를 누르고 외워요.'],
+['balloon','열기구 승강장',-14,36,'놀기','3분 동안 하늘에서 섬 구경','★열기구 타기★',['수레를 오른쪽 클릭해서 타요','10초 안에 친구도 같이 타요','공중에서 내리면 천천히 떨어져요'],'섬 한 바퀴 끝까지 돌기'],
+['music','음악 무대',-80,20,'놀기','노래를 골라 듣는 무대','★음악 무대★',['표지판으로 18곡 중에 골라 들어요','주크박스에 음반을 넣어 봐요','바닥 피아노를 밟아 연주해요'],'바닥 피아노로 도레미파솔라시도 밟기'],
+['science','과학관',92,46,'배우기','퀴즈, 중력, 전기, 태양계','★과학관★',['퀴즈 달리기: 맞는 답 색깔 발판으로 뛰어요','중력 방: 달, 화성, 목성에서 뛰어 봐요','전기 회로 방: 끊어진 길을 이어 불을 켜요','태양계 산책길: 태양에서 해왕성까지 걸어요'],'달 중력으로 뛰어서 점프 높이 재기','태양계 문제는 행성마다 있는 설명판에 답이 있어요. 세 문제를 다 맞히면 망원경을 받아요.'],
+['arena','수련장',352,-36,'놀기','몬스터와 겨루는 둥근 경기장','★수련장★',['[장비 받기]로 갑옷과 무기를 받아요','1단계 좀비부터 8단계 위더까지 골라요','활쏘기와 검술을 연습해요','둘이 함께 싸울 수 있어요'],'1단계 좀비 떼 이기기','처음에는 꼭 장비부터 받아요. 7단계 워든은 아주 세니까 친구와 함께 해요.'],
+['trade','인챈트 거래소',340,62,'모으기','최고 등급 책과 장비를 바꾸는 곳','인챈트 거래소',['통에서 무료 에메랄드를 가져가요','에메랄드 1개로 최고 등급 책을 사요','책은 모루에서 장비와 합쳐요','겉날개와 불사의 토템도 있어요'],'마음에 드는 인챈트 책 하나 사기'],
+['store','대형 창고',432,-22,'모으기','2139가지 물건이 꽉 찬 창고','대형 창고',['[바로가기]로 원하는 종류로 가요','같은 색 바닥은 같은 종류예요','빈 통은 내 창고로 써요'],'찾고 싶은 물건 하나 찾아내기'],
+['xp','경험치 팜',422,62,'모으기','한 방에 경험치가 쏟아지는 곳','경험치 팜',['가까이 있으면 몬스터가 떨어져 내려와요','표시된 곳을 때리면 한 방에 잡혀요','떨어진 물건은 통에 모여요'],'경험치 10레벨 모으기','난이도가 평화로움이면 몬스터가 안 나와요.'],
+['factory','공장단지',492,62,'배우기','저절로 만들고 굽는 공장들','공장단지',['철 공장에서 철이 모이는 걸 봐요','자동 조합기가 9개를 블록으로 바꿔요','자동 제련소 위 통에 재료를 넣어요'],'자동 제련소에서 철 굽기'],
+['golem','골렘 정리 타워',490,-62,'배우기','구리 골렘이 물건을 정리하는 7층 탑','골렘 정리 타워',['물건을 넣으면 골렘이 종류별로 옮겨요','표지판으로 층을 옮겨 다녀요','골렘이 어느 상자로 가는지 따라가 봐요'],'물건을 넣고 골렘 따라가기'],
+];
+const C=[['처음 온 날',['spawn','balloon','farm','park','dot'],'하늘에서 한 번 훑어보고, 마음에 드는 곳부터 내려가요.'],['머리 쓰는 날',['science','maze','golem','factory'],'문제도 풀고, 기계가 움직이는 까닭도 알아봐요.'],['둘이 노는 날',['science','trade','arena','maze','music'],'퀴즈로 겨루고, 장비를 맞춰 대결하고, 피아노로 마무리해요.']];
+const $=i=>document.getElementById(i),by=Object.fromEntries(D.map(d=>[d[0],d])),S='mc-island-guide';
+let st={},cat='모두',open=null,wait=null;
+$('num').textContent=D.length;
+const img=d=>`img/${d[0]}.webp`;
+$('board').insertAdjacentHTML('beforeend',D.map(d=>`<button class="pin" data-id="${d[0]}" style="left:${((d[2]+256)/8.32).toFixed(2)}%;top:${((d[3]+256)/5.12).toFixed(2)}%">${({maze:'미로·방 탈출',lake:'호수',balloon:'열기구',trade:'거래소',golem:'골렘 타워',mill:'풍차',hanok:'한옥 궁궐'})[d[0]]||d[1]}</button>`).join(''));
+$('tabs').innerHTML=['모두','놀기','배우기','모으기','구경'].map(t=>`<button data-t="${t}">${t}</button>`).join('');
+$('courses').innerHTML=C.map(c=>`<div><h3>${c[0]}</h3><p>${c[2]}</p><ol>${c[1].map(i=>`<li><button data-id="${i}">${by[i][1]}</button></li>`).join('')}</ol></div>`).join('');
+const list=()=>{$('grid').innerHTML=D.filter(d=>cat==='모두'||d[4]===cat).map(d=>`<button class="card${st[d[0]]?' done':''}" data-id="${d[0]}"><img src="${img(d)}" alt="" loading="lazy" width="800" height="500"><b>${d[1]}</b><span>${d[5]}</span></button>`).join('');document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===cat))};
+const paint=()=>{const n=D.filter(d=>st[d[0]]).length;$('cnt').textContent=`도장 ${n} / ${D.length}`;$('fill').style.width=n/D.length*100+'%';document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('done',!!st[p.dataset.id]));$('who').hidden=!!Players.cur;list();const s=document.querySelector('.stamp');if(s&&open)mark(s)};
+const mark=s=>{const on=!!st[open];s.classList.toggle('on',on);s.textContent=on?' · 도장 지우기':'해냈어요! 도장 찍기'};
+function show(id){const d=by[id];open=id;$('dlg').innerHTML=`<button class="x" aria-label="닫기">×</button><img src="${img(d)}" alt="${d[1]} 모습"><div class="in"><h2 id="dt">${d[1]}</h2><p>${d[5]}</p><h3>가는 법</h3><p>${d[10]||(d[6]?`${B}에서 <span class="sign">${d[6]}</span> 누르기`:'월드에 들어오면 바로 여기예요.')}</p><h3>할 수 있는 것</h3><ul>${d[7].map(t=>`<li>${t}</li>`).join('')}</ul>${d[9]?`<details><summary>힌트 보기</summary><p>${d[9]}</p></details>`:''}<div class="mission"><p><b>미션</b> ${d[8]}</p><button class="stamp"></button></div></div>`;mark(document.querySelector('.stamp'));if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+function toggle(id){if(st[id])delete st[id];else st[id]=Date.now();Players.set(S,'stamps',st);const n=D.filter(d=>st[d[0]]).length;if(st[id])for(const [k,t] of[[1,'섬 탐험 첫 도장'],[10,'섬 탐험 도장 10개'],[20,'섬 탐험 도장 20개'],[D.length,'섬 탐험 도장 모두 모으기']])if(n===k)Players.star(S,'s'+k,t);paint()}
+const load=()=>{st=Players.get(S,'stamps',{});if(Players.cur){Players.visit(S);Players.renderBadge()}paint()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===$('dlg')||b&&b.className==='x')return $('dlg').close();if(!b)return;
+if(b.classList.contains('stamp')){if(Players.cur)toggle(open);else{wait=open;$('dlg').close();Players.ask()}return}
+if(b.id==='who')return Players.ask();if(b.dataset.t&&b.closest('#tabs')){cat=b.dataset.t;return list()}if(b.dataset.id&&by[b.dataset.id]&&!b.closest('#plAsk'))show(b.dataset.id)});
+$('dlg').addEventListener('close',()=>{open=null});
+Players.quiet({site:S,onChange:()=>{load();if(wait){const w=wait;wait=null;if(!st[w])toggle(w);show(w)}}});load();
+}</script></body></html>

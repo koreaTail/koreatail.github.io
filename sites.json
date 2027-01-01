@@ -1,5 +1,15 @@
 [
   {
+    "id": "mc-island-guide",
+    "title": "멋진 건축 섬 탐험 가이드",
+    "desc": "우리 집 마크 월드 지도! 놀이공원·과학관·도토비 마을까지 28곳의 가는 법과 미션 도장",
+    "date": "2027-01-01",
+    "icon": "🗺️",
+    "group": "놀이",
+    "thumb": "mc-island-guide/img/thumb.webp",
+    "url": "mc-island-guide/"
+  },
+  {
     "id": "our-projects",
     "title": "우리 프로젝트 고르기",
     "desc": "골판지 작은 방, 보드게임, 동네 지도… 직접 만들어 볼 프로젝트 51가지 중에서 하고 싶은 걸 골라요",
