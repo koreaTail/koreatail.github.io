@@ -60,6 +60,7 @@ form .btn{cursor:pointer;justify-self:start}
 {% assign clean = site.pages | where: "url", "/orot/clean/" | first %}
 <nav class="go" aria-label="우리끼리 메뉴">
 <a href="#pray"><img src="/orot/new/img/c-cross.jpg" alt=""><span><b>기도</b><small>기도문과 기도제목을 나눕니다</small></span></a>
+<a href="/orot/new/bible/"><img src="/orot/new/img/c-logo.jpg" alt=""><span><b>성경 읽기</b><small>어디까지 읽었는지 표시합니다</small></span></a>
 {% if clean %}<a href="/orot/clean/"><img src="/orot/new/img/c-flower.jpg" alt=""><span><b>청소 방법</b><small>한 단계씩 따라 하는 설명서</small></span></a>{% else %}<div><img src="/orot/new/img/c-flower.jpg" alt=""><span><b>청소 방법</b><small>설명서를 만들고 있습니다</small></span></div>{% endif %}
 {% for l in visit.links %}{% if l.label contains '주보' %}<a href="{{ l.url | escape }}"><img src="/orot/new/img/c-cup.jpg" alt=""><span><b>{{ l.label | escape }}</b><small>이번 주 순서와 소식</small></span></a>{% endif %}{% endfor %}
 <a href="#times"><img src="/orot/new/img/c-bread.jpg" alt=""><span><b>예배와 모임</b><small>한 주의 시간표</small></span></a>

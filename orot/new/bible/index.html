@@ -1,0 +1,71 @@
+---
+layout: null
+draft: bible
+---
+<!doctype html>
+<html lang="ko">
+<head>
+{% include orot/head.html %}
+<title>성경 읽기 · 오롯이 교회</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="/orot/img/logo.jpg">
+<meta name="theme-color" content="#F8F6F1">
+<style>
+html{scroll-behavior:auto}[hidden]{display:none!important}
+main{max-width:760px;margin:0 auto;padding:0 20px 120px}
+.nav{display:flex;justify-content:space-between;align-items:center;min-height:56px;gap:12px}.nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);padding:20px 0 20px}h1:focus{outline:none}
+.card{background:#fff;border-radius:28px;padding:clamp(22px,5vw,36px);display:grid;gap:14px}
+.num{font:400 clamp(40px,9vw,60px)/1.1 'Gowun Batang',serif}.num small{font-size:18px;color:#5E5B55;margin-left:10px}
+.bar{display:block;height:10px;border-radius:9px;background:#E8E2D6;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:#7A4E2D;transition:width .6s var(--e)}
+.dim{color:#5E5B55;font-size:15px}
+.btn{cursor:pointer;justify-self:start;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #8A8478;border-radius:999px;background:none;font-size:15px;color:inherit;text-decoration:none}
+.pill[aria-pressed=true]{background:#24221F;border-color:#24221F;color:#F8F6F1}
+h2{font-size:24px;padding:44px 0 14px}h2 small{font:400 15px 'Noto Sans KR',sans-serif;color:#5E5B55;margin-left:8px;letter-spacing:0}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.books a{display:grid;gap:8px;padding:14px 16px;border-radius:18px;background:#fff;color:inherit;text-decoration:none}.books .bar{height:5px}.books b{font-weight:500;display:block;line-height:1.4}.books small{color:#5E5B55;font-size:13px}
+.books .full{background:#EBDFD1}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:20px 0}
+.chs button{min-height:54px;border-radius:16px;border:1px solid #CFC8BA;background:#fff;padding:0}.chs .on{background:#7A4E2D;border-color:#7A4E2D;color:#fff}
+#vs{font-size:var(--fs,18px);line-height:1.9}#vs li{display:flex;gap:10px;border-radius:12px;padding:3px 8px;margin:0 -8px;cursor:pointer}
+#vs button{flex:none;min-width:34px;min-height:34px;border:0;background:none;padding:0;color:#7A4E2D;font-size:14px;text-align:right;align-self:flex-start}
+#vs .on{background:#EFE3D3}
+.src{margin:28px 0 20px}
+#dock{position:fixed;left:0;right:0;bottom:0;background:#F8F6F1;border-top:1px solid #DDD8CF;padding:10px 20px calc(10px + env(safe-area-inset-bottom))}
+#dock div{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:8px}#dock b{font-weight:500;font-size:15px;margin-right:auto;line-height:1.3}#dock .pill{padding:0 15px;white-space:nowrap}
+#say:not(:empty){position:fixed;z-index:5;left:50%;bottom:84px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);padding:12px 22px;border-radius:24px;background:#24221F;color:#F8F6F1}
+</style>
+</head>
+<body>
+<main>
+<nav class="nav"><a id="back" href="/orot/new/family/">‹ 우리끼리</a><span class="row" id="tools" hidden><button type="button" class="pill" id="small" aria-label="글자 작게">가−</button><button type="button" class="pill" id="large" aria-label="글자 크게">가＋</button></span></nav>
+<noscript><p>이 화면을 쓰려면 자바스크립트를 켜 주세요.</p></noscript>
+<h1 id="title" tabindex="-1">성경 읽기</h1>
+
+<div id="home" hidden>
+<section class="card"><p class="num"><span id="pct"></span><small id="cnt"></small></p><span class="bar"><i id="all"></i></span><p id="pace"></p><a class="btn on" id="next"></a></section>
+<h2>구약<small id="ot"></small></h2><div class="books" id="old"></div>
+<h2>신약<small id="nt"></small></h2><div class="books" id="new"></div>
+<h2>내 기록</h2><p class="dim">읽은 기록은 지금 쓰는 기기의 이 브라우저에만 저장됩니다. 카카오톡 안에서 연 화면과 사파리, 크롬은 기록이 따로입니다.</p>
+<div class="row" style="margin-top:14px"><button type="button" class="pill" id="move">다른 기기로 옮기기</button><button type="button" class="pill" id="reset">처음부터 다시</button></div>
+<p style="margin-top:12px;overflow-wrap:anywhere;font-size:14px;user-select:all" id="link" hidden></p>
+</div>
+
+<div id="book" hidden>
+<p id="b-cnt" class="dim"></p>
+<div class="row" style="margin-top:14px" role="group" aria-label="장을 눌렀을 때"><button type="button" class="pill" id="m-read">열어서 읽기</button><button type="button" class="pill" id="m-mark">읽은 장 표시하기</button></div>
+<div class="chs" id="chs"></div><button type="button" class="pill" id="whole"></button>
+</div>
+
+<div id="chap" hidden>
+<ol id="vs"></ol>
+<p class="dim src">성경전서 개역한글판 (대한성서공회)</p>
+<div class="row"><button type="button" class="btn on" id="done"></button><button type="button" class="pill" id="undo">표시 지우기</button><a class="pill" id="prev">‹ 이전</a><a class="pill" id="foll">다음 ›</a></div>
+<div id="dock"><div><b id="where"></b><a class="pill" id="gae" target="_blank" rel="noopener">개역개정</a><a class="pill" id="sae" target="_blank" rel="noopener">새번역</a></div></div>
+</div>
+<p id="say" role="status"></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
