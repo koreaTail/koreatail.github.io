@@ -26,11 +26,11 @@ const isDone = s => S.done.includes(key(s));
 // 물건: 있는 곳을 누르면 3D가 그 방을 보여 주고, 떨어진 것은 알림 글에 들어간다.
 const things = D.things || [], isOut = t => (S.out || []).includes(t.name);
 const where = t => t.place || t.spot ? [place(t.place)?.name, t.spot].filter(Boolean).join(', ') : '';
-const thingRow = t => `<li><button data-thing="${things.indexOf(t)}"><b>${esc(t.name)}</b>${where(t) ? `<span>${esc(where(t))}</span>` : '<span class="none">아직 몰라요</span>'}${t.use ? `<span class="sub">쓰는 곳: ${esc(t.use)}</span>` : ''}</button><button data-out="${things.indexOf(t)}" aria-pressed="${isOut(t)}" aria-label="${esc(t.name)} 떨어졌어요">떨어졌어요</button></li>`;
+const thingRow = t => `<li><button data-thing="${things.indexOf(t)}"><b>${esc(t.name)}</b>${where(t) ? `<span>${esc(where(t))}</span>` : '<span class="none">아직 몰라요</span>'}${t.use ? `<span class="sub">쓰는 곳: ${esc(t.use)}</span>` : ''}${src(t.photo) ? '<span class="see">사진 보기</span>' : ''}</button><button data-out="${things.indexOf(t)}" aria-pressed="${isOut(t)}" aria-label="${esc(t.name)} 떨어졌어요">떨어졌어요</button></li>`;
 const toolRow = s => { const t = things.find(x => s.includes(x.name)); return esc(s) + (t && where(t) && !s.includes(t.spot || '\0') ? ` <span class="sub">(${esc(where(t))})</span>` : ''); };
 function thingsPage() {
   House.show(null);
-  app.innerHTML = `<section><h2 tabindex="-1">물건 찾기</h2><p>물건을 누르면 어느 방에 있는지 보여 줘요. 다 쓴 것은 ‘떨어졌어요’를 눌러 두면 다음 조에게 보내는 글에 들어가요.</p><ul class="things">${things.map(thingRow).join('')}</ul><p class="sub">쓰고 나면 꼭 제자리에 두어요.</p><button class="big line" data-go="">전체 보기</button></section>`;
+  app.innerHTML = `<section><h2 tabindex="-1">물건 찾기</h2><p>물건을 누르면 어느 방에 있는지 사진과 그림으로 보여 줘요. 다 쓴 것은 ‘떨어졌어요’를 눌러 두면 다음 조에게 보내는 글에 들어가요.</p><ul class="things">${things.map(thingRow).join('')}</ul><p class="sub">쓰고 나면 꼭 제자리에 두어요.</p><button class="big line" data-go="">전체 보기</button></section>`;
 }
 
 const row = s => `<li><button data-step="${steps.indexOf(s)}" class="${isDone(s) ? 'ok' : ''}"><span class="dot" aria-hidden="true">${isDone(s) ? '✓' : ''}</span><span class="t">${esc(s.title)}</span>${isDone(s) ? '<span class="tag" style="color:var(--go)">다 했어요</span>' : s.must ? '<span class="tag">꼭 해요</span>' : s.adult ? '<span class="tag">어른과 함께</span>' : ''}</button></li>`;
@@ -53,9 +53,9 @@ function home() {
 }
 
 function room(id) {
-  const list = steps.filter(s => s.places.includes(id));
+  const list = steps.filter(s => s.places.includes(id)), pics = (D.room_photos || []).filter(p => p.place === id && src(p.photo));
   House.show(id);
-  app.innerHTML = `<section><h2 tabindex="-1">${esc(place(id).name)}에서 할 일</h2><div class="job"><ul>${list.map(row).join('') || '<li>정해진 청소가 없어요.</li>'}</ul></div></section>${things.some(t => t.place === id) ? `<section><h2>여기에 있는 물건</h2><ul class="things">${things.filter(t => t.place === id).map(thingRow).join('')}</ul></section>` : ''}<section><button class="big line" data-go="">전체 보기</button></section>`;
+  app.innerHTML = `<section><h2 tabindex="-1">${esc(place(id).name)}에서 할 일</h2><div class="job"><ul>${list.map(row).join('') || '<li>정해진 청소가 없어요.</li>'}</ul></div></section>${things.some(t => t.place === id) ? `<section><h2>여기에 있는 물건</h2><ul class="things">${things.filter(t => t.place === id).map(thingRow).join('')}</ul></section>` : ''}${pics.length ? `<section><h2>사진으로 보기</h2>${pics.map(p => `<figure><img class="photo" src="${esc(p.photo)}" alt="${esc(p.text)}" loading="lazy"><figcaption>${esc(p.text)}</figcaption></figure>`).join('')}</section>` : ''}<section><button class="big line" data-go="">전체 보기</button></section>`;
 }
 
 // 짧은 영상이 있으면 3D 자리에 소리 없이 반복 재생하고, 없거나 열리지 않으면 3D를 보여 준다.
@@ -104,6 +104,7 @@ document.addEventListener('click', async e => {
     const t = things[d.thing], li = b.parentElement, pic = li.querySelector('img');
     if (place(t.place)) House.show(t.place);
     if (pic) pic.remove(); else if (src(t.photo)) li.insertAdjacentHTML('beforeend', `<img class="photo" src="${esc(t.photo)}" alt="${esc(t.name)} 있는 곳">`);
+    const see = b.querySelector('.see'); if (see) see.textContent = pic ? '사진 보기' : '사진 닫기';
   } else if (d.out) {
     const t = things[d.out]; S.out = isOut(t) ? S.out.filter(x => x !== t.name) : [...(S.out || []), t.name]; save(); b.setAttribute('aria-pressed', isOut(t));
   }

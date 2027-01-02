@@ -51,7 +51,7 @@
       "check": "걸레는 어디에 있고, 어디서 빠나요?",
       "job": 1,
       "dont": "물이 뚝뚝 떨어지는 걸레를 그대로 쓰면 바닥이 젖고 얼룩이 남아요.",
-      "photo": "",
+      "photo": "/orot/img/clean-mop.jpg",
       "clip": "",
       "dont_clip": ""
     },
@@ -148,14 +148,16 @@
         "청소기"
       ],
       "how": [
+        "예배실 커튼 뒤 수납장에서 청소기를 꺼내요.",
         "큰 쓰레기는 먼저 손으로 주워요.",
         "구석과 의자, 책상 밑을 먼저 밀어요.",
-        "안쪽부터 문 쪽으로, 한 줄씩 천천히 밀어요."
+        "안쪽부터 문 쪽으로, 한 줄씩 천천히 밀어요.",
+        "다 쓰면 충전대에 끝까지 꽂아 둬요."
       ],
       "done": "바닥에 먼지, 머리카락, 과자 부스러기가 안 보여요.",
-      "warn": "전기 코드는 줄이 아니라 플러그를 잡고 뽑아요. 젖은 손으로 만지지 않아요.",
-      "check": "청소기는 어디에 있나요? 먼지통은 어떻게 비우나요?",
-      "photo": "",
+      "warn": "선이 없는 청소기예요. 충전대에 제대로 꽂지 않으면 다음에 쓸 수 없어요. 젖은 손으로 만지지 않아요.",
+      "check": "먼지통은 어떻게 비우나요?",
+      "photo": "/orot/img/clean-closet.jpg",
       "dont": "가운데만 밀면 먼지가 많은 구석이 그대로 남아요.",
       "clip": "",
       "dont_clip": ""
@@ -181,7 +183,7 @@
       ],
       "done": "얼룩이 없고, 닦은 바닥에 물이 고여 있지 않아요.",
       "warn": "젖은 바닥은 미끄러워요. 마를 때까지 뛰지 않아요.",
-      "check": "물걸레는 어디에 있나요? 어디서 빨고, 어디에 널어 두나요?",
+      "check": "어디서 빨고, 어디에 널어 두나요?",
       "photo": "",
       "dont": "문 쪽부터 닦으면 나올 때 닦은 곳을 밟아 발자국이 남아요.",
       "clip": "",
@@ -207,8 +209,8 @@
       ],
       "done": "옆에서도 뒤에서도 의자가 한 줄로 보여요.",
       "warn": "의자를 끌지 말고 살짝 들어서 옮겨요.",
-      "check": "한 줄에 의자가 몇 개인가요? 줄 맞춘 예배실 사진이 있으면 좋아요.",
-      "photo": "",
+      "check": "한 줄에 의자가 몇 개인가요?",
+      "photo": "/orot/img/clean-chairs.jpg",
       "dont": "의자를 질질 끌면 바닥이 긁히고 줄도 다시 삐뚤어져요.",
       "clip": "",
       "dont_clip": ""
@@ -235,7 +237,7 @@
       ],
       "done": "변기 안쪽에 누런 자국이 없고, 앉는 곳이 말라 있어요.",
       "warn": "세제는 절대로 섞지 않아요. 특히 락스를 다른 세제와 섞으면 독한 가스가 나와요. 초등학생은 꼭 어른과 함께 해요.",
-      "check": "어떤 세제를 쓰나요? 솔과 고무장갑은 어디에 있나요?",
+      "check": "어떤 세제를 쓰나요? 솔은 어디에 있나요?",
       "photo": "",
       "dont": "세제 두 가지를 섞으면 독한 가스가 나올 수 있어요. 절대로 하지 않아요.",
       "clip": "",
@@ -339,16 +341,23 @@
     {
       "name": "청소기",
       "use": "바닥",
-      "place": "",
-      "spot": "",
-      "photo": ""
+      "place": "worship",
+      "spot": "커튼 뒤 수납장, 충전대",
+      "photo": "/orot/img/clean-vacuum.jpg"
     },
     {
       "name": "물걸레",
       "use": "예배실, 소그룹실, 카페 바닥",
-      "place": "",
-      "spot": "",
-      "photo": ""
+      "place": "cafe",
+      "spot": "뒷문 밖 베란다, 들어가서 왼쪽 벽",
+      "photo": "/orot/img/clean-mop.jpg"
+    },
+    {
+      "name": "검은 바닥 청소기",
+      "use": "바닥 (물걸레 겸용)",
+      "place": "small",
+      "spot": "창가 모서리, 충전대",
+      "photo": "/orot/img/clean-wetvac.jpg"
     },
     {
       "name": "손걸레",
@@ -358,11 +367,25 @@
       "photo": ""
     },
     {
+      "name": "걸레 바구니",
+      "use": "걸레와 수건 (무엇을 닦는 것인지 확인 중)",
+      "place": "cafe",
+      "spot": "뒷문 밖 베란다, 청록색 수납장",
+      "photo": "/orot/img/clean-rags.jpg"
+    },
+    {
+      "name": "양동이",
+      "use": "걸레 빨 물 받기",
+      "place": "cafe",
+      "spot": "뒷문 밖 베란다 바닥",
+      "photo": "/orot/img/clean-mop.jpg"
+    },
+    {
       "name": "양면 행주",
       "use": "카페 테이블",
       "place": "cafe",
       "spot": "머신 위",
-      "photo": ""
+      "photo": "/orot/img/clean-towel.jpg"
     },
     {
       "name": "물티슈",
@@ -395,9 +418,9 @@
     {
       "name": "고무장갑",
       "use": "화장실",
-      "place": "",
-      "spot": "",
-      "photo": ""
+      "place": "cafe",
+      "spot": "뒷문 밖 베란다, 옷걸이 (분홍색)",
+      "photo": "/orot/img/clean-gloves.jpg"
     },
     {
       "name": "화장실 바닥 청소 도구",
@@ -412,6 +435,13 @@
       "place": "",
       "spot": "",
       "photo": ""
+    },
+    {
+      "name": "카페 쓰레기통",
+      "use": "재활용(왼쪽), 일반쓰레기(오른쪽)",
+      "place": "cafe",
+      "spot": "정수기 아래, 냉장고 옆",
+      "photo": "/orot/img/clean-bins.jpg"
     },
     {
       "name": "두루마리 휴지",
@@ -460,6 +490,10 @@
     "swaps": []
   },
   "updates": [
+    {
+      "date": "2027-01-02",
+      "text": "방 사진과 물건 있는 곳 사진을 넣었어요. 청소기와 물걸레 자리를 적었어요."
+    },
     {
       "date": "2026-12-27",
       "text": "물건이 어디 있는지 찾는 곳을 만들었어요."
@@ -652,6 +686,73 @@
     {
       "title": "좁은 곳에서 넓은 곳으로",
       "text": "책상 밑 같은 좁은 곳을 먼저 해요."
+    }
+  ],
+  "room_photos": [
+    {
+      "place": "worship",
+      "photo": "/orot/img/clean-worship.jpg",
+      "text": "뒤쪽에서 본 예배실"
+    },
+    {
+      "place": "worship",
+      "photo": "/orot/img/clean-chairs.jpg",
+      "text": "강단에서 본 의자 줄"
+    },
+    {
+      "place": "worship",
+      "photo": "/orot/img/clean-bar.jpg",
+      "text": "창가 책상과 책꽂이"
+    },
+    {
+      "place": "worship",
+      "photo": "/orot/img/clean-closet.jpg",
+      "text": "청소기가 있는 커튼 뒤 수납장"
+    },
+    {
+      "place": "worship",
+      "photo": "/orot/img/clean-light.jpg",
+      "text": "카페로 나가는 유리문 옆 전등 스위치와 냉난방기 리모컨"
+    },
+    {
+      "place": "cafe",
+      "photo": "/orot/img/clean-cafe.jpg",
+      "text": "카페"
+    },
+    {
+      "place": "cafe",
+      "photo": "/orot/img/clean-backdoor.jpg",
+      "text": "베란다로 나가는 뒷문"
+    },
+    {
+      "place": "cafe",
+      "photo": "/orot/img/clean-veranda.jpg",
+      "text": "청소 도구가 있는 베란다"
+    },
+    {
+      "place": "cafe",
+      "photo": "/orot/img/clean-bins.jpg",
+      "text": "쓰레기통과 정수기"
+    },
+    {
+      "place": "cafe",
+      "photo": "/orot/img/clean-cafe-light.jpg",
+      "text": "전등 스위치. 카페, 주방, 소그룹실을 여기서 켜고 꺼요"
+    },
+    {
+      "place": "small",
+      "photo": "/orot/img/clean-small.jpg",
+      "text": "소그룹실"
+    },
+    {
+      "place": "nursery",
+      "photo": "/orot/img/clean-nursery.jpg",
+      "text": "자모실"
+    },
+    {
+      "place": "hall",
+      "photo": "/orot/img/clean-shoes.jpg",
+      "text": "신발장"
     }
   ]
 }
